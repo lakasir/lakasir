@@ -1,7 +1,7 @@
 <?php
 
+use App\Models\Tenants\Member;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\RefreshDatabaseWithTenant;
 
 uses(RefreshDatabaseWithTenant::class);
@@ -60,10 +60,10 @@ test('a second company can reuse a customer code', function () {
     runScopeUniqueMigration();
 
     $first = mockCompany('Toko Satu');
-    \App\Models\Tenants\Member::create(['name' => 'A', 'code' => 'CUS0001']);
+    Member::create(['name' => 'A', 'code' => 'CUS0001']);
 
     $second = mockCompany('Toko Dua');
-    \App\Models\Tenants\Member::create(['name' => 'B', 'code' => 'CUS0001']);
+    Member::create(['name' => 'B', 'code' => 'CUS0001']);
 
     expect($first->id)->not->toBe($second->id)
         ->and(DB::table('members')->where('code', 'CUS0001')->count())->toBe(2);
