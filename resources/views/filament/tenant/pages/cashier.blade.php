@@ -124,10 +124,10 @@
                 </button>
                 <x-filament::input.wrapper class="w-20" x-data="cart">
                   <x-filament::input type="text"
-                    id="{{ $item->product?->name }}-{{ $item->id }}-qty-{{ rand() }}"
-                    data-value="{{ $item->qty }}" value="{{ $item->qty }}"
+                    id="{{ $item->product?->name }}-{{ $item->id }}-qty" data-value="{{ $item->qty }}"
+                    value="{{ $item->qty }}"
                     x-on:keyup.debounce.500ms="(e) => add('{{ $item->product_id }}', e.target.value)"
-                    placeholder="{{ __('Discount') }}" class="w-1/2 text-right" inputMode="numeric" />
+                    placeholder="{{ __('Quantity') }}" class="w-1/2 text-right" inputMode="numeric" />
                 </x-filament::input.wrapper>
                 <button class="rounded-lg !bg-gray-100 px-2 py-1"
                   x-on:click="$wire.reduceCart({{ $item->product_id }});" wire:loading.attr="disabled">
