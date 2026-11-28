@@ -216,3 +216,23 @@ test('the web cashier requires a payment method', function () {
 
     expect(Selling::count())->toBe(0);
 });
+
+test('the selling-created payload carries the relations the receipt prints', function () {
+    [$user] = cashierWithCart();
+    $member = Member::factory()->create(['name' => 'Receipt Member']);
+    $method = PaymentMethod::first();
+
+    Livewire::test(Cashier::class)
+        ->set('cartDetail.payed_money', 20000)
+        ->set('cartDetail.payment_method_id', $method->id)
+        ->set('cartDetail.member_id', $member->id)
+        ->set('cartDetail.discount_price', '0')
+        ->call('proceedThePayment')
+        ->assertDispatched('selling-created', function (string $name, array $params) use ($user, $member, $method) {
+            $selling = $params['selling'];
+
+            return $selling['user']['name'] === $user->name
+                && $selling['payment_method']['name'] === $method->name
+                && $selling['member']['name'] === $member->name;
+        });
+});

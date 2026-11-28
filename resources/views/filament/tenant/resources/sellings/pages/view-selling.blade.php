@@ -125,7 +125,7 @@
     const printerData = getPrinter();
 
     try {
-      if (!printerData) {
+      if (!printerData || !printerData.printerId) {
         new FilamentNotification()
           .title('@lang('You should choose the printer first in printer setting')')
           .danger()
@@ -152,11 +152,11 @@
           printerAction.align('left')
             .text('-------------------------------');
         }
-        printerAction.table(['@lang('Cashier')', selling.user.name])
+        printerAction.table(['@lang('Cashier')', selling.user?.name ?? ''])
         if(selling.table != undefined && selling.table != null) {
           printerAction.table(['@lang('Table')', selling.table.number])
         }
-        printerAction.table(['@lang('Payment method')', selling.payment_method.name]);
+        printerAction.table(['@lang('Payment method')', selling.payment_method?.name ?? '']);
         if(selling.member != undefined && selling.member != null) {
           printerAction
             .table(['Member', selling.member.name]);

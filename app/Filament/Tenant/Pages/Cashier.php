@@ -347,7 +347,7 @@ class Cashier extends Page implements HasForms, HasTable
 
         $this->mount();
 
-        $this->dispatch('selling-created', selling: $selling->load('sellingDetails.product', 'table'));
+        $this->dispatch('selling-created', selling: $selling->load('sellingDetails.product', 'table', 'user', 'paymentMethod', 'member'));
     }
 
     public function assignVoucher(string $code)
