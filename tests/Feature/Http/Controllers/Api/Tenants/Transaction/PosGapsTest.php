@@ -3,6 +3,7 @@
 use App\Constants\VoucherType;
 use App\Http\Resources\ProductCollection;
 use App\Models\Tenants\Category;
+use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Stock;
@@ -42,7 +43,7 @@ function saleOf(array $extra = []): array
     return array_merge([
         'payed_money' => 10000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'expected_total' => 10000,
         'products' => [['product_id' => test()->product->id, 'qty' => 1]],
     ], $extra);
@@ -62,7 +63,7 @@ test('a service product sells even when its stock is zero', function () {
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 5000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'expected_total' => 5000,
         'products' => [['product_id' => $service->id, 'qty' => 1]],
     ])->assertOk();

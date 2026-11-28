@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Tenants\Category;
+use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Stock;
 use App\Models\Tenants\User;
@@ -36,7 +37,7 @@ test('two lines of the same product cannot exceed the stock together', function 
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 200000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'expected_total' => 200000,
         'products' => [
             ['product_id' => $this->product->id, 'qty' => 3],
@@ -49,7 +50,7 @@ test('a sale that fits the stock still goes through', function () {
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 100000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'expected_total' => 100000,
         'products' => [
             ['product_id' => $this->product->id, 'qty' => 3],
@@ -71,7 +72,7 @@ test('a non-stock product sells whatever its stock number says', function () {
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 10000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'expected_total' => 10000,
         'products' => [['product_id' => $service->id, 'qty' => 2]],
     ])->assertOk();

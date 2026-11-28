@@ -26,7 +26,7 @@ test('cashier can create the selling transaction', function () {
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'member_id' => $member->getKey(),
         'products' => [
             [
@@ -51,7 +51,7 @@ test('cashier can create the selling transaction with member_id null', function 
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -76,7 +76,7 @@ test('cashier can create the selling transaction with customer number', function
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'customer_number' => 123,
         'products' => [
             [
@@ -104,7 +104,7 @@ test('cashier can create the selling with tax price', function () {
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 22000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -130,7 +130,7 @@ test('cashier cannnot create the selling transaction if the cash drawer enabled 
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -154,7 +154,7 @@ test('cashier can create the selling transaction if the cash drawer enabled and 
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -178,7 +178,7 @@ test('cashier can create the sellings transaction with normal selling method wit
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -208,7 +208,7 @@ test('cashier can create the sellings transaction with normal selling method wit
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -238,7 +238,7 @@ test('cashier can create the sellings transaction with normal selling method wit
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -284,7 +284,7 @@ test('cashier cannot create the sellings transaction with normal selling method 
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $product->id,
@@ -304,7 +304,7 @@ test('cashier can create the seling with manual discount', function () {
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -333,7 +333,7 @@ test('cashier can create the seling with manual discount using payed money less 
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 19000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id,
@@ -363,7 +363,7 @@ test('cashier can create the selling with discount per item', function () {
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id, // price 20000
@@ -401,7 +401,7 @@ test('cashier can create the selling with discount per item using payed money le
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 15000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             [
                 'product_id' => $this->product->id, // price 20000
@@ -439,7 +439,7 @@ test('cashier can create the selling with voucher flat type', function () {
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'voucher' => $voucher->code,
         'products' => [
             [
@@ -471,7 +471,7 @@ test('cashier can create the selling with voucher percentage type', function () 
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'voucher' => $voucher->code,
         'products' => [
             [
@@ -503,7 +503,7 @@ test('cashier cannot create the sellig with expired voucher', function () {
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'voucher' => $voucher->code,
         'products' => [
             [
@@ -524,7 +524,7 @@ test('cashier cannot mass assign server computed selling attributes', function (
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'is_paid' => false,
         'user_id' => $other->getKey(),
         'total_cost' => 0,
@@ -554,7 +554,7 @@ test('friend price selling computes total cost on the server', function () {
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 15000,
         'friend_price' => true,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'note' => 'regular customer',
         'total_price' => 15000,
         'total_qty' => 1,
@@ -573,7 +573,7 @@ test('friend price selling computes total cost on the server', function () {
 
     $this->assertDatabaseHas('sellings', [
         'friend_price' => true,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'total_price' => 20000,
         'discount_price' => 5000,
         'money_changes' => 0,
@@ -606,7 +606,7 @@ test('cashier can add a note to each selling line', function () {
     $response = actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 50000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             ['product_id' => $this->product->id, 'qty' => 1, 'note' => 'no sugar, extra ice'],
             ['product_id' => $other->id, 'qty' => 1],
@@ -638,7 +638,7 @@ test('selling line note must not exceed 255 characters', function () {
     actingAs($user)->postJson('/api/transaction/selling', [
         'payed_money' => 20000,
         'friend_price' => false,
-        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
+        'payment_method_id' => PaymentMethod::first()->id,
         'products' => [
             ['product_id' => $this->product->id, 'qty' => 1, 'note' => str_repeat('a', 256)],
         ],

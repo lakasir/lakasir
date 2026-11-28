@@ -37,6 +37,8 @@ return new class extends Migration
         'tables',
         'uploaded_files',
         'vouchers',
+        'members',
+        'settings',
     ];
 
     public function up(): void
