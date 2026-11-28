@@ -163,7 +163,7 @@ class SellingService
         }
 
         $payedMoney = (float) ($data['payed_money'] ?? 0);
-        $paymentMethodId = $data['payment_method_id'] ?? PaymentMethod::where('name', 'Cash')->value('id');
+        $paymentMethodId = $data['payment_method_id'];
         $paymentMethod = $paymentMethodId ? PaymentMethod::find($paymentMethodId) : null;
 
         return [
@@ -237,7 +237,7 @@ class SellingService
 
         return [
             'fee' => ['numeric'],
-            'payment_method_id' => ['nullable', 'exists:payment_methods,id'],
+            'payment_method_id' => ['required', 'exists:payment_methods,id'],
             'member_id' => [Rule::requiredIf($isCredit), 'nullable', 'exists:members,id'],
             'due_date' => [Rule::requiredIf($isCredit), 'nullable', 'date'],
             'payed_money' => ['nullable', 'numeric', 'min:0'],
@@ -324,8 +324,6 @@ class SellingService
 
     private function paymentMethod(mixed $id): ?PaymentMethod
     {
-        $id = $id ?: PaymentMethod::where('name', 'Cash')->value('id');
-
         return $id && is_scalar($id) ? PaymentMethod::find($id) : null;
     }
 

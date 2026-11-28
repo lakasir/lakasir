@@ -127,7 +127,7 @@ class Cashier extends Page implements HasForms, HasTable
         $this->tableOption = Table::select('id', 'number')->get();
 
         $this->storeCartForm->fill([
-            'payment_method_id' => 1,
+            'payment_method_id' => null,
             'total_price' => $this->total_price,
             'friend_price' => false,
         ]);
@@ -302,11 +302,9 @@ class Cashier extends Page implements HasForms, HasTable
     private function fillPayemntMethod()
     {
         $paymentMethod = collect($this->paymentMethods)->filter(function ($value, int $key) {
-            return $value['id'] == $this->cartDetail['payment_method_id'];
+            return $value['id'] == ($this->cartDetail['payment_method_id'] ?? null);
         })->first();
-        if (isset($paymentMethod['name'])) {
-            $this->cartDetail['payment_method_label'] = $paymentMethod['name'];
-        }
+        $this->cartDetail['payment_method_label'] = $paymentMethod['name'] ?? null;
     }
 
     private function fillMember()

@@ -160,7 +160,11 @@
             @include('filament.tenant.pages.cashier.total')
           </div>
         </div>
-        @if ($cashDrawerEnabled && ! $cashDrawerOpen)
+        @if (empty($paymentMethods))
+          <button class="w-full rounded-lg bg-gray-300 px-2 py-4 text-gray-600" disabled>
+            {{ __('Add a payment method in Settings → Payment methods first') }}
+          </button>
+        @elseif ($cashDrawerEnabled && ! $cashDrawerOpen)
           <button class="w-full rounded-lg bg-gray-300 px-2 py-4 text-gray-600"
             x-on:mousedown="$dispatch('open-modal', {id: 'open-cash-drawer'})">{{ __('Open the cash drawer first') }}</button>
         @else
@@ -272,6 +276,9 @@
                 </div>
               </template>
             </div>
+            @error('payment_method_id')
+              <span class="error text-danger-500">{{ $message }}</span>
+            @enderror
             <x-filament::input.wrapper
               x-show="paymentMethods.filter((pm) => pm.is_credit)[0]?.id == cartDetail['payment_method_id']"
               :valid="!$errors->has('due_date')" class="mb-2">
