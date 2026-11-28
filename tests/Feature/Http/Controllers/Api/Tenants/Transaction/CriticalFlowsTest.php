@@ -105,6 +105,7 @@ test('a price unit is sold at its own price and its own stock multiple', functio
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 90000,
         'friend_price' => false,
+        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
         'expected_total' => 90000,
         'products' => [[
             'product_id' => $this->product->id,
@@ -133,6 +134,7 @@ test('a price unit that belongs to another product is refused', function () {
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 90000,
         'friend_price' => false,
+        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
         'expected_total' => 90000,
         'products' => [[
             'product_id' => $this->product->id,
@@ -156,6 +158,7 @@ test('a voucher replaces the order discount instead of stacking on it', function
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 18000,
         'friend_price' => false,
+        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
         'voucher' => $voucher->code,
         'discount_price' => 3000,
         'expected_total' => 18000,

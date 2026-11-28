@@ -64,8 +64,20 @@ test('a credit sale with a member and a due date creates a receivable', function
         ->and($receivable->due_date)->toStartWith(now()->addMonth()->format('Y-m-d'));
 });
 
+test('a payment method is required', function () {
+    apiCheckout(['payed_money' => 20000])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['payment_method_id']);
+
+    expect(Selling::count())->toBe(0);
+});
+
 test('a member that does not exist is rejected', function () {
-    apiCheckout(['payed_money' => 20000, 'member_id' => 999999])
+    apiCheckout([
+        'payed_money' => 20000,
+        'member_id' => 999999,
+        'payment_method_id' => PaymentMethod::first()->id,
+    ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['member_id']);
 });

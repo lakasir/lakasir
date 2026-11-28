@@ -19,6 +19,7 @@ function sellWith(string $code, array $extra = []): TestResponse
     return actingAs(User::first())->postJson('/api/transaction/selling', array_merge([
         'payed_money' => 20000,
         'friend_price' => false,
+        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
         'voucher' => $code,
         'products' => [
             ['product_id' => test()->product->id, 'qty' => 1],

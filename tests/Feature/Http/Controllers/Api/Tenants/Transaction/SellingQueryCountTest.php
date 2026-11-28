@@ -32,6 +32,7 @@ test('a 10-line sale reads each product once, not once per stage', function () {
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 100000,
         'friend_price' => false,
+        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
         'expected_total' => 100000,
         'products' => $products->map(fn (Product $p) => ['product_id' => $p->id, 'qty' => 1])->all(),
     ])->assertOk();

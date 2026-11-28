@@ -26,6 +26,7 @@ beforeEach(function () {
     $this->sell = fn () => actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 10000,
         'friend_price' => false,
+        'payment_method_id' => \App\Models\Tenants\PaymentMethod::first()->id,
         'expected_total' => 10000,
         'products' => [['product_id' => $product->id, 'qty' => 1]],
     ]);

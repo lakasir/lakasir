@@ -203,3 +203,16 @@ test('setting a cart amount to zero only removes the current cashier\'s item', f
     expect(CartItem::find($othersItem->id))->not->toBeNull()
         ->and(CartItem::find($mine->id))->toBeNull();
 });
+
+test('the web cashier requires a payment method', function () {
+    cashierWithCart();
+
+    Livewire::test(Cashier::class)
+        ->assertSet('cartDetail.payment_method_id', null)
+        ->set('cartDetail.payed_money', 20000)
+        ->set('cartDetail.discount_price', '0')
+        ->call('proceedThePayment')
+        ->assertHasErrors(['payment_method_id']);
+
+    expect(Selling::count())->toBe(0);
+});
