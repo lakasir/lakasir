@@ -436,5 +436,11 @@
     "Mark as stock": "وضع علامة كمخزون",
     "Mark as non stock": "وضع علامة كبدون مخزون",
     "Marked as stock": "تم وضع علامة كمخزون",
-    "Marked as non stock": "تم وضع علامة كبدون مخزون"
+    "Marked as non stock": "تم وضع علامة كبدون مخزون",
+    "Add barcode": "إضافة باركود",
+    "Barcode added": "تمت إضافة الباركود",
+    "An inactive barcode is not found by the POS scanner.": "الباركود غير النشط لا يجده ماسح نقطة البيع.",
+    "Suplier": "المورد",
+    "Scan": "مسح",
+    "Scan a barcode": "مسح باركود"
 }

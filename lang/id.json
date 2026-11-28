@@ -416,5 +416,16 @@
     "Mark as stock": "Tandai sebagai stok",
     "Mark as non stock": "Tandai sebagai non stok",
     "Marked as stock": "Ditandai sebagai stok",
-    "Marked as non stock": "Ditandai sebagai non stok"
+    "Marked as non stock": "Ditandai sebagai non stok",
+    "Add barcode": "Tambah barcode",
+    "Barcode added": "Barcode ditambahkan",
+    "Barcodes": "Barcode",
+    "An inactive barcode is not found by the POS scanner.": "Barcode yang tidak aktif tidak ditemukan oleh pemindai kasir.",
+    "Optional barcode description": "Deskripsi barcode (opsional)",
+    "Primary": "Utama",
+    "Secondary": "Kedua",
+    "Intern": "Internal",
+    "Suplier": "Pemasok",
+    "Scan": "Pindai",
+    "Scan a barcode": "Pindai barcode"
 }

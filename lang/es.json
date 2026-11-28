@@ -407,5 +407,11 @@
     "Mark as stock": "Marcar como stock",
     "Mark as non stock": "Marcar como sin stock",
     "Marked as stock": "Marcado como stock",
-    "Marked as non stock": "Marcado como sin stock"
+    "Marked as non stock": "Marcado como sin stock",
+    "Add barcode": "Agregar código de barras",
+    "Barcode added": "Código de barras agregado",
+    "An inactive barcode is not found by the POS scanner.": "El escáner del POS no encuentra un código de barras inactivo.",
+    "Suplier": "Proveedor",
+    "Scan": "Escanear",
+    "Scan a barcode": "Escanear un código de barras"
 }

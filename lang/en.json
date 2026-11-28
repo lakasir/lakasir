@@ -399,5 +399,17 @@
     "Mark as stock": "Mark as stock",
     "Mark as non stock": "Mark as non stock",
     "Marked as stock": "Marked as stock",
-    "Marked as non stock": "Marked as non stock"
+    "Marked as non stock": "Marked as non stock",
+    "Add barcode": "Add barcode",
+    "Barcode added": "Barcode added",
+    "Barcodes": "Barcodes",
+    "An inactive barcode is not found by the POS scanner.": "An inactive barcode is not found by the POS scanner.",
+    "Optional barcode description": "Optional barcode description",
+    "Primary": "Primary",
+    "Secondary": "Secondary",
+    "Intern": "Intern",
+    "Suplier": "Supplier",
+    "Scan": "Scan",
+    "Scan a barcode": "Scan a barcode",
+    "Other": "Other"
 }
