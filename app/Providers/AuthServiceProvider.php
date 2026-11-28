@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\Admin;
 use App\Models\Tenants\Category;
 use App\Models\Tenants\Member;
 use App\Models\Tenants\PaymentMethod;
@@ -39,16 +38,6 @@ use Spatie\Permission\Models\Role;
 
 class AuthServiceProvider extends ServiceProvider
 {
-    private $defaultAbility = [
-        'viewAny',
-        'view',
-        'create',
-        'update',
-        'delete',
-        'restore',
-        'forceDelete',
-    ];
-
     protected $policies = [
         Member::class => MemberPolicy::class,
         Product::class => ProductPolicy::class,
@@ -72,11 +61,8 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerPolicies();
-        Gate::after(function (User|Admin $user, $ability) {
-            if ($user instanceof User && $user->isOwner()) {
-                return true;
-            }
-            if (in_array($ability, $this->defaultAbility)) {
+        Gate::after(function (User $user, $ability) {
+            if ($user->isOwner()) {
                 return true;
             }
             $guard = 'web';

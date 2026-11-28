@@ -1531,20 +1531,8 @@ parameters:
 			path: app/Observers/ProductObserver.php
 
 		-
-			message: '#^Access to property \$roles on an unknown class App\\Models\\Admin\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:permissions\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \$user of anonymous function has invalid type App\\Models\\Admin\.$#'
-			identifier: class.notFound
 			count: 1
 			path: app/Providers/AuthServiceProvider.php
 

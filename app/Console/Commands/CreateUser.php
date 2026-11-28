@@ -22,11 +22,16 @@ class CreateUser extends Command
             'password' => bcrypt($this->ask('password')),
         ]);
 
-        $company = Company::first()
-            ?? $provision->create(['name' => $this->ask('shop name'), 'owner' => $user]);
+        $company = Company::first();
+
+        if ($company) {
+            $company->makeCurrent();
+            $company->users()->syncWithoutDetaching([$user->id => ['is_owner' => false]]);
+        } else {
+            $company = $provision->create(['name' => $this->ask('shop name'), 'owner' => $user]);
+        }
 
         $company->makeCurrent();
-        $company->users()->syncWithoutDetaching([$user->id => ['is_owner' => true]]);
 
         $user->assignRole(Role::admin);
 
