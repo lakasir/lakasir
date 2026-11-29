@@ -3,6 +3,7 @@
 @import '@fontsource/figtree/500.css';
 @import '@fontsource/figtree/600.css';
 @import '@fontsource/figtree/700.css';
+@import './pos.css';
 @config '../../../../tailwind.config.js';
 
 /*

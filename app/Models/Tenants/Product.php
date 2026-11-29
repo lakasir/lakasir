@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 /**
  * @mixin IdeHelperProduct
  *
+ * @property-read float|string|null $available_stock From scopeWithAvailableStock()
  * @property string $hero_images The comma-separated relative paths stored in DB (raw column)
  * @property array $heroImages The array of relative paths (via accessor; same as $hero_images)
  * @property string $heroImage The URL of the first hero image (accessor)
