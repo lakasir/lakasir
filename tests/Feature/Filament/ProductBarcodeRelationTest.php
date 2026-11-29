@@ -37,7 +37,7 @@ test('the product view offers the barcode tab', function () {
     expect($tabs)->toContain(BarcodesRelationManager::class);
 });
 
-test('the barcode table lists the product barcodes and adds one', function () {
+test('the barcode table lists the product barcodes without its own create action', function () {
     $product = productForBarcodes();
     $product->barcodes()->create(['code' => '8991002100011', 'type' => 'secondary']);
 
@@ -46,14 +46,7 @@ test('the barcode table lists the product barcodes and adds one', function () {
         'pageClass' => ViewProduct::class,
     ])
         ->assertCanSeeTableRecords($product->barcodes)
-        ->callTableAction('create', data: [
-            'code' => '8991002100028',
-            'type' => 'internal',
-            'is_active' => true,
-        ])
-        ->assertHasNoTableActionErrors();
-
-    expect(Barcode::where('code', '8991002100028')->value('product_id'))->toBe($product->id);
+        ->assertTableActionDoesNotExist('create');
 });
 
 test('the header shortcut adds a barcode with the company of the product', function () {
@@ -74,36 +67,19 @@ test('the header shortcut adds a barcode with the company of the product', funct
         ->and($barcode->company_id)->toBe($product->company_id);
 });
 
-test('the header shortcut form validates its own barcode code', function () {
+test('the header shortcut refuses a code already taken in the company', function () {
     $product = productForBarcodes();
-    $product->barcodes()->create(['code' => '8991002100059', 'type' => 'primary']);
+    $product->barcodes()->create(['code' => '8991002100042', 'type' => 'primary']);
 
     Livewire::test(ViewProduct::class, ['record' => $product->getRouteKey()])
         ->mountAction('addBarcode')
         ->setActionData([
-            'code' => '8991002100059',
-            'type' => 'primary',
-            'is_active' => true,
-        ])
-        ->callMountedAction();
-
-    expect(Barcode::where('code', '8991002100059')->count())->toBe(1);
-});
-
-test('the barcode table refuses a code already taken in the company', function () {
-    $product = productForBarcodes();
-    $product->barcodes()->create(['code' => '8991002100042', 'type' => 'primary']);
-
-    Livewire::test(BarcodesRelationManager::class, [
-        'ownerRecord' => $product,
-        'pageClass' => ViewProduct::class,
-    ])
-        ->callTableAction('create', data: [
             'code' => '8991002100042',
             'type' => 'primary',
             'is_active' => true,
         ])
-        ->assertHasTableActionErrors(['code']);
+        ->callMountedAction()
+        ->assertHasActionErrors(['code']);
 
     expect(Barcode::where('code', '8991002100042')->count())->toBe(1);
 });
