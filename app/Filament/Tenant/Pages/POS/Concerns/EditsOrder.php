@@ -7,6 +7,7 @@ use App\Features\Member as MemberFeature;
 use App\Features\Voucher as VoucherFeature;
 use App\Models\Tenants\CartItem;
 use App\Models\Tenants\Member;
+use App\Models\Tenants\Product;
 use App\Models\Tenants\Table;
 use App\Models\Tenants\Voucher;
 use App\Services\VoucherService;
@@ -90,6 +91,8 @@ trait EditsOrder
     /**
      * The line editor's Save: qty (0 removes), price unit, discount and note in one go.
      * The discount is ignored while discounts are turned off for the shop.
+     * The final state is validated before anything is written, so a refused save
+     * leaves the line untouched and the sheet open.
      */
     public function saveLine(
         int $cartItemId,
@@ -98,7 +101,7 @@ trait EditsOrder
         ?string $note = null,
         ?int $priceUnitId = null,
     ): void {
-        $line = CartItem::query()->cashier()->find($cartItemId);
+        $line = CartItem::query()->cashier()->with('product')->find($cartItemId);
         if (! $line) {
             $this->dispatch('pos-close-sheet');
 
@@ -113,25 +116,25 @@ trait EditsOrder
             return;
         }
 
-        $currentUnit = $line->price_unit_id !== null ? (int) $line->price_unit_id : null;
-        if ($priceUnitId !== $currentUnit) {
-            $this->setLinePriceUnit($cartItemId, $priceUnitId);
+        /** @var Product $product */
+        $product = $line->product;
+        $priceUnit = $priceUnitId !== null ? $product->priceUnits()->whereKey($priceUnitId)->first() : null;
+        if ($priceUnitId !== null && ! $priceUnit) {
+            return;
         }
 
-        $this->updateLine(
-            $cartItemId,
-            feature(Discount::class) ? $discount : ($line->discount_price ?? 0),
-            $note,
-        );
-
-        if ((float) $line->qty !== $qty) {
-            $this->setLineQty($cartItemId, $qty);
-            // Refused (stock): keep the sheet open so the cashier can fix the qty.
-            if ((float) CartItem::query()->cashier()->find($cartItemId)?->qty !== $qty) {
-                return;
-            }
+        if (! $this->isSellableQty($qty) || ! $this->hasStockFor($product, $qty, $priceUnit)) {
+            return;
         }
 
+        $line->price_unit_id = $priceUnit?->getKey();
+        $line->qty = $qty;
+        $line->price = (float) $product->selling_price * $qty;
+        $line->discount_price = feature(Discount::class) ? $this->money($discount) : ($line->discount_price ?? 0);
+        $line->note = $note !== null && trim($note) !== '' ? mb_substr(trim($note), 0, 255) : null;
+        $line->save();
+
+        $this->cartChanged();
         $this->dispatch('pos-close-sheet');
     }
 
