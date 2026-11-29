@@ -655,5 +655,17 @@
     "Opened": "Opened",
     "Closed": "Closed",
     "Shift report": "Shift report",
-    "Printed": "Printed"
+    "Printed": "Printed",
+    "This shift": "This shift",
+    "Today": "Today",
+    "Pick a date": "Pick a date",
+    "Only my sales": "Only my sales",
+    "Choose a sale to see its receipt": "Choose a sale to see its receipt",
+    "No sales yet": "No sales yet",
+    "Couldn't load sales": "Couldn't load sales",
+    "Couldn't load the receipt": "Couldn't load the receipt",
+    "Reprint": "Reprint",
+    "Thank you!": "Thank you!",
+    "Paper width": "Paper width",
+    "Print to USB printer": "Print to USB printer"
 }

@@ -666,5 +666,17 @@
     "Opened": "Dibuka",
     "Closed": "Ditutup",
     "Shift report": "Laporan shift",
-    "Printed": "Dicetak"
+    "Printed": "Dicetak",
+    "This shift": "Shift ini",
+    "Today": "Hari ini",
+    "Pick a date": "Pilih tanggal",
+    "Only my sales": "Penjualan saya",
+    "Choose a sale to see its receipt": "Pilih transaksi untuk melihat struknya",
+    "No sales yet": "Belum ada penjualan",
+    "Couldn't load sales": "Gagal memuat penjualan",
+    "Couldn't load the receipt": "Gagal memuat struk",
+    "Reprint": "Cetak ulang",
+    "Thank you!": "Terima kasih!",
+    "Paper width": "Lebar kertas",
+    "Print to USB printer": "Cetak ke printer USB"
 }
