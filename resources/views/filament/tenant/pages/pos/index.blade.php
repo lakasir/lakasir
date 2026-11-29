@@ -47,6 +47,27 @@
       <p class="truncate text-xs text-pos-muted">{{ $this->shopName() }}</p>
     </div>
 
+    {{-- Full screen (hidden where the browser has no Fullscreen API, e.g. Safari on iPhone) --}}
+    <div x-data="{
+        supported: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+        active: false,
+        sync() { this.active = !!(document.fullscreenElement || document.webkitFullscreenElement); },
+        toggle() {
+          const el = document.documentElement;
+          const request = (el.requestFullscreen || el.webkitRequestFullscreen)?.bind(el);
+          const exit = (document.exitFullscreen || document.webkitExitFullscreen)?.bind(document);
+          const result = this.active ? exit?.() : request?.();
+          result?.catch?.(() => {});
+        },
+      }" x-init="sync()" @fullscreenchange.document="sync()" @webkitfullscreenchange.document="sync()">
+      <button type="button" x-cloak x-show="supported" class="p-2 text-pos-muted hover:text-pos-text" @click="toggle()"
+        :title="active ? @js(__('Exit full screen')) : @js(__('Full screen'))"
+        :aria-label="active ? @js(__('Exit full screen')) : @js(__('Full screen'))" data-test="pos-fullscreen">
+        <x-filament::icon icon="heroicon-m-arrows-pointing-out" class="h-5 w-5" x-show="!active" />
+        <x-filament::icon icon="heroicon-m-arrows-pointing-in" class="h-5 w-5" x-cloak x-show="active" />
+      </button>
+    </div>
+
     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
       <button type="button" class="p-2 text-pos-muted hover:text-pos-text" @click="open = !open"
         aria-label="{{ __('Menu') }}" data-test="pos-menu">
