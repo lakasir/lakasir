@@ -140,7 +140,7 @@
     ]) data-test="history-list-column">
 
       {{-- Filter chips --}}
-      <div class="flex shrink-0 gap-2 overflow-x-auto border-b border-pos-border bg-pos-surface px-4 py-2 [scrollbar-width:none]">
+      <div class="flex shrink-0 gap-2 overflow-x-auto pos:flex-wrap border-b border-pos-border bg-pos-surface px-4 py-2 [scrollbar-width:none]">
         @if ($historyDrawerOpen)
           <button type="button" wire:click="setHistoryRange('shift')" data-test="history-range-shift"
             @class(['h-9 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-semibold', $historyChip($historyRange === 'shift')])>

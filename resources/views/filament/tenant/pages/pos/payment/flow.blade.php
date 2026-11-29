@@ -68,7 +68,7 @@
         if (this.returnTo === null) return;
         const m = this.returnTo;
         this.returnTo = null;
-        $wire.startPayment().then(() => setTimeout(() => this.select(m), 0));
+        $wire.startPayment(m);
     },
     init() {
         this.$watch('sheet', value => {

@@ -142,8 +142,8 @@
   <div class="my-2 border-t border-dashed border-current"></div>
 
   {{-- The printer footer lives in the browser (localStorage.printer, set on /member/printer). --}}
-  <p class="whitespace-pre-line text-center" x-data="{ footer: null }" x-init="try {
+  <p class="whitespace-pre-line text-center" x-data="{ footer: null }" x-init="(() => { try {
       const p = JSON.parse(localStorage.getItem('printer') || 'null');
       if (p && typeof p.footer === 'string' && p.footer.trim()) footer = p.footer.trim();
-  } catch (e) {}" x-text="footer ?? @js(__('Thank you!'))">{{ __('Thank you!') }}</p>
+  } catch (e) {} })()" x-text="footer ?? @js(__('Thank you!'))">{{ __('Thank you!') }}</p>
 </div>

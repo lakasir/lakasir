@@ -74,7 +74,7 @@ class POS extends Page
 
     public function shopName(): string
     {
-        return (string) (About::first()?->shop_name ?? config('app.name'));
+        return once(fn (): string => (string) (About::first()?->shop_name ?? config('app.name')));
     }
 
     /**

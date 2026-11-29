@@ -43,7 +43,7 @@
   class="flex cursor-pointer gap-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-pos-primary pos:flex-col pos:gap-2 pos:py-0"
   data-test="catalog-product-{{ $product->id }}">
   <div @class([
-      'relative h-20 w-20 shrink-0 overflow-hidden bg-pos-primary-soft pos:aspect-square pos:h-auto pos:w-full',
+      'relative h-20 w-20 shrink-0 overflow-hidden bg-pos-primary-soft pos:aspect-[4/3] pos:h-auto pos:w-full',
       'opacity-60 grayscale' => !$sellable,
   ])>
     <span class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-pos-primary pos:text-4xl">

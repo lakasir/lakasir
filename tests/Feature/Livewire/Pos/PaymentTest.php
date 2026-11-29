@@ -52,6 +52,15 @@ test('startPayment opens the sheet with a snapshot of the totals', function () {
         ->and($page->get('paymentMethodId'))->not->toBeNull();
 });
 
+test('startPayment can preselect a method, as when coming back from the member sheet', function () {
+    [$page] = payPage();
+    cashMethod();
+    $credit = payMethod(['name' => 'Credit', 'is_credit' => true]);
+
+    $page->call('startPayment', $credit->id)
+        ->assertSet('paymentMethodId', $credit->id);
+});
+
 test('startPayment with an empty cart is refused', function () {
     posActingAs();
 

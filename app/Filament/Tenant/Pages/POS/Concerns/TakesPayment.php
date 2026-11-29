@@ -72,8 +72,9 @@ trait TakesPayment
     /**
      * The Pay button. Refuses an empty cart or an order with issues, otherwise
      * opens the payment sheet with fresh methods and a snapshot of the totals.
+     * $methodId preselects a method (coming back from the member sheet for a credit sale).
      */
-    public function startPayment(): void
+    public function startPayment(?int $methodId = null): void
     {
         $this->cartChanged();
 
@@ -105,9 +106,9 @@ trait TakesPayment
             ->all();
 
         $methods = collect($this->paymentMethodList);
-        $preferred = $methods->count() === 1
+        $preferred = $methods->firstWhere('id', $methodId) ?? ($methods->count() === 1
             ? $methods->first()
-            : ($methods->first(fn (array $m): bool => $m['type'] === PaymentMethod::TYPE_CASH) ?? $methods->first());
+            : ($methods->first(fn (array $m): bool => $m['type'] === PaymentMethod::TYPE_CASH) ?? $methods->first()));
         $this->paymentMethodId = $preferred['id'] ?? null;
 
         $totals = $this->totals;
@@ -294,7 +295,7 @@ trait TakesPayment
     {
         $selling = $selling->fresh() ?? $selling;
         $user = auth()->user();
-        $timezone = $user?->profile?->timezone ?: config('app.timezone');
+        $timezone = self::historyTimezone();
 
         $this->paymentStep = 'success';
         $this->paymentResult = [
