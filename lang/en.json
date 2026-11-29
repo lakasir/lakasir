@@ -670,5 +670,9 @@
     "Print to USB printer": "Print to USB printer",
     "Available vouchers": "Available vouchers",
     "Full screen": "Full screen",
-    "Exit full screen": "Exit full screen"
+    "Exit full screen": "Exit full screen",
+    "Sent to the USB printer": "Sent to the USB printer",
+    "USB printer not found. Printing with the browser instead.": "USB printer not found. Printing with the browser instead.",
+    "USB printing failed. Printing with the browser instead.": "USB printing failed. Printing with the browser instead.",
+    "Print with browser": "Print with browser"
 }

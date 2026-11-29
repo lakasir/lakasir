@@ -212,6 +212,76 @@
       });
     });
 
+    // USB printer (WebUSB, Chrome/Edge only), chosen on /member/printer and kept in localStorage.printer.
+    window.posUsbPrinter = () => {
+      try {
+        if (!('usb' in navigator) || typeof Printer !== 'function') return null;
+        const cfg = JSON.parse(localStorage.getItem('printer') || 'null');
+        return cfg && cfg.printerId ? cfg : null;
+      } catch (e) {
+        return null;
+      }
+    };
+
+    // Send rows from PrintsToUsb (usbReceipt / usbShiftReport) to the USB printer as ESC/POS text.
+    // Returns false when the printer is not plugged in or no longer allowed, so the caller can fall back.
+    window.posUsbPrint = async (rows) => {
+      const cfg = window.posUsbPrinter();
+      if (!cfg || !Array.isArray(rows)) return false;
+      const devices = await navigator.usb.getDevices();
+      if (!devices.some(d => d.vendorId === cfg.printerId)) return false;
+
+      let paper = null;
+      try { paper = localStorage.getItem('pos.paperWidth'); } catch (e) {}
+      const width = paper === '80mm' ? 48 : 32; // 58 mm (and v1's default) is 32 characters
+      // Thermal printers speak plain ASCII: drop accents and non-breaking spaces from formatted money.
+      const ascii = (s) => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
+        .replace(/[  -​ ]/g, ' ').replace(/[^\x20-\x7e\n]/g, '');
+      const p = new Printer(cfg.printerId).font('a');
+      p.lineWidth = width;
+      const pair = (left, right) => {
+        if (left.length + 1 + right.length <= width) {
+          p.text(left + ' '.repeat(width - left.length - right.length) + right);
+        } else {
+          p.text(left).align('right').text(right).align('left');
+        }
+      };
+
+      rows.forEach(row => {
+        switch (row.t) {
+          case 'title': p.align('center').size(1, 0).text(ascii(row.text)).size(0, 0).align('left'); break;
+          case 'center': p.align('center').text(ascii(row.text)).align('left'); break;
+          case 'header': if (cfg.header) p.align('center').text(ascii(cfg.header)).align('left'); break;
+          case 'footer': p.align('center').text(ascii(cfg.footer || @js(__('Thank you!')))).align('left'); break;
+          case 'rule': p.text('-'.repeat(width)); break;
+          case 'pair': pair(ascii(row.left), ascii(row.right)); break;
+          default: p.text(ascii(row.text));
+        }
+      });
+      await p.cut().print();
+      return true;
+    };
+
+    // Print a sale's receipt or a shift report: straight to the USB printer when one is set and plugged in
+    // (like v1), otherwise with the browser's print dialog.
+    window.posPrint = async (kind, id) => {
+      const toast = (message, type) => window.dispatchEvent(new CustomEvent('pos-toast', { detail: { message, type } }));
+      if (window.posUsbPrinter()) {
+        try {
+          const rows = kind === 'shift' ? await $wire.usbShiftReport(id) : await $wire.usbReceipt(id);
+          if (await window.posUsbPrint(rows)) {
+            toast(@js(__('Sent to the USB printer')), 'success');
+            return;
+          }
+          toast(@js(__('USB printer not found. Printing with the browser instead.')), 'info');
+        } catch (e) {
+          console.error(e);
+          toast(@js(__('USB printing failed. Printing with the browser instead.')), 'danger');
+        }
+      }
+      kind === 'shift' ? $wire.printShiftReport(id) : $wire.printReceipt(id);
+    };
+
     // A failed request (server error, lost connection) gets a toast instead of Livewire's error modal.
     Livewire.hook('request', ({ fail }) => {
       fail(({ status, preventDefault }) => {

@@ -681,5 +681,9 @@
     "Print to USB printer": "Cetak ke printer USB",
     "Available vouchers": "Voucher yang tersedia",
     "Full screen": "Layar penuh",
-    "Exit full screen": "Keluar layar penuh"
+    "Exit full screen": "Keluar layar penuh",
+    "Sent to the USB printer": "Terkirim ke printer USB",
+    "USB printer not found. Printing with the browser instead.": "Printer USB tidak ditemukan. Mencetak lewat browser.",
+    "USB printing failed. Printing with the browser instead.": "Gagal mencetak ke printer USB. Mencetak lewat browser.",
+    "Print with browser": "Cetak lewat browser"
 }

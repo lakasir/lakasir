@@ -108,7 +108,7 @@
           <div class="flex flex-col gap-3">
             <button type="button" data-test="payment-print"
               class="flex h-11 items-center justify-center gap-2 border border-pos-input-border px-4 font-semibold hover:bg-pos-fill"
-              @click="$wire.printReceipt({{ (int) ($this->paymentResult['id'] ?? 0) }})">
+              @click="posPrint('receipt', {{ (int) ($this->paymentResult['id'] ?? 0) }})">
               <x-filament::icon icon="heroicon-m-printer" class="h-5 w-5" />
               {{ __('Print') }}
             </button>

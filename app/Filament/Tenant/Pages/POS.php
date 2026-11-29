@@ -7,6 +7,7 @@ use App\Filament\Tenant\Pages\POS\Concerns\BrowsesHistory;
 use App\Filament\Tenant\Pages\POS\Concerns\EditsOrder;
 use App\Filament\Tenant\Pages\POS\Concerns\InteractsWithCart;
 use App\Filament\Tenant\Pages\POS\Concerns\ManagesShift;
+use App\Filament\Tenant\Pages\POS\Concerns\PrintsToUsb;
 use App\Filament\Tenant\Pages\POS\Concerns\TakesPayment;
 use App\Models\Tenants\About;
 use App\Models\Tenants\CartItem;
@@ -58,6 +59,7 @@ class POS extends Page
     use HasTranslatableResource;
     use InteractsWithCart;
     use ManagesShift;
+    use PrintsToUsb;
     use TakesPayment;
 
     public static ?string $label = 'POS V2';
@@ -114,7 +116,10 @@ class POS extends Page
         $this->dispatch('pos-toast', message: $message, type: $type);
     }
 
-    /** Render a sale's receipt into the print area, then the browser print dialog opens. */
+    /**
+     * Render a sale's receipt into the print area, then the browser print dialog opens.
+     * Buttons call window.posPrint(), which prints to the USB printer instead when one is set (PrintsToUsb).
+     */
     public function printReceipt(int $sellingId): void
     {
         $this->printCashDrawerId = null;

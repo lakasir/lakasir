@@ -19,36 +19,6 @@
   $historyChip = fn(bool $on) => $on
       ? 'border-pos-primary bg-pos-primary-soft text-pos-primary'
       : 'border-transparent bg-pos-fill text-pos-text hover:text-pos-primary';
-  $historyUsb = $historySale
-      ? [
-          'about' => ($about = \App\Models\Tenants\About::first())
-              ? ['shop_name' => $about->shop_name, 'shop_location' => $about->shop_location]
-              : null,
-          'code' => $historySale->code,
-          'cashier' => $historySale->user?->name ?: $historySale->user?->email,
-          'table' => $historySale->table?->number,
-          'member' => $historySale->member?->name,
-          'method' => $historySale->paymentMethod?->name,
-          'lines' => $historySale->sellingDetails
-              ->map(
-                  fn($d) => [
-                      'name' => $d->product?->name ?? '#' . $d->product_id,
-                      'qty' => (float) $d->qty,
-                      'price' => (float) $d->price,
-                      'discount' => (float) $d->discount_price,
-                      'note' => $d->note,
-                  ],
-              )
-              ->values(),
-          'subtotal' => (float) $historySale->sellingDetails->sum('price'),
-          'discount' => (float) $historySale->total_discount_per_item + (float) $historySale->discount_price,
-          'tax' => (float) $historySale->tax,
-          'tax_price' => (float) $historySale->tax_price,
-          'total' => (float) $historySale->grand_total_price,
-          'paid' => (float) $historySale->payed_money,
-          'change' => (float) $historySale->money_changes,
-      ]
-      : null;
 @endphp
 <div class="flex h-full min-h-0 flex-col" data-test="pos-history" x-data="{
     paper: '80mm',
@@ -57,8 +27,7 @@
         try { this.paper = localStorage.getItem('pos.paperWidth') === '58mm' ? '58mm' : '80mm' } catch (e) {}
         this.applyPaper();
         try {
-            const p = typeof getPrinter === 'function' && localStorage.getItem('printer') ? getPrinter() : null;
-            this.usb = !!(p && p.printerId && typeof Printer === 'function');
+            this.usb = !!window.posUsbPrinter?.();
         } catch (e) {}
     },
     setPaper(w) {
@@ -72,39 +41,6 @@
     pickDate() {
         const input = this.$refs.historyDate;
         try { input.showPicker(); } catch (e) { input.focus(); input.click(); }
-    },
-    async usbPrint(s) {
-        try {
-            const cfg = getPrinter();
-            const money = (n) => (typeof moneyFormat === 'function' ? moneyFormat(n) : window.posMoney(n));
-            const rule = '-------------------------------';
-            const p = new Printer(cfg.printerId).font('a');
-            if (s.about) {
-                p.size(1).align('center').text(s.about.shop_name ?? '').size(0).text(s.about.shop_location ?? '');
-                if (cfg.header) p.text(cfg.header);
-                p.align('left').text(rule);
-            }
-            p.table([@js(__('Code')), s.code]).table([@js(__('Cashier')), s.cashier ?? '']);
-            if (s.table) p.table([@js(__('Table')), String(s.table)]);
-            if (s.member) p.table([@js(__('Member')), s.member]);
-            p.table([@js(__('Payment method')), s.method ?? '']).text(rule);
-            s.lines.forEach(l => {
-                p.table([l.name, money(l.price / (l.qty || 1)) + ' x ' + l.qty]);
-                if (l.note) p.text('  * ' + l.note);
-                if (l.discount > 0) p.align('right').text('(' + money(l.discount) + ')');
-                p.align('right').text(money(l.price - l.discount)).align('left');
-            });
-            p.text(rule).table([@js(__('Subtotal')), money(s.subtotal)]);
-            if (s.discount > 0) p.table([@js(__('Discount')), '(' + money(s.discount) + ')']);
-            if (s.tax_price > 0) p.table([@js(__('Tax')) + ' ' + s.tax + '%', money(s.tax_price)]);
-            p.table([@js(__('Total')), money(s.total)]).text(rule)
-                .table([@js(__('Paid')), money(s.paid)]).table([@js(__('Change')), money(s.change)])
-                .align('center').text(cfg.footer || @js(__('Thank you!'))).align('left');
-            await p.cut().print();
-        } catch (e) {
-            console.error(e);
-            window.dispatchEvent(new CustomEvent('pos-toast', { detail: { message: @js(__('Something went wrong. Please try again.')), type: 'danger' } }));
-        }
     },
 }">
 
@@ -287,13 +223,14 @@
             @endforeach
           </div>
           <div class="flex gap-3">
-            <button type="button" x-cloak x-show="usb" @click="usbPrint(@js($historyUsb))"
+            {{-- Reprint goes to the USB printer when one is set (window.posPrint); this one always uses the browser. --}}
+            <button type="button" x-cloak x-show="usb" wire:click="printReceipt({{ $historySale->id }})"
               class="flex h-11 flex-1 items-center justify-center gap-2 border border-pos-border px-4 font-semibold"
-              data-test="history-usb-print">
-              <x-filament::icon icon="heroicon-m-cpu-chip" class="h-5 w-5" />
-              {{ __('Print to USB printer') }}
+              data-test="history-browser-print">
+              <x-filament::icon icon="heroicon-m-globe-alt" class="h-5 w-5" />
+              {{ __('Print with browser') }}
             </button>
-            <button type="button" wire:click="printReceipt({{ $historySale->id }})" wire:loading.attr="disabled"
+            <button type="button" @click="posPrint('receipt', {{ $historySale->id }})" wire:loading.attr="disabled"
               wire:target="printReceipt"
               class="flex h-11 flex-1 items-center justify-center gap-2 bg-pos-primary px-4 font-semibold text-white disabled:opacity-50"
               data-test="history-reprint">

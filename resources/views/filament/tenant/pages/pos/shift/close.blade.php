@@ -78,7 +78,7 @@
       @if ($closed)
         <button type="button" class="flex h-11 items-center justify-center gap-2 border border-pos-border px-4 font-semibold hover:bg-pos-fill disabled:opacity-50"
           wire:loading.attr="disabled" wire:target="printShiftReport"
-          @click="$wire.printShiftReport({{ (int) $shiftSummary['id'] }})" data-test="pos-print-shift-report">
+          @click="posPrint('shift', {{ (int) $shiftSummary['id'] }})" data-test="pos-print-shift-report">
           <x-filament::icon icon="heroicon-m-printer" class="h-5 w-5" />
           {{ __('Print shift report') }}
         </button>
