@@ -5,11 +5,13 @@ use App\Features\PosV2;
 use App\Filament\Tenant\Pages\POS;
 use App\Models\Company;
 use App\Models\Tenants\CartItem;
+use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\User;
 use App\Services\Tenants\SellingService;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Pennant\Feature;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\RefreshDatabaseWithTenant;
 
@@ -107,6 +109,25 @@ test('quantities below 1 are refused in the cart, since checkout needs at least 
 
     $page->call('setLineQty', $line->id, 1.5);
     expect((float) $line->fresh()->qty)->toBe(1.5);
+});
+
+test('a cashier without close cash drawer cannot read or print a shift report', function () {
+    $drawer = CashDrawer::create(['cash' => 123456, 'opened_by' => User::first()->id]);
+    $cashier = reviewCashier();
+
+    posActingAs($cashier);
+    $page = posPage();
+
+    expect($page->instance()->shiftReport($drawer->id))->toBeNull()
+        ->and($page->instance()->escposShiftReport($drawer->id))->toBeNull();
+
+    $page->call('printShiftReport', $drawer->id)
+        ->assertSet('printCashDrawerId', null)
+        ->assertDispatched('pos-toast', message: __("Couldn't load the shift report"), type: 'danger')
+        ->assertDontSee(__('Shift report'));
+
+    expect(fn () => $page->set('printCashDrawerId', $drawer->id))
+        ->toThrow(CannotUpdateLockedPropertyException::class);
 });
 
 test('the line editor saves the new unit and the new qty together', function () {

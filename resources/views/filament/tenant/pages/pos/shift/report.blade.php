@@ -8,9 +8,9 @@
   $line = 'display:flex;justify-content:space-between;gap:2mm;padding:0.4mm 0;';
   $rule = 'border:0;border-top:1px dashed #000;margin:2mm 0;';
 @endphp
+@if ($report !== null)
 <div data-test="pos-shift-report"
   style="width:100%;box-sizing:border-box;padding:3mm;background:#fff;color:#000;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.35;">
-  @if ($report !== null)
     <p style="text-align:center;font-size:15px;font-weight:700;margin:0;word-break:break-word;">{{ $this->shopName() }}</p>
     <hr style="{{ $rule }}">
     <p style="text-align:center;font-weight:700;margin:0;text-transform:uppercase;">{{ __('Shift report') }}</p>
@@ -62,5 +62,5 @@
     <p style="text-align:center;margin:0;">
       {{ __('Printed') }} {{ now(\App\Models\Tenants\Profile::get()->timezone ?: config('app.timezone'))->translatedFormat('j M Y, H:i') }}
     </p>
-  @endif
 </div>
+@endif
