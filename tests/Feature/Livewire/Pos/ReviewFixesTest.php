@@ -1,5 +1,6 @@
 <?php
 
+use App\Features\Discount;
 use App\Features\PosV2;
 use App\Filament\Tenant\Pages\POS;
 use App\Models\Company;
@@ -127,4 +128,74 @@ test('a cashier without close cash drawer cannot read or print a shift report', 
 
     expect(fn () => $page->set('printCashDrawerId', $drawer->id))
         ->toThrow(CannotUpdateLockedPropertyException::class);
+});
+
+test('the line editor saves the new unit and the new qty together', function () {
+    posActingAs();
+    $product = posProduct(['stock' => 20]);
+    $box = $product->priceUnits()->create(['unit' => 'box', 'stock' => 6, 'selling_price' => 100000]);
+
+    $page = posPage()->call('addProduct', $product->id, 12.0);
+    $line = CartItem::sole();
+
+    $page->call('saveLine', $line->id, 2, 0, null, $box->id)
+        ->assertDispatched('pos-close-sheet');
+
+    $line->refresh();
+    expect($line->price_unit_id)->toBe($box->id)
+        ->and((float) $line->qty)->toBe(2.0);
+});
+
+test('a refused line save leaves the unit, qty, discount and note untouched and keeps the sheet open', function () {
+    Feature::activate(Discount::class);
+    posActingAs();
+    $product = posProduct(['stock' => 10]);
+    $box = $product->priceUnits()->create(['unit' => 'box', 'stock' => 6, 'selling_price' => 100000]);
+
+    $page = posPage()->call('addProduct', $product->id);
+    $line = CartItem::sole();
+
+    $page->call('saveLine', $line->id, 5, 1000, 'x', $box->id)
+        ->assertDispatched('pos-toast', message: __('Stock is out'), type: 'danger')
+        ->assertNotDispatched('pos-close-sheet');
+
+    $line->refresh();
+    expect($line->price_unit_id)->toBeNull()
+        ->and((float) $line->qty)->toBe(1.0)
+        ->and((float) $line->discount_price)->toBe(0.0)
+        ->and($line->note)->toBeNull();
+});
+
+test('the line editor can switch a line back to the base unit', function () {
+    posActingAs();
+    $product = posProduct(['stock' => 20]);
+    $box = $product->priceUnits()->create(['unit' => 'box', 'stock' => 6, 'selling_price' => 100000]);
+
+    $page = posPage()->call('addProduct', $product->id, 2.0);
+    $line = CartItem::sole();
+    $line->update(['price_unit_id' => $box->id]);
+
+    $page->call('saveLine', $line->id, 12, 0, null, null)
+        ->assertDispatched('pos-close-sheet');
+
+    $line->refresh();
+    expect($line->price_unit_id)->toBeNull()
+        ->and((float) $line->qty)->toBe(12.0);
+});
+
+test('the line editor refuses a qty below 1 and saves nothing', function () {
+    posActingAs();
+    $product = posProduct();
+
+    $page = posPage()->call('addProduct', $product->id);
+    $line = CartItem::sole();
+
+    $page->call('saveLine', $line->id, 0.5, 1000, 'x', null)
+        ->assertDispatched('pos-toast', message: __('Quantity must be at least 1'), type: 'danger')
+        ->assertNotDispatched('pos-close-sheet');
+
+    $line->refresh();
+    expect((float) $line->qty)->toBe(1.0)
+        ->and((float) $line->discount_price)->toBe(0.0)
+        ->and($line->note)->toBeNull();
 });
