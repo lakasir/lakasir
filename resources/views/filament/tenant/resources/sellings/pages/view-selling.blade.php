@@ -14,9 +14,9 @@
               @if(About::first() && About::first()->business_type == 'fnb')
                 <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Table')</span><span>{{ $record->table?->number ?? 'N/A' }}</span></li>
               @endif
-              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Cashier')</span><span>{{ $record->user->name }}</span></li>
+              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Cashier')</span><span>{{ $record->user?->name }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Date')</span><span>{{ now()->parse($record->date)->setTimezone(Profile::get()->timezone ?? 'UTC')->format('d F Y H:i') }}</span></li>
-              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Payment method')</span><span>{{ $record->paymentMethod->name }}</span></li>
+              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Payment method')</span><span>{{ $record->paymentMethod?->name }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Voucher')</span><span>{{ $record->voucher ?? 'N/A' }}</span></li>
             </ul>
           </div>
@@ -125,7 +125,7 @@
     const printerData = getPrinter();
 
     try {
-      if (!printerData) {
+      if (!printerData || !printerData.printerId) {
         new FilamentNotification()
           .title('@lang('You should choose the printer first in printer setting')')
           .danger()
@@ -152,11 +152,11 @@
           printerAction.align('left')
             .text('-------------------------------');
         }
-        printerAction.table(['@lang('Cashier')', selling.user.name])
+        printerAction.table(['@lang('Cashier')', selling.user?.name ?? ''])
         if(selling.table != undefined && selling.table != null) {
           printerAction.table(['@lang('Table')', selling.table.number])
         }
-        printerAction.table(['@lang('Payment method')', selling.payment_method.name]);
+        printerAction.table(['@lang('Payment method')', selling.payment_method?.name ?? '']);
         if(selling.member != undefined && selling.member != null) {
           printerAction
             .table(['Member', selling.member.name]);

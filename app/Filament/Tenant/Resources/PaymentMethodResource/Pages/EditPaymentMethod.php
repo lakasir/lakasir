@@ -3,6 +3,7 @@
 namespace App\Filament\Tenant\Resources\PaymentMethodResource\Pages;
 
 use App\Filament\Tenant\Resources\PaymentMethodResource;
+use App\Models\Tenants\PaymentMethod;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,7 +14,8 @@ class EditPaymentMethod extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            Actions\DeleteAction::make()
+                ->visible(fn (PaymentMethod $record): bool => $record->canBeDeleted()),
         ];
     }
 

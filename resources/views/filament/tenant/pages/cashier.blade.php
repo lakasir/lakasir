@@ -124,10 +124,10 @@
                 </button>
                 <x-filament::input.wrapper class="w-20" x-data="cart">
                   <x-filament::input type="text"
-                    id="{{ $item->product?->name }}-{{ $item->id }}-qty-{{ rand() }}"
-                    data-value="{{ $item->qty }}" value="{{ $item->qty }}"
+                    id="{{ $item->product?->name }}-{{ $item->id }}-qty" data-value="{{ $item->qty }}"
+                    value="{{ $item->qty }}"
                     x-on:keyup.debounce.500ms="(e) => add('{{ $item->product_id }}', e.target.value)"
-                    placeholder="{{ __('Discount') }}" class="w-1/2 text-right" inputMode="numeric" />
+                    placeholder="{{ __('Quantity') }}" class="w-1/2 text-right" inputMode="numeric" />
                 </x-filament::input.wrapper>
                 <button class="rounded-lg !bg-gray-100 px-2 py-1"
                   x-on:click="$wire.reduceCart({{ $item->product_id }});" wire:loading.attr="disabled">
@@ -160,7 +160,11 @@
             @include('filament.tenant.pages.cashier.total')
           </div>
         </div>
-        @if ($cashDrawerEnabled && ! $cashDrawerOpen)
+        @if (empty($paymentMethods))
+          <button class="w-full rounded-lg bg-gray-300 px-2 py-4 text-gray-600" disabled>
+            {{ __('Add a payment method in Settings → Payment methods first') }}
+          </button>
+        @elseif ($cashDrawerEnabled && ! $cashDrawerOpen)
           <button class="w-full rounded-lg bg-gray-300 px-2 py-4 text-gray-600"
             x-on:mousedown="$dispatch('open-modal', {id: 'open-cash-drawer'})">{{ __('Open the cash drawer first') }}</button>
         @else
@@ -272,6 +276,9 @@
                 </div>
               </template>
             </div>
+            @error('payment_method_id')
+              <span class="error text-danger-500">{{ $message }}</span>
+            @enderror
             <x-filament::input.wrapper
               x-show="paymentMethods.filter((pm) => pm.is_credit)[0]?.id == cartDetail['payment_method_id']"
               :valid="!$errors->has('due_date')" class="mb-2">
@@ -571,7 +578,7 @@
       const printerData = getPrinter();
 
       try {
-        if (!printerData) {
+        if (!printerData || !printerData.printerId) {
           new FilamentNotification()
             .title('@lang('You should choose the printer first in printer setting')')
             .danger()
@@ -598,11 +605,11 @@
             printerAction.align('left')
               .text('-------------------------------');
           }
-          printerAction.table(['@lang('Cashier')', selling.user.name])
+          printerAction.table(['@lang('Cashier')', selling.user?.name ?? ''])
           if (selling.table != undefined && selling.table != null) {
             printerAction.table(['@lang('Table')', selling.table.number])
           }
-          printerAction.table(['@lang('Payment method')', selling.payment_method.name]);
+          printerAction.table(['@lang('Payment method')', selling.payment_method?.name ?? '']);
           if (selling.member != undefined && selling.member != null) {
             printerAction
               .table(['Member', selling.member.name]);

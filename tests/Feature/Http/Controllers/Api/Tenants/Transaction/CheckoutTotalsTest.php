@@ -2,6 +2,7 @@
 
 use App\Features\Discount;
 use App\Features\SellingTax;
+use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Selling;
@@ -32,6 +33,7 @@ function checkout(array $payload)
 {
     return actingAs(test()->user)->postJson('/api/transaction/selling', array_merge([
         'friend_price' => false,
+        'payment_method_id' => PaymentMethod::first()->id,
         'payed_money' => 100000,
     ], $payload));
 }
@@ -163,6 +165,7 @@ test('friend price needs the use friend price permission', function () {
 
     checkout([
         'friend_price' => true,
+        'payment_method_id' => PaymentMethod::first()->id,
         'total_price' => 15000,
         'note' => 'regular',
         'products' => [['product_id' => $this->product->id, 'qty' => 1]],
@@ -172,6 +175,7 @@ test('friend price needs the use friend price permission', function () {
 test('friend price needs a reason', function () {
     checkout([
         'friend_price' => true,
+        'payment_method_id' => PaymentMethod::first()->id,
         'total_price' => 15000,
         'products' => [['product_id' => $this->product->id, 'qty' => 1]],
     ])->assertUnprocessable()->assertJsonValidationErrors('note');
@@ -180,6 +184,7 @@ test('friend price needs a reason', function () {
 test('friend price cannot go below cost or above the normal total', function (float $total) {
     checkout([
         'friend_price' => true,
+        'payment_method_id' => PaymentMethod::first()->id,
         'total_price' => $total,
         'note' => 'regular',
         'products' => [['product_id' => $this->product->id, 'qty' => 1]],
@@ -192,6 +197,7 @@ test('friend price cannot go below cost or above the normal total', function (fl
 test('friend price keeps the normal total and records what was given away', function () {
     checkout([
         'friend_price' => true,
+        'payment_method_id' => PaymentMethod::first()->id,
         'total_price' => 15000,
         'payed_money' => 20000,
         'note' => 'regular',

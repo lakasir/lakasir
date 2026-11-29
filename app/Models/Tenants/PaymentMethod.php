@@ -34,6 +34,19 @@ class PaymentMethod extends Model
 
     public const TYPE_OTHER = 'other';
 
+    /**
+     * A store needs at least one method, otherwise no sale can ever be made.
+     */
+    public function canBeDeleted(): bool
+    {
+        return static::count() > 1;
+    }
+
+    public static function booted(): void
+    {
+        static::deleting(fn (self $method) => $method->canBeDeleted());
+    }
+
     public function icon(): Attribute
     {
         return Attribute::make(

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\User;
 use App\Models\Tenants\Voucher;
@@ -19,6 +20,7 @@ function sellWith(string $code, array $extra = []): TestResponse
     return actingAs(User::first())->postJson('/api/transaction/selling', array_merge([
         'payed_money' => 20000,
         'friend_price' => false,
+        'payment_method_id' => PaymentMethod::first()->id,
         'voucher' => $code,
         'products' => [
             ['product_id' => test()->product->id, 'qty' => 1],

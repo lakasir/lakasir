@@ -37,11 +37,17 @@ return new class extends Migration
         'tables',
         'uploaded_files',
         'vouchers',
+        'members',
+        'settings',
     ];
 
     public function up(): void
     {
         foreach ($this->tables as $table) {
+            if (Schema::hasColumn($table, 'company_id')) {
+                continue;
+            }
+
             Schema::table($table, function (Blueprint $blueprint) {
                 $blueprint->foreignId('company_id')->index();
             });

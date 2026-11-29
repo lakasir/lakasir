@@ -62,7 +62,7 @@ class ProductResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => Product::query()->with('stocks', 'category')->latest())
+            ->modifyQueryUsing(fn (): Builder => Product::query()->with('stocks', 'category')->latest())
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('id')
@@ -237,10 +237,9 @@ class ProductResource extends Resource
             //                ->translateLabel(),
             TextEntry::make('is_non_stock')
                 ->badge()
-                ->getStateUsing(function (Product $product) {
-                    return $product->is_non_stock ? __('Yes') : __('No');
-                })
-                ->color('primary')
+                ->formatStateUsing(fn (bool $state) => $state ? __('Yes') : __('No'))
+                ->icon(fn (bool $state) => $state ? 'heroicon-s-archive-box-x-mark' : 'heroicon-s-archive-box')
+                ->color(fn (bool $state) => $state ? 'warning' : 'gray')
                 ->translateLabel(),
             TextEntry::make('unit')
                 ->translateLabel(),
