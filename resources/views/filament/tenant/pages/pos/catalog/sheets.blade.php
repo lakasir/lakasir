@@ -115,16 +115,22 @@
 
     <x-slot:footer>
       <div class="flex gap-3">
-        <button type="button" class="h-11 flex-1 border border-pos-input-border px-4 font-semibold hover:bg-pos-fill"
-          @click="sheet = null">
-          {{ __('Cancel') }}
+        {{-- Phone: icon-only buttons (labels stay for screen readers); tablet/desktop: icon + label --}}
+        <button type="button"
+          class="flex h-11 w-11 shrink-0 items-center justify-center border border-pos-input-border font-semibold hover:bg-pos-fill pos:w-auto pos:flex-1 pos:px-4"
+          @click="sheet = null" title="{{ __('Cancel') }}" aria-label="{{ __('Cancel') }}"
+          data-test="catalog-details-cancel">
+          <x-filament::icon icon="heroicon-m-x-mark" class="h-5 w-5 pos:hidden" />
+          <span class="hidden pos:inline">{{ __('Cancel') }}</span>
         </button>
         <button type="button"
           class="flex h-11 flex-1 items-center justify-center gap-2 bg-pos-primary px-4 font-semibold text-white disabled:opacity-50"
-          :disabled="!canAdd || busy" @click="add()" data-test="catalog-details-add">
+          :disabled="!canAdd || busy" @click="add()" title="{{ __('Add to Cart') }}"
+          aria-label="{{ __('Add to Cart') }}" data-test="catalog-details-add">
           <x-filament::loading-indicator class="h-5 w-5" x-show="busy" />
-          <x-filament::icon icon="heroicon-m-plus" class="h-5 w-5" x-show="!busy" />
-          {{ __('Add to Cart') }}
+          <x-filament::icon icon="heroicon-m-shopping-cart" class="h-5 w-5 pos:hidden" x-show="!busy" />
+          <x-filament::icon icon="heroicon-m-plus" class="hidden h-5 w-5 pos:block" x-show="!busy" />
+          <span class="hidden pos:inline">{{ __('Add to Cart') }}</span>
         </button>
       </div>
     </x-slot:footer>
