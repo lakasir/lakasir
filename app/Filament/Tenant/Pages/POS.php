@@ -2,18 +2,35 @@
 
 namespace App\Filament\Tenant\Pages;
 
-use App\Filament\Tenant\Pages\Traits\CartInteraction;
-use App\Models\Tenants\CartItem;
-use App\Models\Tenants\Category;
-use App\Models\Tenants\Product;
+use App\Filament\Tenant\Pages\POS\Concerns\BrowsesCatalog;
+use App\Filament\Tenant\Pages\POS\Concerns\BrowsesHistory;
+use App\Filament\Tenant\Pages\POS\Concerns\EditsOrder;
+use App\Filament\Tenant\Pages\POS\Concerns\InteractsWithCart;
+use App\Filament\Tenant\Pages\POS\Concerns\ManagesShift;
+use App\Filament\Tenant\Pages\POS\Concerns\TakesPayment;
+use App\Models\Tenants\About;
 use App\Models\Tenants\Profile;
 use App\Models\Tenants\Setting;
 use App\Traits\HasTranslatableResource;
 use Filament\Pages\Page;
 
+/**
+ * POS v2: the cashier screen that matches the mobile POS app.
+ *
+ * One Livewire page, split by area into traits under POS\Concerns. Each trait
+ * owns its state, actions and the partials under views/filament/tenant/pages/pos/<area>/.
+ * Server logic (totals, checkout, cash drawer, vouchers) stays in the services;
+ * this page only gathers input and shows their answers.
+ */
 class POS extends Page
 {
-    use CartInteraction, HasTranslatableResource;
+    use BrowsesCatalog;
+    use BrowsesHistory;
+    use EditsOrder;
+    use HasTranslatableResource;
+    use InteractsWithCart;
+    use ManagesShift;
+    use TakesPayment;
 
     public static ?string $label = 'POS V2';
 
@@ -21,101 +38,67 @@ class POS extends Page
 
     protected static string $view = 'filament.tenant.pages.pos.index';
 
+    protected static string $layout = 'filament-panels::components.layout.base';
+
+    public string $currency = 'IDR';
+
+    public string $locale = 'en';
+
+    /** Selling to print (receipt partial in the print area), set by printReceipt(). */
+    public ?int $printSellingId = null;
+
+    /** Cash drawer to print (shift report partial in the print area), set by printShiftReport(). */
+    public ?int $printCashDrawerId = null;
+
     public static function canAccess(): bool
     {
         return can('create selling');
     }
 
-    protected static string $layout = 'filament-panels::components.layout.base';
-
-    public $menuItems = [];
-
-    public $categories = [];
-
-    public $cartItems = [];
-
-    public $currency;
-
-    public $locale;
-
-    public function mount()
+    public function mount(): void
     {
-        $this->currency = Setting::get('currency', 'IDR');
+        $this->currency = (string) Setting::get('currency', 'IDR');
         $this->locale = Profile::get()->locale ?? 'en';
-        $this->allCategory();
 
-        $this->categories = array_merge([
-            [
-                'id' => 'all',
-                'name' => 'All',
-            ],
-        ], Category::query()
-            ->get()
-            ->toArray());
-
-        $this->refreshCart();
+        $this->mountCatalog();
+        $this->mountOrder();
+        $this->mountPayment();
+        $this->mountShift();
+        $this->mountHistory();
     }
 
-    public function refreshCart()
+    public function getTitle(): string
     {
-        $this->cartItems = CartItem::get()->toArray();
+        return __('Cashier');
     }
 
-    public function addToCart(Product $product, ?array $data = null): void
+    public function shopName(): string
     {
-        $this->addCart($product, $data);
-        $this->dispatch('refreshPage', [
-            'cartItems' => $this->cartItems,
-            'categories' => $this->categories,
-            'menuItems' => $this->menuItems,
-        ]);
+        return (string) (About::first()?->shop_name ?? config('app.name'));
     }
 
-    public function allCategory(): void
+    /**
+     * Show a short message in the POS toast (not a Filament notification, which
+     * sits under the order pane on a phone).
+     */
+    public function toast(string $message, string $type = 'success'): void
     {
-        $this->menuItems = Product::query()
-            ->limit(20)
-            ->get();
-
-        $this->dispatch('refreshPage', [
-            'cartItems' => $this->cartItems,
-            'categories' => $this->categories,
-            'menuItems' => $this->menuItems,
-        ]);
+        $this->dispatch('pos-toast', message: $message, type: $type);
     }
 
-    public function filterCategoryId(?Category $category): void
+    /** Render a sale's receipt into the print area, then the browser print dialog opens. */
+    public function printReceipt(int $sellingId): void
     {
-        $this->menuItems = Product::whereCategoryId($category->id)->get();
-
-        $this->dispatch('refreshPage', [
-            'cartItems' => $this->cartItems,
-            'categories' => $this->categories,
-            'menuItems' => $this->menuItems,
-        ]);
+        $this->printCashDrawerId = null;
+        $this->printSellingId = $sellingId;
+        $this->dispatch('pos-print');
     }
 
-    public function getFilteredMenuItemsProperty()
+    /** Render a shift report into the print area, then the browser print dialog opens. */
+    public function printShiftReport(int $cashDrawerId): void
     {
-        return collect($this->menuItems)
-            ->when($this->search, function ($collection) {
-                return $collection->filter(function ($item) {
-                    return str_contains(strtolower($item['name']), strtolower($this->search));
-                });
-            })
-            ->when($this->category !== 'All', function ($collection) {
-                return $collection->where('category_id', $this->category);
-            });
-    }
-
-    public function scanProduct(string $barcode): void
-    {
-        $this->addCartUsingScanner($barcode);
-
-        $this->dispatch('refreshPage', [
-            'cartItems' => $this->cartItems,
-            'categories' => $this->categories,
-            'menuItems' => $this->menuItems,
-        ]);
+        $this->printSellingId = null;
+        $this->printCashDrawerId = $cashDrawerId;
+        $this->dispatch('pos-print');
     }
 }

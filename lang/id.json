@@ -519,5 +519,15 @@
     "You do not have an access to update the app": "Anda tidak memiliki akses untuk memperbarui aplikasi",
     "You're on the development version": "Anda menggunakan versi pengembangan",
     "You're on the latest version": "Anda menggunakan versi terbaru",
-    "voucher expired": "voucher kedaluwarsa"
+    "voucher expired": "voucher kedaluwarsa",
+    "Back to admin": "Kembali ke admin",
+    "Menu": "Menu",
+    "Signed in as :name": "Masuk sebagai :name",
+    "Sales history": "Riwayat penjualan",
+    "Close shift": "Tutup shift",
+    "Printer setting": "Pengaturan printer",
+    "Sign out": "Keluar",
+    "You are offline. Changes will not be saved until the connection is back.": "Anda sedang offline. Perubahan tidak disimpan sampai koneksi kembali.",
+    "No connection. Check the network and try again.": "Tidak ada koneksi. Periksa jaringan lalu coba lagi.",
+    "Something went wrong. Please try again.": "Terjadi kesalahan. Silakan coba lagi."
 }

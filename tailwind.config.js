@@ -26,7 +26,25 @@ export default {
       colors: {
         lakasir: {
           primary: "#FF6600",
-        }
+        },
+        // POS v2 tokens (resources/css/filament/tenant/pos.css).
+        pos: {
+          primary: "var(--pos-primary)",
+          "primary-soft": "var(--pos-primary-soft)",
+          text: "var(--pos-text)",
+          muted: "var(--pos-text-muted)",
+          fill: "var(--pos-input-fill)",
+          "input-border": "var(--pos-input-border)",
+          border: "var(--pos-border)",
+          surface: "var(--pos-surface)",
+          page: "var(--pos-page)",
+          danger: "var(--pos-danger)",
+          success: "var(--pos-success)",
+        },
+      },
+      screens: {
+        // POS v2 phone/tablet breakpoint (mobile app: 840 dp).
+        pos: "840px",
       },
     },
   },

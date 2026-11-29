@@ -508,5 +508,15 @@
     "You do not have an access to update the app": "You do not have an access to update the app",
     "You're on the development version": "You're on the development version",
     "You're on the latest version": "You're on the latest version",
-    "voucher expired": "voucher expired"
+    "voucher expired": "voucher expired",
+    "Back to admin": "Back to admin",
+    "Menu": "Menu",
+    "Signed in as :name": "Signed in as :name",
+    "Sales history": "Sales history",
+    "Close shift": "Close shift",
+    "Printer setting": "Printer setting",
+    "Sign out": "Sign out",
+    "You are offline. Changes will not be saved until the connection is back.": "You are offline. Changes will not be saved until the connection is back.",
+    "No connection. Check the network and try again.": "No connection. Check the network and try again.",
+    "Something went wrong. Please try again.": "Something went wrong. Please try again."
 }
