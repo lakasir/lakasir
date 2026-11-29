@@ -25,6 +25,7 @@ use App\Traits\HasTranslatableResource;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Locked;
 
 /**
  * POS v2: the cashier screen that matches the mobile POS app.
@@ -76,9 +77,11 @@ class POS extends Page
     public string $locale = 'en';
 
     /** Selling to print (receipt partial in the print area), set by printReceipt(). */
+    #[Locked]
     public ?int $printSellingId = null;
 
     /** Cash drawer to print (shift report partial in the print area), set by printShiftReport(). */
+    #[Locked]
     public ?int $printCashDrawerId = null;
 
     /** The rollout flag gates the page itself, not only its menu item (a URL must not bypass it). */
@@ -138,6 +141,12 @@ class POS extends Page
     /** Render a shift report into the print area, then the browser print dialog opens. */
     public function printShiftReport(int $cashDrawerId): void
     {
+        if (! $this->canReadShiftReport()) {
+            $this->toast(__("Couldn't load the shift report"), 'danger');
+
+            return;
+        }
+
         $this->printSellingId = null;
         $this->printCashDrawerId = $cashDrawerId;
         $this->dispatch('pos-print');

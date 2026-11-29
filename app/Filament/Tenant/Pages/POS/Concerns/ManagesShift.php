@@ -179,9 +179,19 @@ trait ManagesShift
         $this->refreshShift();
     }
 
-    /** Summary of any drawer for the shift report partial, null when it does not exist. */
+    /** Who may see a shift report: the cash drawer summary is a supervisor view. */
+    protected function canReadShiftReport(): bool
+    {
+        return can('close cash drawer');
+    }
+
+    /** Summary of any drawer for the shift report partial, null when it does not exist or is not readable. */
     public function shiftReport(int $cashDrawerId): ?array
     {
+        if (! $this->canReadShiftReport()) {
+            return null;
+        }
+
         $drawer = CashDrawer::find($cashDrawerId);
 
         return $drawer ? $this->shiftSummaryFor($drawer) : null;
