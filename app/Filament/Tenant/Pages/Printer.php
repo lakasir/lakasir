@@ -46,9 +46,11 @@ class Printer extends Page implements HasActions, HasForms
             Components\Select::make('driver')
                 ->default('usb')
                 ->options([
-                    // 'bluetooth' => 'Bluetooh',
                     'usb' => 'USB',
+                    'bluetooth' => 'Bluetooth (BLE)',
                 ])
+                ->helperText(__('Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser.'))
+                ->live()
                 ->translateLabel(),
             Grid::make(columns: 3)
                 ->schema([

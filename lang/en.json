@@ -674,5 +674,13 @@
     "Sent to the USB printer": "Sent to the USB printer",
     "USB printer not found. Printing with the browser instead.": "USB printer not found. Printing with the browser instead.",
     "USB printing failed. Printing with the browser instead.": "USB printing failed. Printing with the browser instead.",
-    "Print with browser": "Print with browser"
+    "Print with browser": "Print with browser",
+    "Sent to the printer": "Sent to the printer",
+    "Printing failed. Printing with the browser instead.": "Printing failed. Printing with the browser instead.",
+    "Printer not found. Printing with the browser instead.": "Printer not found. Printing with the browser instead.",
+    "No printer picked. Printing with the browser instead.": "No printer picked. Printing with the browser instead.",
+    "Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser.": "Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser.",
+    "This browser cannot use Bluetooth. Use Chrome or Edge.": "This browser cannot use Bluetooth. Use Chrome or Edge.",
+    "Bluetooth printer": "Bluetooth printer",
+    "This device is not a supported Bluetooth (BLE) printer.": "This device is not a supported Bluetooth (BLE) printer."
 }

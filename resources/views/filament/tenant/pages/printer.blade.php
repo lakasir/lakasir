@@ -28,7 +28,7 @@
         if($wire.data.driver == 'bluetooth') {
           this.fetchBluetooth();
         }
-        if($wire.data.driver == 'usb') {
+        if(($wire.data.driver || 'usb') == 'usb') {
           this.fetchTheUsb();
         }
       },
@@ -46,7 +46,27 @@
           console.error(error);
         }
       },
-      async fetchBluetooth() {},
+      async fetchBluetooth() {
+        if (!('bluetooth' in navigator)) {
+          new FilamentNotification()
+            .title(@js(__('This browser cannot use Bluetooth. Use Chrome or Edge.')))
+            .danger()
+            .send();
+          return;
+        }
+        try {
+          const device = await Printer.requestBluetoothPrinter();
+          $wire.data.printer = device.name || @js(__('Bluetooth printer'));
+          $wire.data.printerId = device.id;
+        } catch (error) {
+          console.error(error);
+          if (error.name === 'NotFoundError') return; // chooser closed
+          new FilamentNotification()
+            .title(@js(__('This device is not a supported Bluetooth (BLE) printer.')))
+            .danger()
+            .send();
+        }
+      },
       save() {
         $wire.validateInput();
         if(!$wire.data.printer || !$wire.data.name) {
@@ -67,7 +87,7 @@
           return;
         }
         try {
-          const printer = new Printer($wire.data.printerId);
+          const printer = new Printer($wire.data.printerId, $wire.data.driver || 'usb');
           printerAction = printer.font('a')
             .size(1)
             .align('center')

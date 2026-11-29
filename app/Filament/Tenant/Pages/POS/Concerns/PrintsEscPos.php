@@ -13,10 +13,11 @@ use App\Models\Tenants\User;
 use Illuminate\Support\Carbon;
 
 /**
- * Receipt and shift report as rows for a USB ESC/POS printer (resources/js/printer.js, set on /member/printer).
+ * Receipt and shift report as rows for an ESC/POS printer, USB or Bluetooth BLE (resources/js/printer.js,
+ * chosen on /member/printer).
  *
- * The browser asks for the rows with $wire.usbReceipt(id) / $wire.usbShiftReport(id) and window.posUsbPrint()
- * sends them; without a USB printer the page prints the HTML partials with the browser instead.
+ * The browser asks for the rows with $wire.escposReceipt(id) / $wire.escposShiftReport(id) and
+ * window.posDirectPrint() sends them; without a printer the page prints the HTML partials with the browser instead.
  * Rows mirror receipt/receipt.blade.php and shift/report.blade.php, already formatted (money, dates):
  *
  *   ['t' => 'title', 'text' => …]                  shop name, large and centred
@@ -27,10 +28,10 @@ use Illuminate\Support\Carbon;
  *   ['t' => 'text', 'text' => …]                    plain line
  *   ['t' => 'footer']                               the printer's own footer text, or "Thank you!"
  */
-trait PrintsToUsb
+trait PrintsEscPos
 {
     /** @return list<array<string, string>>|null */
-    public function usbReceipt(int $sellingId): ?array
+    public function escposReceipt(int $sellingId): ?array
     {
         $selling = static::receiptSelling($sellingId);
 
@@ -57,18 +58,18 @@ trait PrintsToUsb
         $rows[] = ['t' => 'header'];
         $rows[] = ['t' => 'rule'];
 
-        $rows[] = $this->usbPair(__('Code'), (string) $selling->code);
+        $rows[] = $this->escposPair(__('Code'), (string) $selling->code);
         if ($at) {
-            $rows[] = $this->usbPair(__('Date'), $at->format('d M Y H:i'));
+            $rows[] = $this->escposPair(__('Date'), $at->format('d M Y H:i'));
         }
         if ($user) {
-            $rows[] = $this->usbPair(__('Cashier'), (string) ($user->name ?: $user->email));
+            $rows[] = $this->escposPair(__('Cashier'), (string) ($user->name ?: $user->email));
         }
         if ($table) {
-            $rows[] = $this->usbPair(__('Table'), (string) $table->number);
+            $rows[] = $this->escposPair(__('Table'), (string) $table->number);
         }
         if ($member) {
-            $rows[] = $this->usbPair(__('Member'), (string) $member->name);
+            $rows[] = $this->escposPair(__('Member'), (string) $member->name);
         }
         $rows[] = ['t' => 'rule'];
 
@@ -79,7 +80,7 @@ trait PrintsToUsb
             /** @var Product|null $product */
             $product = $detail->product;
             $rows[] = ['t' => 'text', 'text' => (string) ($product?->name ?? '#'.$detail->product_id)];
-            $rows[] = $this->usbPair(
+            $rows[] = $this->escposPair(
                 '  '.$number($qty).' x '.price_format($price / max($qty, 0.0001)),
                 price_format($price),
             );
@@ -87,34 +88,34 @@ trait PrintsToUsb
                 $rows[] = ['t' => 'text', 'text' => '  * '.$detail->note];
             }
             if ((float) $detail->discount_price > 0) {
-                $rows[] = $this->usbPair('  '.__('Discount'), '-'.price_format((float) $detail->discount_price));
+                $rows[] = $this->escposPair('  '.__('Discount'), '-'.price_format((float) $detail->discount_price));
             }
         }
         $rows[] = ['t' => 'rule'];
 
-        $rows[] = $this->usbPair(__('Subtotal'), price_format((float) $selling->sellingDetails->sum('price')));
+        $rows[] = $this->escposPair(__('Subtotal'), price_format((float) $selling->sellingDetails->sum('price')));
         if ((float) $selling->total_discount_per_item > 0) {
-            $rows[] = $this->usbPair(__('Discount per Item'), '-'.price_format((float) $selling->total_discount_per_item));
+            $rows[] = $this->escposPair(__('Discount per Item'), '-'.price_format((float) $selling->total_discount_per_item));
         }
         if ((float) $selling->discount_price > 0) {
             $label = __('Discount').($selling->voucher ? ' ('.__('Voucher').' '.$selling->voucher.')' : '');
-            $rows[] = $this->usbPair($label, '-'.price_format((float) $selling->discount_price));
+            $rows[] = $this->escposPair($label, '-'.price_format((float) $selling->discount_price));
         }
         if ((float) $selling->tax_price > 0) {
-            $rows[] = $this->usbPair(
+            $rows[] = $this->escposPair(
                 __('Tax').' ('.$number((float) $selling->tax).'%)',
                 price_format((float) $selling->tax_price),
             );
         }
-        $rows[] = $this->usbPair(__('Total'), price_format((float) $selling->grand_total_price));
+        $rows[] = $this->escposPair(__('Total'), price_format((float) $selling->grand_total_price));
         $rows[] = ['t' => 'rule'];
 
-        $rows[] = $this->usbPair(__('Paid'), price_format((float) $selling->payed_money));
+        $rows[] = $this->escposPair(__('Paid'), price_format((float) $selling->payed_money));
         if (! $method || $method->type === PaymentMethod::TYPE_CASH) {
-            $rows[] = $this->usbPair(__('Change'), price_format((float) $selling->money_changes));
+            $rows[] = $this->escposPair(__('Change'), price_format((float) $selling->money_changes));
         }
         if ($method) {
-            $rows[] = $this->usbPair(__('Payment method'), (string) $method->name);
+            $rows[] = $this->escposPair(__('Payment method'), (string) $method->name);
         }
         $rows[] = ['t' => 'rule'];
         $rows[] = ['t' => 'footer'];
@@ -123,7 +124,7 @@ trait PrintsToUsb
     }
 
     /** @return list<array<string, string>>|null */
-    public function usbShiftReport(int $cashDrawerId): ?array
+    public function escposShiftReport(int $cashDrawerId): ?array
     {
         $report = $this->shiftReport($cashDrawerId);
 
@@ -138,42 +139,42 @@ trait PrintsToUsb
             ['t' => 'rule'],
             ['t' => 'center', 'text' => mb_strtoupper(__('Shift report'))],
             ['t' => 'rule'],
-            $this->usbPair(__('Shift'), '#'.$report['id']),
+            $this->escposPair(__('Shift'), '#'.$report['id']),
         ];
         if ($report['opened_at']) {
-            $rows[] = $this->usbPair(__('Opened'), (string) $report['opened_at']);
+            $rows[] = $this->escposPair(__('Opened'), (string) $report['opened_at']);
         }
         if ($report['opened_by']) {
-            $rows[] = $this->usbPair(__('Opened by'), $who($report['opened_by']));
+            $rows[] = $this->escposPair(__('Opened by'), $who($report['opened_by']));
         }
         if ($report['closed_at']) {
-            $rows[] = $this->usbPair(__('Closed'), (string) $report['closed_at']);
+            $rows[] = $this->escposPair(__('Closed'), (string) $report['closed_at']);
         }
         if ($report['closed_by']) {
-            $rows[] = $this->usbPair(__('Closed by'), $who($report['closed_by']));
+            $rows[] = $this->escposPair(__('Closed by'), $who($report['closed_by']));
         }
         $rows[] = ['t' => 'rule'];
 
-        $rows[] = $this->usbPair(__('Starting cash'), price_format((float) $report['opening_cash']));
-        $rows[] = $this->usbPair(__('Cash sales'), price_format((float) $report['cash_sales']));
-        $rows[] = $this->usbPair(__('Expected cash'), price_format((float) $report['expected_cash']));
-        $rows[] = $this->usbPair(
+        $rows[] = $this->escposPair(__('Starting cash'), price_format((float) $report['opening_cash']));
+        $rows[] = $this->escposPair(__('Cash sales'), price_format((float) $report['cash_sales']));
+        $rows[] = $this->escposPair(__('Expected cash'), price_format((float) $report['expected_cash']));
+        $rows[] = $this->escposPair(
             __('Counted cash'),
             $report['counted_cash'] === null ? '-' : price_format((float) $report['counted_cash']),
         );
         if ($report['difference'] !== null) {
-            $rows[] = $this->usbPair(__('Difference'), $this->shiftSignedMoney((float) $report['difference']));
+            $rows[] = $this->escposPair(__('Difference'), $this->shiftSignedMoney((float) $report['difference']));
         }
         $rows[] = ['t' => 'rule'];
 
-        $rows[] = $this->usbPair(__('Number of sales'), (string) $report['sales_count']);
-        $rows[] = $this->usbPair(__('Sales total'), price_format((float) $report['sales_total']));
+        $rows[] = $this->escposPair(__('Number of sales'), (string) $report['sales_count']);
+        $rows[] = $this->escposPair(__('Sales total'), price_format((float) $report['sales_total']));
 
         if (count($report['payment_methods'])) {
             $rows[] = ['t' => 'rule'];
             $rows[] = ['t' => 'text', 'text' => __('By payment method')];
             foreach ($report['payment_methods'] as $method) {
-                $rows[] = $this->usbPair(
+                $rows[] = $this->escposPair(
                     ($method['name'] ?? __('Other')).' ('.$method['count'].')',
                     price_format((float) $method['total']),
                 );
@@ -188,7 +189,7 @@ trait PrintsToUsb
     }
 
     /** @return array<string, string> */
-    protected function usbPair(string $left, string $right): array
+    protected function escposPair(string $left, string $right): array
     {
         return ['t' => 'pair', 'left' => $left, 'right' => $right];
     }

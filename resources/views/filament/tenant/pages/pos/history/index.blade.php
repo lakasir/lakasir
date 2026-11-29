@@ -27,7 +27,7 @@
         try { this.paper = localStorage.getItem('pos.paperWidth') === '58mm' ? '58mm' : '80mm' } catch (e) {}
         this.applyPaper();
         try {
-            this.usb = !!window.posUsbPrinter?.();
+            this.usb = !!window.posDirectPrinter?.();
         } catch (e) {}
     },
     setPaper(w) {
@@ -223,7 +223,7 @@
             @endforeach
           </div>
           <div class="flex gap-3">
-            {{-- Reprint goes to the USB printer when one is set (window.posPrint); this one always uses the browser. --}}
+            {{-- Reprint goes to the USB or Bluetooth printer when one is set (window.posPrint); this one always uses the browser. --}}
             <button type="button" x-cloak x-show="usb" wire:click="printReceipt({{ $historySale->id }})"
               class="flex h-11 flex-1 items-center justify-center gap-2 border border-pos-border px-4 font-semibold"
               data-test="history-browser-print">

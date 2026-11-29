@@ -7,7 +7,7 @@ use App\Filament\Tenant\Pages\POS\Concerns\BrowsesHistory;
 use App\Filament\Tenant\Pages\POS\Concerns\EditsOrder;
 use App\Filament\Tenant\Pages\POS\Concerns\InteractsWithCart;
 use App\Filament\Tenant\Pages\POS\Concerns\ManagesShift;
-use App\Filament\Tenant\Pages\POS\Concerns\PrintsToUsb;
+use App\Filament\Tenant\Pages\POS\Concerns\PrintsEscPos;
 use App\Filament\Tenant\Pages\POS\Concerns\TakesPayment;
 use App\Models\Tenants\About;
 use App\Models\Tenants\CartItem;
@@ -59,7 +59,7 @@ class POS extends Page
     use HasTranslatableResource;
     use InteractsWithCart;
     use ManagesShift;
-    use PrintsToUsb;
+    use PrintsEscPos;
     use TakesPayment;
 
     public static ?string $label = 'POS V2';
@@ -118,7 +118,7 @@ class POS extends Page
 
     /**
      * Render a sale's receipt into the print area, then the browser print dialog opens.
-     * Buttons call window.posPrint(), which prints to the USB printer instead when one is set (PrintsToUsb).
+     * Buttons call window.posPrint(), which prints to the USB or Bluetooth printer instead when one is set (PrintsEscPos).
      */
     public function printReceipt(int $sellingId): void
     {

@@ -12,12 +12,12 @@ require_once __DIR__.'/helpers.php';
 uses(RefreshDatabaseWithTenant::class);
 
 /** 'Label' => 'value' for every pair row, to assert on without depending on row order. */
-function usbPairs(array $rows): array
+function escposPairs(array $rows): array
 {
     return collect($rows)->where('t', 'pair')->mapWithKeys(fn (array $r): array => [$r['left'] => $r['right']])->all();
 }
 
-test('the USB receipt has the sale, its lines and totals, formatted like the browser receipt', function () {
+test('the printer receipt has the sale, its lines and totals, formatted like the browser receipt', function () {
     posActingAs();
     $product = posProduct(['name' => 'Americano', 'selling_price' => 20000]);
     $cash = PaymentMethod::where('name', 'Cash')->first();
@@ -29,8 +29,8 @@ test('the USB receipt has the sale, its lines and totals, formatted like the bro
         'products' => [['product_id' => $product->id, 'qty' => 2, 'note' => 'less ice']],
     ]);
 
-    $rows = posPage()->instance()->usbReceipt($selling->id);
-    $pairs = usbPairs($rows);
+    $rows = posPage()->instance()->escposReceipt($selling->id);
+    $pairs = escposPairs($rows);
 
     expect($rows[0]['t'])->toBe('title')
         ->and(collect($rows)->pluck('t'))->toContain('header', 'footer', 'rule')
@@ -43,13 +43,13 @@ test('the USB receipt has the sale, its lines and totals, formatted like the bro
         ->and(collect($rows)->where('t', 'text')->pluck('text'))->toContain('Americano', '  * less ice');
 });
 
-test('the USB receipt is null for a sale that does not exist', function () {
+test('the printer receipt is null for a sale that does not exist', function () {
     posActingAs();
 
-    expect(posPage()->instance()->usbReceipt(999999))->toBeNull();
+    expect(posPage()->instance()->escposReceipt(999999))->toBeNull();
 });
 
-test('the USB shift report has the cash count and the sales by payment method', function () {
+test('the printer shift report has the cash count and the sales by payment method', function () {
     Setting::set('cash_drawer_enabled', true);
     Cache::clear();
     posActingAs();
@@ -66,8 +66,8 @@ test('the USB shift report has the cash count and the sales by payment method', 
     $page->call('startCloseShift')->call('closeShift', '115000');
     $drawer = CashDrawer::sole();
 
-    $rows = $page->instance()->usbShiftReport($drawer->id);
-    $pairs = usbPairs($rows);
+    $rows = $page->instance()->escposShiftReport($drawer->id);
+    $pairs = escposPairs($rows);
 
     expect($pairs[__('Shift')])->toBe('#'.$drawer->id)
         ->and($pairs[__('Starting cash')])->toBe(price_format(100000))
@@ -78,7 +78,7 @@ test('the USB shift report has the cash count and the sales by payment method', 
         ->and($pairs[$cash->name.' (1)'])->toBe(price_format(20000));
 });
 
-test('the print buttons go through posPrint so a USB printer is used when set', function () {
+test('the print buttons go through posPrint so a USB or Bluetooth printer is used when set', function () {
     posActingAs();
     $selling = app(SellingService::class)->checkout([
         'payment_method_id' => PaymentMethod::first()->id,

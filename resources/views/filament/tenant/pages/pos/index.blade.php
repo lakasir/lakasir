@@ -212,32 +212,38 @@
       });
     });
 
-    // USB printer (WebUSB, Chrome/Edge only), chosen on /member/printer and kept in localStorage.printer.
-    window.posUsbPrinter = () => {
+    // Direct printer chosen on /member/printer (localStorage.printer): USB (WebUSB) or Bluetooth BLE (Web Bluetooth),
+    // Chrome/Edge only. Null when none is set or this browser cannot reach it.
+    window.posDirectPrinter = () => {
       try {
-        if (!('usb' in navigator) || typeof Printer !== 'function') return null;
+        if (typeof Printer !== 'function') return null;
         const cfg = JSON.parse(localStorage.getItem('printer') || 'null');
-        return cfg && cfg.printerId ? cfg : null;
+        if (!cfg || !cfg.printerId) return null;
+        const driver = cfg.driver === 'bluetooth' ? 'bluetooth' : 'usb';
+        if (!(driver in navigator)) return null;
+        return { ...cfg, driver };
       } catch (e) {
         return null;
       }
     };
 
-    // Send rows from PrintsToUsb (usbReceipt / usbShiftReport) to the USB printer as ESC/POS text.
-    // Returns false when the printer is not plugged in or no longer allowed, so the caller can fall back.
-    window.posUsbPrint = async (rows) => {
-      const cfg = window.posUsbPrinter();
-      if (!cfg || !Array.isArray(rows)) return false;
-      const devices = await navigator.usb.getDevices();
-      if (!devices.some(d => d.vendorId === cfg.printerId)) return false;
+    // Is the printer reachable right now? USB: plugged in and allowed. Bluetooth: connect now (after a reload this may
+    // open the device picker once, so call it straight from the click, before any server round trip).
+    window.posDirectReady = async (cfg) => {
+      if (cfg.driver === 'bluetooth') return !!(await Printer.bluetoothCharacteristic(cfg.printerId));
+      return (await navigator.usb.getDevices()).some(d => d.vendorId === cfg.printerId);
+    };
 
+    // Send rows from PrintsEscPos (escposReceipt / escposShiftReport) to the printer as ESC/POS text.
+    window.posDirectPrint = async (cfg, rows) => {
+      if (!Array.isArray(rows)) return false;
       let paper = null;
       try { paper = localStorage.getItem('pos.paperWidth'); } catch (e) {}
       const width = paper === '80mm' ? 48 : 32; // 58 mm (and v1's default) is 32 characters
       // Thermal printers speak plain ASCII: drop accents and non-breaking spaces from formatted money.
-      const ascii = (s) => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
-        .replace(/[  -​ ]/g, ' ').replace(/[^\x20-\x7e\n]/g, '');
-      const p = new Printer(cfg.printerId).font('a');
+      const ascii = (s) => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\u00a0\u2000-\u200b\u202f]/g, ' ').replace(/[^\x20-\x7e\n]/g, '');
+      const p = new Printer(cfg.printerId, cfg.driver).font('a');
       p.lineWidth = width;
       const pair = (left, right) => {
         if (left.length + 1 + right.length <= width) {
@@ -258,25 +264,31 @@
           default: p.text(ascii(row.text));
         }
       });
-      await p.cut().print();
-      return true;
+      return await p.cut().print();
     };
 
-    // Print a sale's receipt or a shift report: straight to the USB printer when one is set and plugged in
+    // Print a sale's receipt or a shift report: straight to the USB/Bluetooth printer when one is set and reachable
     // (like v1), otherwise with the browser's print dialog.
     window.posPrint = async (kind, id) => {
       const toast = (message, type) => window.dispatchEvent(new CustomEvent('pos-toast', { detail: { message, type } }));
-      if (window.posUsbPrinter()) {
+      const cfg = window.posDirectPrinter();
+      if (cfg) {
         try {
-          const rows = kind === 'shift' ? await $wire.usbShiftReport(id) : await $wire.usbReceipt(id);
-          if (await window.posUsbPrint(rows)) {
-            toast(@js(__('Sent to the USB printer')), 'success');
-            return;
+          if (await window.posDirectReady(cfg)) {
+            const rows = kind === 'shift' ? await $wire.escposShiftReport(id) : await $wire.escposReceipt(id);
+            if (await window.posDirectPrint(cfg, rows)) {
+              toast(@js(__('Sent to the printer')), 'success');
+              return;
+            }
+            toast(@js(__('Printing failed. Printing with the browser instead.')), 'danger');
+          } else {
+            toast(@js(__('Printer not found. Printing with the browser instead.')), 'info');
           }
-          toast(@js(__('USB printer not found. Printing with the browser instead.')), 'info');
         } catch (e) {
           console.error(e);
-          toast(@js(__('USB printing failed. Printing with the browser instead.')), 'danger');
+          toast(e?.name === 'NotFoundError'
+            ? @js(__('No printer picked. Printing with the browser instead.'))
+            : @js(__('Printing failed. Printing with the browser instead.')), 'info');
         }
       }
       kind === 'shift' ? $wire.printShiftReport(id) : $wire.printReceipt(id);
