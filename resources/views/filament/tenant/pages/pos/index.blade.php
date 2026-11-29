@@ -32,6 +32,25 @@
             this.wide = e.matches;
             if (this.wide && this.screen === 'cart') this.screen = 'catalog';
         });
+
+        {{-- Phone keyboards overlay the page without resizing it: expose the keyboard height (--pos-kb)
+             and the visible height (--pos-vh) so sheets sit above the keyboard (x-pos.sheet). --}}
+        const vv = window.visualViewport;
+        if (vv) {
+            const sync = () => {
+                const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+                this.$el.style.setProperty('--pos-kb', kb + 'px');
+                this.$el.style.setProperty('--pos-vh', Math.round(vv.height) + 'px');
+            };
+            vv.addEventListener('resize', sync);
+            vv.addEventListener('scroll', sync);
+            sync();
+        }
+        {{-- Keep the focused field in view once the keyboard has opened. --}}
+        this.$el.addEventListener('focusin', e => {
+            if (this.wide || !e.target.matches('input, textarea, select')) return;
+            setTimeout(() => e.target.scrollIntoView({ block: 'nearest' }), 300);
+        });
     },
 }" @pos-screen.window="screen = $event.detail.screen" @pos-open-sheet.window="sheet = $event.detail.name"
   @pos-close-sheet.window="sheet = null" @pos-toast.window="toast($event.detail.message, $event.detail.type)">

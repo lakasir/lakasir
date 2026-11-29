@@ -7,6 +7,8 @@
   One sheet is open at a time. `dismissable=false` hides the close button and ignores
   backdrop/Escape (payment while sending, success screen).
 
+  On phones the sheet sits above the on-screen keyboard (--pos-kb / --pos-vh, set by the POS root).
+
   Slots: default (body, scrolls), `footer` (sticky actions), `title` via attribute.
 --}}
 @props([
@@ -18,13 +20,14 @@
 
 <div x-cloak x-show="sheet === @js($name)" x-transition.opacity.duration.150ms
   @if ($dismissable) @keydown.escape.window="if (sheet === @js($name)) sheet = null" @endif
-  class="fixed inset-0 z-40 flex items-end justify-center pos:items-center" role="dialog" aria-modal="true"
+  class="fixed inset-x-0 top-0 z-40 flex items-end justify-center pos:items-center" role="dialog" aria-modal="true"
+  style="bottom: var(--pos-kb, 0px)"
   @if ($title) aria-label="{{ $title }}" @endif data-pos-sheet="{{ $name }}">
   <div class="absolute inset-0 bg-black/40" @if ($dismissable) @click="sheet = null" @endif></div>
 
   <div
     {{ $attributes->class([
-        'relative flex max-h-[92dvh] w-full flex-col bg-pos-surface shadow-xl pos:max-h-[85dvh]',
+        'relative flex max-h-[calc(var(--pos-vh,100dvh)*0.92)] w-full flex-col bg-pos-surface shadow-xl pos:max-h-[85dvh]',
         $width,
     ]) }}
     x-show="sheet === @js($name)" x-transition:enter="transition ease-out duration-200"
