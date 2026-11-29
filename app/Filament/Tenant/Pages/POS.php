@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Pages;
 
+use App\Features\PosV2;
 use App\Filament\Tenant\Pages\POS\Concerns\BrowsesCatalog;
 use App\Filament\Tenant\Pages\POS\Concerns\BrowsesHistory;
 use App\Filament\Tenant\Pages\POS\Concerns\EditsOrder;
@@ -80,9 +81,10 @@ class POS extends Page
     /** Cash drawer to print (shift report partial in the print area), set by printShiftReport(). */
     public ?int $printCashDrawerId = null;
 
+    /** The rollout flag gates the page itself, not only its menu item (a URL must not bypass it). */
     public static function canAccess(): bool
     {
-        return can('create selling');
+        return can('create selling') && feature(PosV2::class);
     }
 
     public function mount(): void
@@ -122,6 +124,12 @@ class POS extends Page
      */
     public function printReceipt(int $sellingId): void
     {
+        if (! static::printableSelling($sellingId)) {
+            $this->toast(__("Couldn't load the receipt"), 'danger');
+
+            return;
+        }
+
         $this->printCashDrawerId = null;
         $this->printSellingId = $sellingId;
         $this->dispatch('pos-print');

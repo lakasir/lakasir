@@ -696,5 +696,6 @@
     "Browser print dialog": "Dialog cetak browser",
     "Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser. Browser print dialog uses the printers of this device (Android print service, RawBT, desktop printers) and needs no printer here.": "Bluetooth bisa dipakai untuk printer BLE di Chrome atau Edge (Android, desktop). Printer Bluetooth Classic tidak muncul di browser. Dialog cetak browser memakai printer di perangkat ini (layanan cetak Android, RawBT, printer desktop) dan tidak perlu memilih printer di sini.",
     "Used by POS v2 receipts and shift reports, for the browser print dialog and for USB / Bluetooth.": "Dipakai untuk struk dan laporan shift POS v2, baik lewat dialog cetak browser maupun USB / Bluetooth.",
-    "Test print": "Cetak percobaan"
+    "Test print": "Cetak percobaan",
+    "Quantity must be at least 1": "Jumlah minimal 1"
 }

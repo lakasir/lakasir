@@ -33,7 +33,7 @@ trait PrintsEscPos
     /** @return list<array<string, string>>|null */
     public function escposReceipt(int $sellingId): ?array
     {
-        $selling = static::receiptSelling($sellingId);
+        $selling = static::printableSelling($sellingId);
 
         if (! $selling) {
             return null;

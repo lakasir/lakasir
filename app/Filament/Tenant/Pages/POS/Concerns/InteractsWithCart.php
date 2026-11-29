@@ -3,6 +3,7 @@
 namespace App\Filament\Tenant\Pages\POS\Concerns;
 
 use App\Models\Tenants\CartItem;
+use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Product;
 use App\Services\Tenants\SellingService;
 use Filament\Facades\Filament;
@@ -150,10 +151,10 @@ trait InteractsWithCart
             return false;
         }
 
-        $line = CartItem::query()->cashier()->where('product_id', $productId)->first();
+        $line = CartItem::query()->cashier()->with('priceUnit')->where('product_id', $productId)->first();
         $newQty = (float) ($line?->qty ?? 0) + $qty;
 
-        if (! $this->hasStockFor($product, $newQty)) {
+        if (! $this->isSellableQty($newQty) || ! $this->hasStockFor($product, $newQty, $line?->priceUnit)) {
             return false;
         }
 
@@ -190,7 +191,9 @@ trait InteractsWithCart
             return;
         }
 
-        if (! $this->hasStockFor($line->product, $qty)) {
+        if (! $this->isSellableQty($qty) || ! $this->hasStockFor($line->product, $qty, $line->priceUnit)) {
+            unset($this->cartLines); // re-render the line with its saved qty
+
             return;
         }
 
@@ -244,7 +247,13 @@ trait InteractsWithCart
 
         /** @var Product $product */
         $product = $line->product;
-        if ($priceUnitId !== null && ! $product->priceUnits()->whereKey($priceUnitId)->exists()) {
+        $priceUnit = $priceUnitId !== null ? $product->priceUnits()->whereKey($priceUnitId)->first() : null;
+        if ($priceUnitId !== null && ! $priceUnit) {
+            return;
+        }
+        if (! $this->hasStockFor($product, (float) $line->qty, $priceUnit)) {
+            unset($this->cartLines);
+
             return;
         }
 
@@ -315,7 +324,23 @@ trait InteractsWithCart
         return CartItem::query()->cashier()->with('product')->find($cartItemId);
     }
 
-    private function hasStockFor(?Product $product, float $qty): bool
+    /** Checkout needs every line to be at least 1 (TransactionSellingStoreRequest / SellingService: min:1). */
+    private function isSellableQty(float $qty): bool
+    {
+        if ($qty < 1) {
+            $this->toast(__('Quantity must be at least 1'), 'danger');
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Is there stock for $qty of the product, counted like checkout's CheckProductStock: a price unit
+     * multiplies the quantity into base units (2 boxes of 6 need 12).
+     */
+    private function hasStockFor(?Product $product, float $qty, ?PriceUnit $priceUnit = null): bool
     {
         if (! $product) {
             return false;
@@ -329,7 +354,9 @@ trait InteractsWithCart
             ? (float) $product->available_stock
             : (float) Product::query()->withAvailableStock()->find($product->id)?->available_stock;
 
-        if ($available < $qty) {
+        $baseQty = $qty * (float) ($priceUnit?->stock ?? 1);
+
+        if ($available < $baseQty) {
             $this->toast(__('Stock is out'), 'danger');
 
             return false;

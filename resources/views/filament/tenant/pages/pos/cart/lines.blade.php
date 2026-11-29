@@ -73,7 +73,7 @@
               aria-label="{{ __('Decrease') }}" data-test="pos-line-dec">
               <x-filament::icon icon="heroicon-m-minus" class="h-4 w-4" />
             </button>
-            <input type="number" inputmode="decimal" min="0" step="any" x-model="qty"
+            <input type="number" inputmode="decimal" min="1" step="any" x-model="qty"
               class="h-9 w-12 border-0 border-x border-pos-input-border bg-transparent p-0 text-center text-sm pos-num focus:ring-0"
               @change="if (Number(qty) !== @js($qty)) $wire.setLineQty({{ $line->id }}, Number(qty) || 0)"
               @keydown.enter.prevent="$event.target.blur()" aria-label="{{ __('Qty') }}">

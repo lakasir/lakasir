@@ -4,9 +4,7 @@
   and is set as --pos-paper-width on the print area (pos.css sizes it). Owner: history area.
 --}}
 @php
-  $printSelling = can('read selling') || can('create selling')
-      ? \App\Filament\Tenant\Pages\POS::receiptSelling((int) $sellingId)
-      : null;
+  $printSelling = \App\Filament\Tenant\Pages\POS::printableSelling((int) $sellingId);
 @endphp
 <div x-data x-init="$root.closest('#pos-print-area')?.style.setProperty('--pos-paper-width', window.posPaperWidth?.() ?? '58mm')" class="bg-white px-[3mm] py-[2mm] text-black" data-test="pos-receipt-print">
   @if ($printSelling)

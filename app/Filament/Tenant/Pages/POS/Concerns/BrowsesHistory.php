@@ -6,6 +6,7 @@ use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -183,6 +184,21 @@ trait BrowsesHistory
     public static function historyTimezone(): string
     {
         return Profile::get()->timezone ?: (string) config('app.timezone', 'UTC');
+    }
+
+    /**
+     * A sale this user may print: any sale with `read selling`, otherwise only their own
+     * (a cashier prints the sale they just made, never another cashier's by ID).
+     */
+    public static function printableSelling(int $sellingId): ?Selling
+    {
+        $selling = static::receiptSelling($sellingId);
+
+        if (! $selling) {
+            return null;
+        }
+
+        return can('read selling') || (int) $selling->user_id === (int) Filament::auth()->id() ? $selling : null;
     }
 
     /** A sale (company-scoped by the model) with the relations its receipt prints. */
