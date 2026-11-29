@@ -18,6 +18,7 @@ use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Table;
+use App\Models\Tenants\Voucher;
 use App\Traits\HasTranslatableResource;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +43,7 @@ use Illuminate\Support\Collection;
  * @property-read Collection<int, Category> $catalogCategories
  * @property-read Collection<int, Member> $memberResults
  * @property-read ?Member $orderMember
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Voucher> $availableVouchers
  * @property-read Collection<int, Table> $orderTables
  * @property-read ?Member $paymentMember
  * @property-read array{items: Collection<int, Model>, hasMore: bool, error: bool} $historyList

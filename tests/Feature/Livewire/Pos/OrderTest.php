@@ -40,6 +40,20 @@ test('an accepted voucher is set on the order, clears the manual discount and di
         ->and($page->instance()->orderIssues())->toBe([]);
 });
 
+test('the voucher sheet offers the vouchers the cart can use today', function () {
+    Feature::activate(VoucherFeature::class);
+    posActingAs();
+    $product = posProduct();
+    Voucher::factory()->create(['code' => 'OK', 'minimal_buying' => 20000]);
+    Voucher::factory()->create(['code' => 'TOOBIG', 'minimal_buying' => 100000]);
+    Voucher::factory()->create(['code' => 'GONE', 'kuota' => 0]);
+    Voucher::factory()->create(['code' => 'OLD', 'start_date' => now()->subDays(10), 'expired' => now()->subDay()]);
+
+    $page = posPage()->call('addProduct', $product->id, 2);
+
+    expect($page->instance()->availableVouchers->pluck('code')->all())->toBe(['OK']);
+});
+
 test('a refused voucher shows the service reason and is not set', function () {
     Feature::activate(VoucherFeature::class);
     posActingAs();

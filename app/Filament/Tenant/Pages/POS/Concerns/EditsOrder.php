@@ -8,6 +8,7 @@ use App\Features\Voucher as VoucherFeature;
 use App\Models\Tenants\CartItem;
 use App\Models\Tenants\Member;
 use App\Models\Tenants\Table;
+use App\Models\Tenants\Voucher;
 use App\Services\VoucherService;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
@@ -164,6 +165,29 @@ trait EditsOrder
         $this->orderVoucherError = null;
         $this->cartChanged();
         $this->dispatch('pos-close-sheet');
+    }
+
+    /**
+     * Vouchers the cart can use today (active, quota left, minimum met by the
+     * subtotal after line discounts), for one-tap picking as in v1.
+     *
+     * @return Collection<int, Voucher>
+     */
+    #[Computed]
+    public function availableVouchers(): Collection
+    {
+        if (! hasFeatureAndPermission(VoucherFeature::class) || $this->cartLines->isEmpty()) {
+            return new Collection;
+        }
+
+        return Voucher::query()
+            ->where('start_date', '<=', today()->format('Y-m-d'))
+            ->where('expired', '>=', today()->format('Y-m-d'))
+            ->where('kuota', '>', 0)
+            ->where('minimal_buying', '<=', (float) $this->totals['voucher_base_price'])
+            ->orderBy('code')
+            ->limit(20)
+            ->get();
     }
 
     /**

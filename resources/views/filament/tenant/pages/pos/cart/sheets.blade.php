@@ -248,6 +248,31 @@
         @if ((float) $order['discount_price'] > 0 && ! $order['voucher'])
           <p class="text-xs text-pos-muted">{{ __('A voucher replaces the manual discount.') }}</p>
         @endif
+
+        @php
+          $vouchers = $this->availableVouchers->reject(fn ($v) => $v->code === $order['voucher']);
+        @endphp
+        @if ($vouchers->isNotEmpty())
+          <div class="pt-2" data-test="pos-voucher-available">
+            <p class="mb-2 text-sm text-pos-muted">{{ __('Available vouchers') }}</p>
+            <div class="space-y-2">
+              @foreach ($vouchers as $voucher)
+                <button type="button" wire:key="pos-voucher-{{ $voucher->id }}"
+                  class="flex w-full items-center gap-3 border border-pos-border px-3 py-2 text-left hover:bg-pos-fill"
+                  @click="code = @js($voucher->code); tried = true; $wire.applyVoucher(@js($voucher->code))">
+                  <x-filament::icon icon="heroicon-m-ticket" class="h-5 w-5 text-pos-primary" />
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-semibold">{{ $voucher->code }}</span>
+                    <span class="block truncate text-xs text-pos-muted">{{ $voucher->name }}</span>
+                  </span>
+                  <span class="text-sm font-semibold text-pos-primary pos-num">
+                    {{ $voucher->type === 'percentage' ? rtrim(rtrim(number_format((float) $voucher->nominal, 2, '.', ''), '0'), '.').'%' : price_format((float) $voucher->nominal) }}
+                  </span>
+                </button>
+              @endforeach
+            </div>
+          </div>
+        @endif
       </div>
       <x-slot:footer>
         <button type="button" class="{{ $primaryButton }} w-full" @click="tried = true; $wire.applyVoucher(code)" :disabled="!code.trim()"
