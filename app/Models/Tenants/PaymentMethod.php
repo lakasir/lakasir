@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin IdeHelperPaymentMethod
+ *
+ * @property-read string $type qr | cash | other (appended accessor)
+ * @property-read ?string $qris_image_url
  */
 class PaymentMethod extends Model
 {

@@ -7,6 +7,7 @@ use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
@@ -126,7 +127,7 @@ trait BrowsesHistory
     /**
      * The loaded sales: ['items' => Collection<Selling>, 'hasMore' => bool, 'error' => bool].
      *
-     * @return array{items: Collection<int, Selling>, hasMore: bool, error: bool}
+     * @return array{items: Collection<int, Model>, hasMore: bool, error: bool}
      */
     #[Computed]
     public function historyList(): array

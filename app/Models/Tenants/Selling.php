@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @mixin IdeHelperSelling
+ *
+ * @property-read float $grand_total_price
  */
 class Selling extends Model
 {

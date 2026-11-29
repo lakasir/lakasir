@@ -9,10 +9,19 @@ use App\Filament\Tenant\Pages\POS\Concerns\InteractsWithCart;
 use App\Filament\Tenant\Pages\POS\Concerns\ManagesShift;
 use App\Filament\Tenant\Pages\POS\Concerns\TakesPayment;
 use App\Models\Tenants\About;
+use App\Models\Tenants\CartItem;
+use App\Models\Tenants\CashDrawer;
+use App\Models\Tenants\Category;
+use App\Models\Tenants\Member;
+use App\Models\Tenants\Product;
 use App\Models\Tenants\Profile;
+use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
+use App\Models\Tenants\Table;
 use App\Traits\HasTranslatableResource;
 use Filament\Pages\Page;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /**
  * POS v2: the cashier screen that matches the mobile POS app.
@@ -21,6 +30,23 @@ use Filament\Pages\Page;
  * owns its state, actions and the partials under views/filament/tenant/pages/pos/<area>/.
  * Server logic (totals, checkout, cash drawer, vouchers) stays in the services;
  * this page only gathers input and shows their answers.
+ *
+ * Livewire computed properties (#[Computed] methods in the traits):
+ *
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, CartItem> $cartLines
+ * @property-read float $cartCount
+ * @property-read array<string, mixed> $totals
+ * @property-read Collection<int, Product> $catalogFetched
+ * @property-read Collection<int, Product> $catalogProducts
+ * @property-read bool $catalogHasMore
+ * @property-read Collection<int, Category> $catalogCategories
+ * @property-read Collection<int, Member> $memberResults
+ * @property-read ?Member $orderMember
+ * @property-read Collection<int, Table> $orderTables
+ * @property-read ?Member $paymentMember
+ * @property-read array{items: Collection<int, Model>, hasMore: bool, error: bool} $historyList
+ * @property-read ?Selling $historySelected
+ * @property-read ?CashDrawer $historyDrawer
  */
 class POS extends Page
 {

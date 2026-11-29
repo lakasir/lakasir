@@ -175,30 +175,6 @@ parameters:
 			path: app/Filament/Tenant/Pages/GeneralSetting.php
 
 		-
-			message: '#^Access to an undefined property App\\Filament\\Tenant\\Pages\\POS\:\:\$category\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Tenant/Pages/POS.php
-
-		-
-			message: '#^Access to an undefined property App\\Filament\\Tenant\\Pages\\POS\:\:\$search\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Tenant/Pages/POS.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$qty\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Pages/POS.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$selling_price\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Filament/Tenant/Pages/POS.php
-
-		-
 			message: '#^Call to an undefined static method App\\Filament\\Tenant\\Pages\\POS\:\:getRouteBaseName\(\)\.$#'
 			identifier: staticMethod.notFound
 			count: 1
@@ -1145,12 +1121,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/ProfileResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\SellingCollection\:\:\$grand_total_price\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/SellingCollection.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\StockCollection\:\:\$date\.$#'

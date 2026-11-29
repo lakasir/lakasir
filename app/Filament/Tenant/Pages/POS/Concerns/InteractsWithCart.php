@@ -194,8 +194,10 @@ trait InteractsWithCart
             return;
         }
 
+        /** @var Product $product */
+        $product = $line->product;
         $line->qty = $qty;
-        $line->price = (float) $line->product->selling_price * $qty;
+        $line->price = (float) $product->selling_price * $qty;
         $line->save();
 
         $this->cartChanged();
@@ -240,7 +242,9 @@ trait InteractsWithCart
             return;
         }
 
-        if ($priceUnitId !== null && ! $line->product->priceUnits()->whereKey($priceUnitId)->exists()) {
+        /** @var Product $product */
+        $product = $line->product;
+        if ($priceUnitId !== null && ! $product->priceUnits()->whereKey($priceUnitId)->exists()) {
             return;
         }
 
