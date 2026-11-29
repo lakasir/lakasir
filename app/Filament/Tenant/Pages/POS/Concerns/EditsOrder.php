@@ -127,7 +127,7 @@ trait EditsOrder
             return;
         }
 
-        $line->price_unit_id = $priceUnit?->id;
+        $line->price_unit_id = $priceUnit?->getKey();
         $line->qty = $qty;
         $line->price = (float) $product->selling_price * $qty;
         $line->discount_price = feature(Discount::class) ? $this->money($discount) : ($line->discount_price ?? 0);
