@@ -29,6 +29,11 @@
     @if ($about?->shop_location)
       <p class="whitespace-pre-line">{{ $about->shop_location }}</p>
     @endif
+    {{-- The printer header, like the footer, lives in the browser (localStorage.printer, set on /member/printer). --}}
+    <p class="whitespace-pre-line" x-data="{ header: null }" x-init="(() => { try {
+        const p = JSON.parse(localStorage.getItem('printer') || 'null');
+        if (p && typeof p.header === 'string' && p.header.trim()) header = p.header.trim();
+    } catch (e) {} })()" x-show="header" x-text="header" data-test="pos-receipt-header"></p>
   </div>
 
   <div class="my-2 border-t border-dashed border-current"></div>

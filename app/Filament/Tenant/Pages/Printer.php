@@ -10,6 +10,7 @@ use Filament\Forms\Components\Actions\Action as ActionsAction;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Pages\Concerns\InteractsWithFormActions;
 use Filament\Pages\Page;
 
@@ -48,11 +49,22 @@ class Printer extends Page implements HasActions, HasForms
                 ->options([
                     'usb' => 'USB',
                     'bluetooth' => 'Bluetooth (BLE)',
+                    'browser' => __('Browser print dialog'),
                 ])
-                ->helperText(__('Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser.'))
+                ->helperText(__('Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser. Browser print dialog uses the printers of this device (Android print service, RawBT, desktop printers) and needs no printer here.'))
                 ->live()
                 ->translateLabel(),
+            Components\Select::make('paperWidth')
+                ->label(__('Paper width'))
+                ->options([
+                    '58mm' => '58 mm',
+                    '80mm' => '80 mm',
+                ])
+                ->default('58mm')
+                ->selectablePlaceholder(false)
+                ->helperText(__('Used by POS v2 receipts and shift reports, for the browser print dialog and for USB / Bluetooth.')),
             Grid::make(columns: 3)
+                ->visible(fn (Get $get): bool => $get('driver') !== 'browser')
                 ->schema([
                     Components\TextInput::make('printer')
                         ->required()
@@ -96,10 +108,12 @@ class Printer extends Page implements HasActions, HasForms
         ];
     }
 
-    public function validateInput()
+    public function validateInput(): void
     {
+        $browser = ($this->data['driver'] ?? null) === 'browser';
+
         $this->validate([
-            'data.printer' => 'required',
+            'data.printer' => $browser ? 'nullable' : 'required',
             'data.name' => 'required',
         ]);
     }

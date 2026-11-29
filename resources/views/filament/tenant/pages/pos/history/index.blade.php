@@ -21,22 +21,13 @@
       : 'border-transparent bg-pos-fill text-pos-text hover:text-pos-primary';
 @endphp
 <div class="flex h-full min-h-0 flex-col" data-test="pos-history" x-data="{
-    paper: '80mm',
+    paper: '58mm',
     usb: false,
     init() {
-        try { this.paper = localStorage.getItem('pos.paperWidth') === '58mm' ? '58mm' : '80mm' } catch (e) {}
-        this.applyPaper();
+        this.paper = window.posPaperWidth?.() ?? '58mm';
         try {
             this.usb = !!window.posDirectPrinter?.();
         } catch (e) {}
-    },
-    setPaper(w) {
-        this.paper = w;
-        try { localStorage.setItem('pos.paperWidth', w) } catch (e) {}
-        this.applyPaper();
-    },
-    applyPaper() {
-        document.getElementById('pos-print-area')?.style.setProperty('--pos-paper-width', this.paper);
     },
     pickDate() {
         const input = this.$refs.historyDate;
@@ -211,17 +202,11 @@
         </div>
 
         <div class="shrink-0 border-t border-pos-border bg-pos-surface px-4 py-3">
-          <div class="mb-3 flex items-center gap-2 text-sm">
-            <span class="text-pos-muted">{{ __('Paper width') }}</span>
-            @foreach (['58mm', '80mm'] as $w)
-              <button type="button" @click="setPaper(@js($w))" data-test="history-paper-{{ $w }}"
-                class="h-8 rounded-full border px-3 font-semibold"
-                :class="paper === @js($w) ? 'border-pos-primary bg-pos-primary-soft text-pos-primary' :
-                    'border-pos-border text-pos-text'">
-                {{ $w }}
-              </button>
-            @endforeach
-          </div>
+          {{-- Paper width, header and footer live in the printer setting (shared by every print path). --}}
+          <p class="mb-3 text-sm text-pos-muted" data-test="history-paper">
+            {{ __('Paper width') }}: <span class="font-semibold text-pos-text" x-text="paper"></span>
+            · <a href="{{ url('/member/printer') }}" class="text-pos-primary hover:underline">{{ __('Printer setting') }}</a>
+          </p>
           <div class="flex gap-3">
             {{-- Reprint goes to the USB or Bluetooth printer when one is set (window.posPrint); this one always uses the browser. --}}
             <button type="button" x-cloak x-show="usb" wire:click="printReceipt({{ $historySale->id }})"

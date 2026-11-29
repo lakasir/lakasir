@@ -205,6 +205,7 @@
     // Print once the print area has the new receipt/report and its images loaded.
     $wire.on('pos-print', () => {
       requestAnimationFrame(() => {
+        applyPaperWidth();
         const area = document.getElementById('pos-print-area');
         const images = [...area.querySelectorAll('img')].filter(img => !img.complete);
         Promise.all(images.map(img => new Promise(r => { img.onload = img.onerror = r; })))
@@ -212,13 +213,27 @@
       });
     });
 
+    // Paper width from the printer setting ('58mm' | '80mm'); the old per-device toggle is the fallback.
+    window.posPaperWidth = () => {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('printer') || 'null');
+        if (cfg && (cfg.paperWidth === '58mm' || cfg.paperWidth === '80mm')) return cfg.paperWidth;
+        return localStorage.getItem('pos.paperWidth') === '80mm' ? '80mm' : '58mm';
+      } catch (e) {
+        return '58mm';
+      }
+    };
+    const applyPaperWidth = () => document.getElementById('pos-print-area')
+      ?.style.setProperty('--pos-paper-width', window.posPaperWidth());
+    applyPaperWidth();
+
     // Direct printer chosen on /member/printer (localStorage.printer): USB (WebUSB) or Bluetooth BLE (Web Bluetooth),
     // Chrome/Edge only. Null when none is set or this browser cannot reach it.
     window.posDirectPrinter = () => {
       try {
         if (typeof Printer !== 'function') return null;
         const cfg = JSON.parse(localStorage.getItem('printer') || 'null');
-        if (!cfg || !cfg.printerId) return null;
+        if (!cfg || !cfg.printerId || cfg.driver === 'browser') return null;
         const driver = cfg.driver === 'bluetooth' ? 'bluetooth' : 'usb';
         if (!(driver in navigator)) return null;
         return { ...cfg, driver };
@@ -237,9 +252,7 @@
     // Send rows from PrintsEscPos (escposReceipt / escposShiftReport) to the printer as ESC/POS text.
     window.posDirectPrint = async (cfg, rows) => {
       if (!Array.isArray(rows)) return false;
-      let paper = null;
-      try { paper = localStorage.getItem('pos.paperWidth'); } catch (e) {}
-      const width = paper === '80mm' ? 48 : 32; // 58 mm (and v1's default) is 32 characters
+      const width = window.posPaperWidth() === '80mm' ? 48 : 32; // characters per line
       // Thermal printers speak plain ASCII: drop accents and non-breaking spaces from formatted money.
       const ascii = (s) => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[\u00a0\u2000-\u200b\u202f]/g, ' ').replace(/[^\x20-\x7e\n]/g, '');
