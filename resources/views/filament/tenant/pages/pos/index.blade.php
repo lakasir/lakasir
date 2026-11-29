@@ -57,6 +57,9 @@
         <p class="truncate px-4 py-2 text-xs text-pos-muted">
           {{ __('Signed in as :name', ['name' => auth()->user()?->name ?: auth()->user()?->email]) }}
         </p>
+        @if ($label = $this->shiftOpenedLabel())
+          <p class="truncate px-4 pb-2 text-xs text-pos-muted" data-test="pos-shift-opened">{{ $label }}</p>
+        @endif
         @if (can('read selling'))
           <button type="button" class="block w-full px-4 py-2 text-left hover:bg-pos-fill"
             @click="open = false; screen = 'history'; $wire.openHistory()">
@@ -82,7 +85,7 @@
   </header>
 
   {{-- Offline banner (Livewire) --}}
-  <div wire:offline class="sticky top-14 z-20 bg-pos-danger px-4 py-2 text-center text-sm text-white">
+  <div wire:offline class="fixed inset-x-0 bottom-0 z-50 bg-pos-danger px-4 py-2 text-center text-sm text-white">
     {{ __('You are offline. Changes will not be saved until the connection is back.') }}
   </div>
 
