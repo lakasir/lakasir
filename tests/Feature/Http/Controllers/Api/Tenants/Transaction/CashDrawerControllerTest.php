@@ -113,3 +113,40 @@ test('counted cash must be a positive number', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors('counted_cash');
 });
+
+test('a cashier without read selling reaches their own shift but not another one', function () {
+    $role = \Spatie\Permission\Models\Role::firstOrCreate([
+        'name' => 'kasir shift',
+        'company_id' => \App\Models\Company::currentId(),
+        'guard_name' => 'web',
+    ]);
+
+    foreach (['open cash drawer', 'close cash drawer'] as $name) {
+        $role->permissions()->syncWithoutDetaching(
+            \Spatie\Permission\Models\Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']),
+        );
+    }
+
+    $cashier = User::create([
+        'name' => 'Kasir',
+        'email' => 'kasir@shift.test',
+        'password' => bcrypt('password'),
+    ]);
+    $cashier->companies()->syncWithoutDetaching([\App\Models\Company::currentId() => ['is_owner' => false]]);
+    $cashier->assignRole($role);
+
+    $other = CashDrawer::create([
+        'cash' => 50000,
+        'opened_by' => $this->user->id,
+    ]);
+
+    $mine = CashDrawer::create([
+        'cash' => 100000,
+        'opened_by' => $cashier->id,
+    ]);
+
+    $cashier = $cashier->fresh();
+
+    actingAs($cashier)->getJson("/api/transaction/cash-drawer/summary?id={$mine->id}")->assertOk();
+    actingAs($cashier)->getJson("/api/transaction/cash-drawer/summary?id={$other->id}")->assertForbidden();
+});
