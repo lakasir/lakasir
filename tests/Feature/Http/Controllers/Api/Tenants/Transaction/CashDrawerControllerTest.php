@@ -1,11 +1,14 @@
 <?php
 
+use App\Models\Company;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
 use Illuminate\Support\Facades\Cache;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\RefreshDatabaseWithTenant;
 
 use function Pest\Laravel\actingAs;
@@ -115,15 +118,15 @@ test('counted cash must be a positive number', function () {
 });
 
 test('a cashier without read selling reaches their own shift but not another one', function () {
-    $role = \Spatie\Permission\Models\Role::firstOrCreate([
+    $role = Role::firstOrCreate([
         'name' => 'kasir shift',
-        'company_id' => \App\Models\Company::currentId(),
+        'company_id' => Company::currentId(),
         'guard_name' => 'web',
     ]);
 
     foreach (['open cash drawer', 'close cash drawer'] as $name) {
         $role->permissions()->syncWithoutDetaching(
-            \Spatie\Permission\Models\Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']),
+            Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']),
         );
     }
 
@@ -132,7 +135,7 @@ test('a cashier without read selling reaches their own shift but not another one
         'email' => 'kasir@shift.test',
         'password' => bcrypt('password'),
     ]);
-    $cashier->companies()->syncWithoutDetaching([\App\Models\Company::currentId() => ['is_owner' => false]]);
+    $cashier->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
     $cashier->assignRole($role);
 
     $other = CashDrawer::create([
