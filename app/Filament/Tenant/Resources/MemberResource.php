@@ -3,6 +3,7 @@
 namespace App\Filament\Tenant\Resources;
 
 use App\Filament\Tenant\Resources\MemberResource\Pages;
+use App\Filament\Tenant\Resources\MemberResource\RelationManagers\SellingsRelationManager;
 use App\Models\Tenants\Member;
 use App\Traits\HasTranslatableResource;
 use Filament\Forms\Components\DatePicker;
@@ -95,7 +96,7 @@ class MemberResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            SellingsRelationManager::class,
         ];
     }
 
