@@ -29,7 +29,7 @@ class SupplierController extends Controller
     {
         $this->validate($request, $this->rules());
 
-        $supplier = Supplier::create($request->all());
+        $supplier = Supplier::create($request->only(['name', 'phone_number', 'email', 'address', 'city', 'country']));
 
         return $this->success($supplier, 'success creating items');
     }
@@ -43,7 +43,7 @@ class SupplierController extends Controller
     {
         $this->validate($request, $this->rules($supplier));
 
-        $supplier->update($request->all());
+        $supplier->update($request->only(['name', 'phone_number', 'email', 'address', 'city', 'country']));
 
         return $this->success($supplier, 'success update items');
     }

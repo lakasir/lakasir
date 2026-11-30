@@ -78,3 +78,60 @@ test('about is readable by anyone signed in but only updatable with the permissi
         ->putJson('/api/about', ['business_type' => 'retail', 'shop_name' => 'Toko Testing'])
         ->assertOk();
 });
+
+test('a cashier cannot stamp a row into another shop', function () {
+    $owner = User::first();
+    $shop = Company::currentId();
+
+    $other = mockCompany('Toko Sebelah');
+    Company::find($shop)->makeCurrent();
+
+    actingAs($owner)->postJson('/api/master/member', [
+        'name' => 'Budi',
+        'email' => 'budi@toko.test',
+        'company_id' => $other->id,
+    ])->assertOk();
+
+    expect(\App\Models\Tenants\Member::withoutGlobalScopes()->where('company_id', $other->id)->exists())
+        ->toBeFalse();
+
+    actingAs($owner)->postJson('/api/master/supplier', [
+        'name' => 'PT Sumber',
+        'company_id' => $other->id,
+    ])->assertOk();
+
+    expect(\App\Models\Tenants\Supplier::withoutGlobalScopes()->where('company_id', $other->id)->exists())
+        ->toBeFalse();
+});
+
+test('the fcm token endpoint only writes the token', function () {
+    $user = cashier();
+
+    actingAs($user)->postJson('/api/register-fcm-token', [
+        'fcm_token' => 'token-baru',
+        'email' => 'pindah@jahat.test',
+        'password' => bcrypt('diambilalih'),
+    ])->assertOk();
+
+    $user->refresh();
+
+    expect($user->fcm_token)->toBe('token-baru')
+        ->and($user->email)->toBe('cashier@mail.com')
+        ->and(\Illuminate\Support\Facades\Hash::check('diambilalih', $user->password))->toBeFalse();
+});
+
+test('an owner cannot edit another owner', function () {
+    $shop = Company::currentId();
+
+    $first = User::firstOrFail();
+    $first->companies()->updateExistingPivot($shop, ['is_owner' => true]);
+
+    $second = User::create([
+        'name' => 'Pemilik Lain',
+        'email' => 'pemilik@lain.test',
+        'password' => bcrypt('password'),
+    ]);
+    $second->companies()->syncWithoutDetaching([$shop => ['is_owner' => true]]);
+
+    expect(\Illuminate\Support\Facades\Gate::forUser($first->fresh())->allows('update', $second))->toBeFalse();
+});
