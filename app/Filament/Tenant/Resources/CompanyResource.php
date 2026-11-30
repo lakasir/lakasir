@@ -6,6 +6,7 @@ use App\Filament\Tenant\Resources\CompanyResource\Pages;
 use App\Models\Company;
 use App\Services\ProvisionCompany;
 use App\Traits\HasTranslatableResource;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
@@ -31,7 +32,7 @@ class CompanyResource extends Resource
 
     public static function canAccess(): bool
     {
-        return can('access general setting');
+        return Filament::auth()->user()->isOwner();
     }
 
     public static function form(Form $form): Form
