@@ -77,15 +77,11 @@ class SecureInitialPriceController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user_id = $request->user_id ?? auth()->user()->id;
+        $secureInitialPrice = SecureInitialPrice::where('user_id', auth()->id())->first();
 
-        $secureInitialPrice = SecureInitialPrice::where('user_id', $user_id)->first();
-
-        if ($secureInitialPrice) {
-            $checkMethod = Hash::check($request->password, $secureInitialPrice->password);
-        }
-
-        $checkMethod = Hash::check($request->password, auth()->user()->password);
+        $checkMethod = $secureInitialPrice
+            ? Hash::check($request->password, $secureInitialPrice->password)
+            : Hash::check($request->password, auth()->user()->password);
 
         if (! $checkMethod) {
             return $this->buildResponse()

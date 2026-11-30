@@ -36,7 +36,7 @@ class ProfileResource extends JsonResource
             'photo_path' => $photoPath,
             'address' => $this->profile?->address,
             'locale' => $this->profile?->locale,
-            'roles' => $this->roles->first()->name,
+            'roles' => $this->roles->pluck('name'),
             'permissions' => $this->getAllPermissions()->pluck('name'),
             'features' => Feature::all(),
             'created_at' => $this->created_at,

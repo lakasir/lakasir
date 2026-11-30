@@ -28,7 +28,7 @@ class CategoryController extends Controller
             'name' => 'required',
         ]);
         $category = new Category;
-        $category->fill($request->all());
+        $category->fill($request->only('name'));
         $category->save();
 
         return $this->buildResponse()
@@ -48,7 +48,7 @@ class CategoryController extends Controller
         $this->validate($request, [
             'name' => 'required',
         ]);
-        $category->fill($request->all());
+        $category->fill($request->only('name'));
         $category->update();
 
         return $this->buildResponse()

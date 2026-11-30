@@ -79,6 +79,10 @@ class CashDrawerController extends Controller
 
     /**
      * Shift summary for the open cash drawer, or for the one given by ?id=.
+     * Reading another cashier's shift needs `read selling`; without it a
+     * cashier only sees the shift they opened. The check lives here and not on
+     * the route, because the route cannot tell the two cases apart: it would
+     * 403 a cashier asking for their own shift.
      */
     public function summary(Request $request, CashDrawerService $cashDrawerService): JsonResponse
     {
@@ -90,6 +94,9 @@ class CashDrawerController extends Controller
             ? CashDrawer::find($request->integer('id'))
             : CashDrawer::lastOpened()->first();
 
+        if ($cashDrawer && ! $request->user()->can('read selling') && (int) $cashDrawer->opened_by !== (int) $request->user()->id) {
+            abort(403);
+        }
         if (! $cashDrawer) {
             return $this->buildResponse()
                 ->setMessage('cash drawer not found or not opened yet')
