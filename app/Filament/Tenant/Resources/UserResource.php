@@ -2,9 +2,11 @@
 
 namespace App\Filament\Tenant\Resources;
 
+use App\Constants\Role as RoleName;
 use App\Features\Role;
 use App\Filament\Tenant\Resources\UserResource\Pages;
 use App\Models\Company;
+use App\Models\Tenants\Role as RoleModel;
 use App\Models\Tenants\User;
 use App\Traits\HasTranslatableResource;
 use Filament\Forms\Components\Select;
@@ -53,9 +55,15 @@ class UserResource extends Resource
                     ->label('Confirm New Password'),
                 Select::make('roles')
                     ->label('Roles')
-                    ->default(1)
+                    ->default(fn (): ?int => RoleModel::query()
+                        ->where('name', RoleName::admin)
+                        ->where('company_id', Company::currentId())
+                        ->value('id'))
                     ->visible(hasFeatureAndPermission(Role::class))
-                    ->relationship('roles', 'name'),
+                    ->relationship('roles', 'name')
+                    ->saveRelationshipsUsing(fn (User $record, $state) => $record->syncRoles(
+                        array_map('intval', array_filter((array) $state)),
+                    )),
             ]);
     }
 
