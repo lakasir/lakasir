@@ -87,6 +87,7 @@ Route::middleware([
                 ->name('password.email');
 
             Route::get('/verify-email/{id}/{hash}', [VerifyEmailController::class, '__invoke'])
+                ->middleware('signed')
                 ->name('verification.verify');
 
             Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])

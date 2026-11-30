@@ -35,6 +35,8 @@ return [
 
     'dark_mode' => env('DARK_MODE', false),
 
+    'trusted_proxies' => env('TRUSTED_PROXIES', []),
+
     /*
     |--------------------------------------------------------------------------
     | Application Name

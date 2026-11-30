@@ -1,11 +1,14 @@
 <?php
 
+use App\Models\Company;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
 use Illuminate\Support\Facades\Cache;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\RefreshDatabaseWithTenant;
 
 use function Pest\Laravel\actingAs;
@@ -112,4 +115,41 @@ test('counted cash must be a positive number', function () {
     actingAs($this->user)->postJson('/api/transaction/cash-drawer/close', ['counted_cash' => -1])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('counted_cash');
+});
+
+test('a cashier without read selling reaches their own shift but not another one', function () {
+    $role = Role::firstOrCreate([
+        'name' => 'kasir shift',
+        'company_id' => Company::currentId(),
+        'guard_name' => 'web',
+    ]);
+
+    foreach (['open cash drawer', 'close cash drawer'] as $name) {
+        $role->permissions()->syncWithoutDetaching(
+            Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']),
+        );
+    }
+
+    $cashier = User::create([
+        'name' => 'Kasir',
+        'email' => 'kasir@shift.test',
+        'password' => bcrypt('password'),
+    ]);
+    $cashier->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
+    $cashier->assignRole($role);
+
+    $other = CashDrawer::create([
+        'cash' => 50000,
+        'opened_by' => $this->user->id,
+    ]);
+
+    $mine = CashDrawer::create([
+        'cash' => 100000,
+        'opened_by' => $cashier->id,
+    ]);
+
+    $cashier = $cashier->fresh();
+
+    actingAs($cashier)->getJson("/api/transaction/cash-drawer/summary?id={$mine->id}")->assertOk();
+    actingAs($cashier)->getJson("/api/transaction/cash-drawer/summary?id={$other->id}")->assertForbidden();
 });

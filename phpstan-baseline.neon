@@ -955,12 +955,6 @@ parameters:
 			path: app/Http/Controllers/Api/Tenants/Transaction/SellingController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model&object\{pivot\: Illuminate\\Database\\Eloquent\\Relations\\Pivot\}\:\:permissions\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Auth/AuthenticatedSessionController.php
-
-		-
 			message: '#^Class Spatie\\Permission\\Middlewares\\PermissionMiddleware not found\.$#'
 			identifier: class.notFound
 			count: 1
@@ -1100,12 +1094,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$locale\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ProfileResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/ProfileResource.php
@@ -1499,12 +1487,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Observers/ProductObserver.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:permissions\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
 
 		-
 			message: '#^PHPDoc type array of property App\\Providers\\EventServiceProvider\:\:\$observers is not covariant with PHPDoc type array\<string, array\<int, object\|string\>\|object\|string\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$observers\.$#'
