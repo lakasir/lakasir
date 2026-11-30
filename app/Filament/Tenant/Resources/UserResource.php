@@ -61,7 +61,9 @@ class UserResource extends Resource
                         ->value('id'))
                     ->visible(hasFeatureAndPermission(Role::class))
                     ->relationship('roles', 'name')
-                    ->saveRelationshipsUsing(fn (User $record, $state) => $record->syncRoles((array) $state)),
+                    ->saveRelationshipsUsing(fn (User $record, $state) => $record->syncRoles(
+                        array_map('intval', array_filter((array) $state)),
+                    )),
             ]);
     }
 
