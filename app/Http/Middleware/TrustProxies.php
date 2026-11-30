@@ -8,11 +8,24 @@ use Illuminate\Http\Request;
 class TrustProxies extends Middleware
 {
     /**
-     * The trusted proxies for this application.
+     * Everything in front of PHP is a proxy the operator put there — the
+     * container's own nginx, a load balancer, Cloudflare. `*` is only safe
+     * because the app is not reachable without one; an install exposed
+     * directly must list its proxies in TRUSTED_PROXIES, or a caller decides
+     * its own IP (and with it the login throttle key).
      *
      * @var array<int, string>|string|null
      */
-    protected $proxies = '*';
+    protected $proxies;
+
+    public function __construct()
+    {
+        $proxies = config('app.trusted_proxies');
+
+        $this->proxies = filled($proxies)
+            ? array_map('trim', explode(',', (string) $proxies))
+            : '*';
+    }
 
     /**
      * The headers that should be used to detect proxies.

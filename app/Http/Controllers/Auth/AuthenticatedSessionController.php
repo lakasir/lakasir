@@ -29,8 +29,11 @@ class AuthenticatedSessionController extends Controller
             'message' => 'Yay! success to login',
             'data' => array_merge($user->toArray(), [
                 'token' => $token->plainTextToken,
-                'permissions' => $user->roles()->first()?->permissions()
-                    ->where('guard_name', 'sanctum')->pluck('name')->toArray() ?? [],
+                'permissions' => $user->getAllPermissions()
+                    ->filter(fn ($permission): bool => $permission->guard_name === 'sanctum')
+                    ->pluck('name')
+                    ->values()
+                    ->toArray(),
                 'features' => Feature::all(),
             ]),
         ]);

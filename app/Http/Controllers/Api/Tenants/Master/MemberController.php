@@ -24,7 +24,7 @@ class MemberController extends Controller
     {
         $this->validate($request, $this->rules(new Member));
         $member = new Member;
-        $member->fill($request->all());
+        $member->fill($request->only(['name', 'email']));
         $member->save();
 
         return $this->success([], 'success creating items');
@@ -38,7 +38,7 @@ class MemberController extends Controller
     public function update(Request $request, Member $member)
     {
         $this->validate($request, $this->rules($member));
-        $member->fill($request->all());
+        $member->fill($request->only(['name', 'email']));
         $member->update();
 
         return $this->success([], 'success updating items');

@@ -34,7 +34,14 @@ class ProfileController extends Controller
             DB::beginTransaction();
             /** @var User $user */
             $user = auth()->user();
-            $user->update($request->only('name', 'email'));
+
+            // A new address proves nothing, so the old verification is void.
+            $attributes = $request->only('name', 'email');
+            if (isset($attributes['email']) && $attributes['email'] !== $user->email) {
+                $attributes['email_verified_at'] = null;
+            }
+
+            $user->update($attributes);
 
             /** @var Profile $profile */
             $profile = $user->profile;
