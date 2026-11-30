@@ -1,0 +1,219 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - navigation [ref=f1e5]:
+        - button "Persempit menu" [ref=f1e6] [cursor=pointer]
+        - generic [ref=f1e10]:
+          - generic [ref=f1e13]:
+            - generic [ref=f1e14]: Pencarian global
+            - searchbox "Pencarian global" [ref=f1e20]
+          - link "vpre-module-merge" [ref=f1e21] [cursor=pointer]:
+            - /url: https://lakasir.test/member/update
+          - generic [ref=f1e23]:
+            - button [ref=f1e25] [cursor=pointer]
+            - dialog
+          - button "Menu pengguna" [ref=f1e30] [cursor=pointer]:
+            - img "Avatar ud" [ref=f1e31]
+      - main [ref=f1e32]:
+        - generic [ref=f1e33]:
+          - generic [ref=f1e34]:
+            - heading "Dasbor" [level=1] [ref=f1e37]
+            - generic [ref=f1e39]:
+              - generic [ref=f1e42]:
+                - generic [ref=f1e44]:
+                  - generic [ref=f1e45]: Pendapatan hari ini
+                  - generic [ref=f1e47]: "0"
+                  - generic [ref=f1e48]: "-100% turun"
+                - generic [ref=f1e55]:
+                  - generic [ref=f1e56]: Penjualan hari ini
+                  - generic [ref=f1e58]: "0"
+                - generic [ref=f1e60]:
+                  - generic [ref=f1e61]: Diskon hari ini
+                  - generic [ref=f1e63]: "0"
+              - generic [ref=f1e64]:
+                - generic [ref=f1e66]:
+                  - generic [ref=f1e67]:
+                    - heading "Expired Product" [level=3] [ref=f1e71]
+                    - heading "Tidak ada data yang ditemukan" [level=4] [ref=f1e78]
+                    - navigation "Navigasi halaman" [ref=f1e79]:
+                      - generic [ref=f1e82]:
+                        - generic [ref=f1e83]: per halaman
+                        - combobox "per halaman" [ref=f1e86]:
+                          - option "5"
+                          - option "10" [selected]
+                          - option "25"
+                          - option "50"
+                          - option "Semua"
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                - generic [ref=f1e88]:
+                  - generic [ref=f1e89]:
+                    - heading "Todays Best Selling Product" [level=3] [ref=f1e93]
+                    - table [ref=f1e95]:
+                      - rowgroup [ref=f1e96]:
+                        - row [ref=f1e97]:
+                          - columnheader "Produk" [ref=f1e98]
+                          - columnheader "Total qty" [ref=f1e101]
+                      - rowgroup [ref=f1e104]:
+                        - row [ref=f1e105]:
+                          - cell "CUSSON BABY OIL SMOTH50" [ref=f1e106]
+                          - cell "1" [ref=f1e114]
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+          - generic:
+            - dialog
+          - generic:
+            - dialog
+          - generic:
+            - dialog
+    - complementary [ref=f1e123]:
+      - link "Lakasir" [ref=f1e127] [cursor=pointer]:
+        - /url: https://lakasir.test/member
+      - navigation [ref=f1e129]:
+        - list [ref=f1e130]:
+          - listitem [ref=f1e131]:
+            - list [ref=f1e132]:
+              - listitem [ref=f1e133]:
+                - link "Dasbor" [ref=f1e134] [cursor=pointer]:
+                  - /url: https://lakasir.test/member
+              - listitem [ref=f1e138]:
+                - link "POS" [ref=f1e139] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/cashier
+              - listitem [ref=f1e143]:
+                - link "Riwayat Penjualan" [ref=f1e144] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/sellings
+              - listitem [ref=f1e148]:
+                - link "Pemasok" [ref=f1e149] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/suppliers
+              - listitem [ref=f1e153]:
+                - link "Member" [ref=f1e154] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/members
+              - listitem [ref=f1e158]:
+                - link "Metode Pembayaran" [ref=f1e159] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/payment-methods
+              - listitem [ref=f1e163]:
+                - link "Piutang" [ref=f1e164] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/receivables
+              - listitem [ref=f1e168]:
+                - link "Riwayat Laci Uang" [ref=f1e169] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/cash-drawers
+          - listitem [ref=f1e173]:
+            - generic [ref=f1e174] [cursor=pointer]:
+              - generic [ref=f1e175]: Inventaris
+              - button "Inventaris" [expanded] [ref=f1e176]
+            - list [ref=f1e180]:
+              - listitem [ref=f1e181]:
+                - link "Pembelian" [ref=f1e182] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/purchasings
+              - listitem [ref=f1e186]:
+                - link "Stok Opnam" [ref=f1e187] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/stock-opnames
+              - listitem [ref=f1e191]:
+                - link "Produk" [ref=f1e192] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/products
+              - listitem [ref=f1e196]:
+                - link "Kategori" [ref=f1e197] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/categories
+          - listitem [ref=f1e201]:
+            - generic [ref=f1e202] [cursor=pointer]:
+              - generic [ref=f1e203]: Pengguna
+              - button "Pengguna" [expanded] [ref=f1e204]
+            - list [ref=f1e208]:
+              - listitem [ref=f1e209]:
+                - link "Pengguna" [ref=f1e210] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/users
+              - listitem [ref=f1e214]:
+                - link "Jabatan" [ref=f1e215] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/roles
+              - listitem [ref=f1e219]:
+                - link "Hak Akses" [ref=f1e220] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/permissions
+          - listitem [ref=f1e224]:
+            - list [ref=f1e225]:
+              - listitem [ref=f1e226]:
+                - link "Laporan" [ref=f1e227] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/report
+          - listitem [ref=f1e231]:
+            - list [ref=f1e232]:
+              - listitem [ref=f1e233]:
+                - link "Voucer" [ref=f1e234] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/vouchers
+          - listitem [ref=f1e238]:
+            - generic [ref=f1e239]: Setting
+            - list [ref=f1e241]:
+              - listitem [ref=f1e242]:
+                - link "Pengaturan Umum" [ref=f1e243] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/general-setting
+              - listitem [ref=f1e248]:
+                - link "Printer" [ref=f1e249] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/printer
+              - listitem [ref=f1e253]:
+                - link "Company" [ref=f1e254] [cursor=pointer]:
+                  - /url: https://lakasir.test/member/companies
+  - generic:
+    - status
+  - generic [ref=f1e258]:
+    - generic [ref=f1e260]:
+      - generic [ref=f1e261] [cursor=pointer]
+      - generic [ref=f1e262]:
+        - generic [ref=f1e263] [cursor=pointer]: 
+        - text: 
+        - generic [ref=f1e264] [cursor=pointer]: 
+        - text:  
+        - generic [ref=f1e265] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e266]: "23"
+        - generic [ref=f1e267] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e268]: "472"
+        - generic [ref=f1e269] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e270]: "1"
+        - text: 
+        - generic [ref=f1e271] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e272]: "3"
+      - generic [ref=f1e273]:
+        - generic [ref=f1e274] [cursor=pointer]
+        - generic [ref=f1e275] [cursor=pointer]
+        - generic [ref=f1e276] [cursor=pointer]: 
+        - generic [ref=f1e277] [cursor=pointer]
+        - generic [ref=f1e278] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e279]: "5"
+        - combobox [ref=f1e280] [cursor=pointer]:
+          - option "#1 member (22:42:03)"
+          - option "#2 update (ajax) (22:42:04)"
+          - option "#3 update (ajax) (22:42:04)"
+          - option "#4 update (ajax) (22:42:04)"
+          - option "#5 update (ajax) (22:42:04)" [selected]
+        - generic [ref=f1e281] [cursor=pointer]:
+          - generic: 
+          - generic: 155ms
+        - generic [ref=f1e282]:
+          - generic: 
+          - generic: 5MB
+        - generic [ref=f1e283]:
+          - generic: 
+          - generic: 11.x
+        - generic [ref=f1e284] [cursor=pointer]:
+          - generic: 
+          - generic: POST livewire/update
+    - text:                                                                                                                                                                               
+  - text: 

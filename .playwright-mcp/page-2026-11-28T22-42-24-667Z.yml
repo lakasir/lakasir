@@ -1,0 +1,133 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - generic [ref=f4e3]:
+      - generic [ref=f4e5]:
+        - generic [ref=f4e6]:
+          - generic [ref=f4e10]:
+            - generic [ref=f4e11]: Cari
+            - searchbox "Cari" [ref=f4e17]
+          - generic [ref=f4e19]:
+            - generic [ref=f4e22]:
+              - generic [ref=f4e26]:
+                - generic [ref=f4e34]: Rp 12.500
+                - generic [ref=f4e42]: CUSSON BABY OIL SMOTH50
+              - button "Masukkan jumlah" [ref=f4e51] [cursor=pointer]
+            - generic [ref=f4e57]:
+              - generic [ref=f4e61]:
+                - generic [ref=f4e69]: Rp 12.500
+                - generic [ref=f4e77]: CUSSON BABY OIL GENT50
+                - generic [ref=f4e85]: "Stok: 9999999999"
+              - button "Masukkan jumlah" [ref=f4e94] [cursor=pointer]
+            - generic [ref=f4e100]:
+              - generic [ref=f4e104]:
+                - generic [ref=f4e112]: Rp 23.000
+                - generic [ref=f4e120]: CUSSON BABY OIL GENT100
+                - generic [ref=f4e128]: "Stok: 9999999999"
+              - button "Masukkan jumlah" [ref=f4e137] [cursor=pointer]
+            - generic [ref=f4e143]:
+              - generic [ref=f4e147]:
+                - generic [ref=f4e155]: Rp 10
+                - generic [ref=f4e163]: Ponds
+                - generic [ref=f4e171]: "Stok: 59"
+              - button "Masukkan jumlah" [ref=f4e180] [cursor=pointer]
+            - generic [ref=f4e186]:
+              - generic [ref=f4e190]:
+                - generic [ref=f4e198]: Rp 2.000
+                - generic [ref=f4e206]: Thing 1
+                - generic [ref=f4e214]: "Stok: 2"
+              - button "Masukkan jumlah" [ref=f4e225] [cursor=pointer]
+          - navigation "Navigasi halaman" [ref=f4e229]
+        - generic:
+          - dialog
+        - generic:
+          - dialog
+        - generic:
+          - dialog
+        - generic:
+          - dialog
+        - generic:
+          - dialog
+      - generic [ref=f4e231]:
+        - generic [ref=f4e232]:
+          - paragraph [ref=f4e233]: Detail pesanan
+          - generic [ref=f4e237] [cursor=pointer]
+        - separator [ref=f4e240]
+        - paragraph [ref=f4e243]: Tidak ada item
+        - generic [ref=f4e246]:
+          - generic [ref=f4e247] [cursor=pointer]:
+            - paragraph [ref=f4e248]: Member
+            - paragraph [ref=f4e249]: No Member Selected
+          - generic [ref=f4e250] [cursor=pointer]:
+            - paragraph [ref=f4e251]: Catatan
+            - generic [ref=f4e252]: "-"
+          - generic [ref=f4e253]:
+            - paragraph [ref=f4e255]: Voucer
+            - generic [ref=f4e256]: "-"
+        - generic [ref=f4e259]:
+          - generic [ref=f4e260]:
+            - paragraph [ref=f4e261]: Sub total
+            - paragraph [ref=f4e262]: Rp 0
+          - generic [ref=f4e263]:
+            - paragraph [ref=f4e264]: Pajak
+            - paragraph [ref=f4e265]: 0%
+          - separator [ref=f4e266]
+          - generic [ref=f4e267]:
+            - paragraph [ref=f4e268]: Total
+            - paragraph [ref=f4e269]: Rp 0
+          - generic [ref=f4e270]:
+            - paragraph [ref=f4e271]: Kembalian
+            - paragraph
+        - button "Proses pembayaran" [ref=f4e272] [cursor=pointer]
+    - dialog
+    - dialog
+    - dialog
+    - dialog
+    - dialog
+    - dialog
+    - dialog
+  - generic:
+    - status
+  - generic [ref=f4e273]:
+    - generic [ref=f4e275]:
+      - generic [ref=f4e276] [cursor=pointer]
+      - generic [ref=f4e277]:
+        - generic [ref=f4e278] [cursor=pointer]: 
+        - text: 
+        - generic [ref=f4e279] [cursor=pointer]: 
+        - text: 
+        - generic [ref=f4e280] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f4e281]: "27"
+        - generic [ref=f4e282] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f4e283]: "31"
+        - generic [ref=f4e284] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f4e285]: "481"
+        - generic [ref=f4e286] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f4e287]: "2"
+        - text: 
+        - generic [ref=f4e288] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f4e289]: "1"
+      - generic [ref=f4e290]:
+        - generic [ref=f4e291] [cursor=pointer]
+        - generic [ref=f4e292] [cursor=pointer]
+        - generic [ref=f4e293] [cursor=pointer]: 
+        - generic [ref=f4e294] [cursor=pointer]
+        - generic [ref=f4e295] [cursor=pointer]: 
+        - generic [ref=f4e296] [cursor=pointer]:
+          - generic: 
+          - generic: 222ms
+        - generic [ref=f4e297]:
+          - generic: 
+          - generic: 6MB
+        - generic [ref=f4e298]:
+          - generic: 
+          - generic: 11.x
+        - generic [ref=f4e299] [cursor=pointer]:
+          - generic: 
+          - generic: GET member/cashier
+    - text:                                                                                                                                                                                                                                                                                                  
+  - text: 

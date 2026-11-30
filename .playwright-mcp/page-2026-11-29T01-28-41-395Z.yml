@@ -1,0 +1,256 @@
+- generic [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - banner [ref=f2e3]:
+      - link "Back to admin" [ref=f2e4] [cursor=pointer]:
+        - /url: https://feat-pos-v2-web.lakasir.test/member
+      - generic [ref=f2e7]:
+        - heading "Cashier" [level=1] [ref=f2e8]
+        - paragraph [ref=f2e9]: posdemo
+      - button "Menu" [ref=f2e11] [cursor=pointer]
+    - main [ref=f2e68]:
+      - generic [ref=f2e69]:
+        - generic [ref=f2e70]:
+          - generic [ref=f2e71]:
+            - generic [ref=f2e72]:
+              - generic [ref=f2e73]: Search
+              - searchbox "Search" [ref=f2e74]
+            - button "Scan barcode" [ref=f2e76] [cursor=pointer]
+          - navigation "Category" [ref=f2e80]:
+            - button "All" [ref=f2e81] [cursor=pointer]
+            - button "Drink" [ref=f2e82] [cursor=pointer]
+            - button "Food" [ref=f2e83] [cursor=pointer]
+            - button "Snack" [ref=f2e84] [cursor=pointer]
+            - button "UMUM" [ref=f2e85] [cursor=pointer]
+        - generic [ref=f2e86]:
+          - generic [ref=f2e87]:
+            - button "A 50 stock Americano Drink IDR 22,000 Add to Cart" [active] [ref=f2e88] [cursor=pointer]:
+              - generic [ref=f2e89]:
+                - generic [ref=f2e90]: A
+                - generic [ref=f2e91]: 50 stock
+              - generic [ref=f2e92]:
+                - paragraph [ref=f2e93]: Americano
+                - paragraph [ref=f2e94]: Drink
+                - generic [ref=f2e95]:
+                  - paragraph [ref=f2e97]: IDR 22,000
+                  - button "Add to Cart" [ref=f2e98]
+            - button "B Out of stock BBQ Chicken Bread Food IDR 25,000 Add to Cart" [ref=f2e101] [cursor=pointer]:
+              - generic [ref=f2e102]:
+                - generic [ref=f2e103]: B
+                - generic [ref=f2e104]: Out of stock
+              - generic [ref=f2e105]:
+                - paragraph [ref=f2e106]: BBQ Chicken Bread
+                - paragraph [ref=f2e107]: Food
+                - generic [ref=f2e108]:
+                  - paragraph [ref=f2e110]: IDR 25,000
+                  - button "Add to Cart" [disabled] [ref=f2e111]
+            - button "C 20 stock Cheeseburger Food IDR 35,000 Add to Cart" [ref=f2e114] [cursor=pointer]:
+              - generic [ref=f2e115]:
+                - generic [ref=f2e116]: C
+                - generic [ref=f2e117]: 20 stock
+              - generic [ref=f2e118]:
+                - paragraph [ref=f2e119]: Cheeseburger
+                - paragraph [ref=f2e120]: Food
+                - generic [ref=f2e121]:
+                  - paragraph [ref=f2e123]: IDR 35,000
+                  - button "Add to Cart" [ref=f2e124]
+            - button "C 3 stock Chocolate Croissant Snack IDR 21,000 Add to Cart" [ref=f2e127] [cursor=pointer]:
+              - generic [ref=f2e128]:
+                - generic [ref=f2e129]: C
+                - generic [ref=f2e130]: 3 stock
+              - generic [ref=f2e131]:
+                - paragraph [ref=f2e132]: Chocolate Croissant
+                - paragraph [ref=f2e133]: Snack
+                - generic [ref=f2e134]:
+                  - paragraph [ref=f2e136]: IDR 21,000
+                  - button "Add to Cart" [ref=f2e137]
+            - button "F 40 stock French Fries Snack IDR 18,000 Add to Cart" [ref=f2e140] [cursor=pointer]:
+              - generic [ref=f2e141]:
+                - generic [ref=f2e142]: F
+                - generic [ref=f2e143]: 40 stock
+              - generic [ref=f2e144]:
+                - paragraph [ref=f2e145]: French Fries
+                - paragraph [ref=f2e146]: Snack
+                - generic [ref=f2e147]:
+                  - paragraph [ref=f2e149]: IDR 18,000
+                  - button "Add to Cart" [ref=f2e150]
+            - button "G Gift Wrapping Snack IDR 5,000 Add to Cart" [ref=f2e153] [cursor=pointer]:
+              - generic [ref=f2e154]: G
+              - generic [ref=f2e156]:
+                - paragraph [ref=f2e157]: Gift Wrapping
+                - paragraph [ref=f2e158]: Snack
+                - generic [ref=f2e159]:
+                  - paragraph [ref=f2e161]: IDR 5,000
+                  - button "Add to Cart" [ref=f2e162]
+            - button "I 80 stock Iced Tea Drink IDR 12,000 Add to Cart" [ref=f2e165] [cursor=pointer]:
+              - generic [ref=f2e166]:
+                - generic [ref=f2e167]: I
+                - generic [ref=f2e168]: 80 stock
+              - generic [ref=f2e169]:
+                - paragraph [ref=f2e170]: Iced Tea
+                - paragraph [ref=f2e171]: Drink
+                - generic [ref=f2e172]:
+                  - paragraph [ref=f2e174]: IDR 12,000
+                  - button "Add to Cart" [ref=f2e175]
+            - button "M 25 stock Menu item 1 Drink IDR 11,000 Add to Cart" [ref=f2e178] [cursor=pointer]:
+              - generic [ref=f2e179]:
+                - generic [ref=f2e180]: M
+                - generic [ref=f2e181]: 25 stock
+              - generic [ref=f2e182]:
+                - paragraph [ref=f2e183]: Menu item 1
+                - paragraph [ref=f2e184]: Drink
+                - generic [ref=f2e185]:
+                  - paragraph [ref=f2e187]: IDR 11,000
+                  - button "Add to Cart" [ref=f2e188]
+            - button "M 25 stock Menu item 10 Drink IDR 20,000 Add to Cart" [ref=f2e191] [cursor=pointer]:
+              - generic [ref=f2e192]:
+                - generic [ref=f2e193]: M
+                - generic [ref=f2e194]: 25 stock
+              - generic [ref=f2e195]:
+                - paragraph [ref=f2e196]: Menu item 10
+                - paragraph [ref=f2e197]: Drink
+                - generic [ref=f2e198]:
+                  - paragraph [ref=f2e200]: IDR 20,000
+                  - button "Add to Cart" [ref=f2e201]
+            - button "M 25 stock Menu item 11 Snack IDR 21,000 Add to Cart" [ref=f2e204] [cursor=pointer]:
+              - generic [ref=f2e205]:
+                - generic [ref=f2e206]: M
+                - generic [ref=f2e207]: 25 stock
+              - generic [ref=f2e208]:
+                - paragraph [ref=f2e209]: Menu item 11
+                - paragraph [ref=f2e210]: Snack
+                - generic [ref=f2e211]:
+                  - paragraph [ref=f2e213]: IDR 21,000
+                  - button "Add to Cart" [ref=f2e214]
+            - button "M 25 stock Menu item 12 Food IDR 22,000 Add to Cart" [ref=f2e217] [cursor=pointer]:
+              - generic [ref=f2e218]:
+                - generic [ref=f2e219]: M
+                - generic [ref=f2e220]: 25 stock
+              - generic [ref=f2e221]:
+                - paragraph [ref=f2e222]: Menu item 12
+                - paragraph [ref=f2e223]: Food
+                - generic [ref=f2e224]:
+                  - paragraph [ref=f2e226]: IDR 22,000
+                  - button "Add to Cart" [ref=f2e227]
+            - button "M 25 stock Menu item 13 Drink IDR 23,000 Add to Cart" [ref=f2e230] [cursor=pointer]:
+              - generic [ref=f2e231]:
+                - generic [ref=f2e232]: M
+                - generic [ref=f2e233]: 25 stock
+              - generic [ref=f2e234]:
+                - paragraph [ref=f2e235]: Menu item 13
+                - paragraph [ref=f2e236]: Drink
+                - generic [ref=f2e237]:
+                  - paragraph [ref=f2e239]: IDR 23,000
+                  - button "Add to Cart" [ref=f2e240]
+            - button "M 25 stock Menu item 14 Snack IDR 24,000 Add to Cart" [ref=f2e243] [cursor=pointer]:
+              - generic [ref=f2e244]:
+                - generic [ref=f2e245]: M
+                - generic [ref=f2e246]: 25 stock
+              - generic [ref=f2e247]:
+                - paragraph [ref=f2e248]: Menu item 14
+                - paragraph [ref=f2e249]: Snack
+                - generic [ref=f2e250]:
+                  - paragraph [ref=f2e252]: IDR 24,000
+                  - button "Add to Cart" [ref=f2e253]
+            - button "M 25 stock Menu item 15 Food IDR 25,000 Add to Cart" [ref=f2e256] [cursor=pointer]:
+              - generic [ref=f2e257]:
+                - generic [ref=f2e258]: M
+                - generic [ref=f2e259]: 25 stock
+              - generic [ref=f2e260]:
+                - paragraph [ref=f2e261]: Menu item 15
+                - paragraph [ref=f2e262]: Food
+                - generic [ref=f2e263]:
+                  - paragraph [ref=f2e265]: IDR 25,000
+                  - button "Add to Cart" [ref=f2e266]
+            - button "M 25 stock Menu item 16 Drink IDR 26,000 Add to Cart" [ref=f2e269] [cursor=pointer]:
+              - generic [ref=f2e270]:
+                - generic [ref=f2e271]: M
+                - generic [ref=f2e272]: 25 stock
+              - generic [ref=f2e273]:
+                - paragraph [ref=f2e274]: Menu item 16
+                - paragraph [ref=f2e275]: Drink
+                - generic [ref=f2e276]:
+                  - paragraph [ref=f2e278]: IDR 26,000
+                  - button "Add to Cart" [ref=f2e279]
+            - button "M 25 stock Menu item 17 Snack IDR 27,000 Add to Cart" [ref=f2e282] [cursor=pointer]:
+              - generic [ref=f2e283]:
+                - generic [ref=f2e284]: M
+                - generic [ref=f2e285]: 25 stock
+              - generic [ref=f2e286]:
+                - paragraph [ref=f2e287]: Menu item 17
+                - paragraph [ref=f2e288]: Snack
+                - generic [ref=f2e289]:
+                  - paragraph [ref=f2e291]: IDR 27,000
+                  - button "Add to Cart" [ref=f2e292]
+            - button "M 25 stock Menu item 18 Food IDR 28,000 Add to Cart" [ref=f2e295] [cursor=pointer]:
+              - generic [ref=f2e296]:
+                - generic [ref=f2e297]: M
+                - generic [ref=f2e298]: 25 stock
+              - generic [ref=f2e299]:
+                - paragraph [ref=f2e300]: Menu item 18
+                - paragraph [ref=f2e301]: Food
+                - generic [ref=f2e302]:
+                  - paragraph [ref=f2e304]: IDR 28,000
+                  - button "Add to Cart" [ref=f2e305]
+            - button "M 25 stock Menu item 2 Snack IDR 12,000 Add to Cart" [ref=f2e308] [cursor=pointer]:
+              - generic [ref=f2e309]:
+                - generic [ref=f2e310]: M
+                - generic [ref=f2e311]: 25 stock
+              - generic [ref=f2e312]:
+                - paragraph [ref=f2e313]: Menu item 2
+                - paragraph [ref=f2e314]: Snack
+                - generic [ref=f2e315]:
+                  - paragraph [ref=f2e317]: IDR 12,000
+                  - button "Add to Cart" [ref=f2e318]
+            - button "M 25 stock Menu item 3 Food IDR 13,000 Add to Cart" [ref=f2e321] [cursor=pointer]:
+              - generic [ref=f2e322]:
+                - generic [ref=f2e323]: M
+                - generic [ref=f2e324]: 25 stock
+              - generic [ref=f2e325]:
+                - paragraph [ref=f2e326]: Menu item 3
+                - paragraph [ref=f2e327]: Food
+                - generic [ref=f2e328]:
+                  - paragraph [ref=f2e330]: IDR 13,000
+                  - button "Add to Cart" [ref=f2e331]
+            - button "M 25 stock Menu item 4 Drink IDR 14,000 Add to Cart" [ref=f2e334] [cursor=pointer]:
+              - generic [ref=f2e335]:
+                - generic [ref=f2e336]: M
+                - generic [ref=f2e337]: 25 stock
+              - generic [ref=f2e338]:
+                - paragraph [ref=f2e339]: Menu item 4
+                - paragraph [ref=f2e340]: Drink
+                - generic [ref=f2e341]:
+                  - paragraph [ref=f2e343]: IDR 14,000
+                  - button "Add to Cart" [ref=f2e344]
+          - generic [ref=f2e347]: Loading...
+    - dialog "Order Details" [ref=f2e355]:
+      - generic [ref=f2e357]:
+        - generic [ref=f2e358]:
+          - heading "Order Details" [level=2] [ref=f2e359]
+          - button "Close" [ref=f2e360] [cursor=pointer]
+        - generic [ref=f2e364]:
+          - generic [ref=f2e365]: A
+          - generic [ref=f2e367]:
+            - heading "Americano" [level=3] [ref=f2e368]
+            - paragraph [ref=f2e369]: Drink
+          - generic [ref=f2e370]:
+            - generic [ref=f2e371]: 50 pcs
+            - generic [ref=f2e374]: IDR 22,000
+            - generic [ref=f2e375]:
+              - button "Decrease" [disabled] [ref=f2e376]
+              - textbox "Quantity" [ref=f2e379]: "1"
+              - button "Increase" [ref=f2e380] [cursor=pointer]
+          - generic [ref=f2e383]:
+            - generic [ref=f2e384]: Note
+            - textbox "Note 0/255" [ref=f2e385]:
+              - /placeholder: Add note here (optional)
+            - generic [ref=f2e386]: 0/255
+          - generic [ref=f2e387]:
+            - generic [ref=f2e388]: Discount
+            - textbox "Discount" [ref=f2e389]:
+              - /placeholder: "0"
+        - generic [ref=f2e391]:
+          - button "Cancel" [ref=f2e392] [cursor=pointer]
+          - button "Add to Cart" [ref=f2e393] [cursor=pointer]
+  - generic:
+    - status
+  - text:                                                                                                                                                                                                                                                                                                                                                                                                      

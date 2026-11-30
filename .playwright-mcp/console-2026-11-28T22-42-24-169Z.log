@@ -1,0 +1,2 @@
+[     264ms] [LOG] Laravel PWA: ServiceWorker registration successful with scope:  https://lakasir.test/member/ @ https://lakasir.test/member/cashier:169
+[     327ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://lakasir.test/storage/product/01M0SBZZRM36MPNBT7ZBBDK780.jpg:1

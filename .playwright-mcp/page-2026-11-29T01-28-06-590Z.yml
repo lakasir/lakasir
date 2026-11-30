@@ -1,0 +1,214 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - navigation [ref=f1e5]:
+        - button "Collapse sidebar" [ref=f1e6] [cursor=pointer]
+        - generic [ref=f1e10]:
+          - generic [ref=f1e13]:
+            - generic [ref=f1e14]: Global search
+            - searchbox "Global search" [ref=f1e20]
+          - link "Development" [ref=f1e21] [cursor=pointer]:
+            - /url: https://feat-pos-v2-web.lakasir.test/member/update
+          - generic [ref=f1e29]:
+            - button [ref=f1e31] [cursor=pointer]
+            - dialog
+          - button "User menu" [ref=f1e36] [cursor=pointer]:
+            - img "Avatar of Demo Owner" [ref=f1e37]
+      - main [ref=f1e38]:
+        - generic [ref=f1e39]:
+          - generic [ref=f1e40]:
+            - heading "Dashboard" [level=1] [ref=f1e43]
+            - generic [ref=f1e45]:
+              - generic [ref=f1e48]:
+                - generic [ref=f1e50]:
+                  - generic [ref=f1e51]: Today total revenue
+                  - generic [ref=f1e53]: "0"
+                  - generic [ref=f1e54]: 0% sideway
+                - generic [ref=f1e61]:
+                  - generic [ref=f1e62]: Sales today
+                  - generic [ref=f1e64]: "0"
+                - generic [ref=f1e66]:
+                  - generic [ref=f1e67]: Discount today
+                  - generic [ref=f1e69]: "0"
+              - generic [ref=f1e70]:
+                - generic [ref=f1e72]:
+                  - generic [ref=f1e73]:
+                    - heading "Expired Product" [level=3] [ref=f1e77]
+                    - heading "No products" [level=4] [ref=f1e84]
+                    - navigation "Pagination navigation" [ref=f1e85]:
+                      - generic [ref=f1e87]:
+                        - combobox "Per page" [ref=f1e90]:
+                          - option "5"
+                          - option "10" [selected]
+                          - option "25"
+                          - option "50"
+                          - option "All"
+                        - generic [ref=f1e91]: Per page
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                - generic [ref=f1e93]:
+                  - generic [ref=f1e94]:
+                    - heading "Todays Best Selling Product" [level=3] [ref=f1e98]
+                    - heading "No selling details" [level=4] [ref=f1e105]
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+                  - generic:
+                    - dialog
+          - generic:
+            - dialog
+          - generic:
+            - dialog
+          - generic:
+            - dialog
+    - complementary [ref=f1e107]:
+      - link "Lakasir" [ref=f1e111] [cursor=pointer]:
+        - /url: https://feat-pos-v2-web.lakasir.test/member
+      - navigation [ref=f1e113]:
+        - list [ref=f1e114]:
+          - listitem [ref=f1e115]:
+            - list [ref=f1e116]:
+              - listitem [ref=f1e117]:
+                - link "Dashboard" [ref=f1e118] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member
+              - listitem [ref=f1e122]:
+                - link "POS" [ref=f1e123] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/cashier
+              - listitem [ref=f1e127]:
+                - link "POS V2" [ref=f1e128] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/p-o-s
+              - listitem [ref=f1e132]:
+                - link "Selling History" [ref=f1e133] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/sellings
+              - listitem [ref=f1e137]:
+                - link "Supplier" [ref=f1e138] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/suppliers
+              - listitem [ref=f1e142]:
+                - link "Member" [ref=f1e143] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/members
+              - listitem [ref=f1e147]:
+                - link "Payment Method" [ref=f1e148] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/payment-methods
+              - listitem [ref=f1e152]:
+                - link "Receivable" [ref=f1e153] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/receivables
+              - listitem [ref=f1e157]:
+                - link "Cash Drawer History" [ref=f1e158] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/cash-drawers
+          - listitem [ref=f1e162]:
+            - generic [ref=f1e163] [cursor=pointer]:
+              - generic [ref=f1e164]: Inventory
+              - button "Inventory" [expanded] [ref=f1e165]
+            - list [ref=f1e169]:
+              - listitem [ref=f1e170]:
+                - link "Purchasing" [ref=f1e171] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/purchasings
+              - listitem [ref=f1e175]:
+                - link "Stock Opname" [ref=f1e176] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/stock-opnames
+              - listitem [ref=f1e180]:
+                - link "Product" [ref=f1e181] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/products
+              - listitem [ref=f1e185]:
+                - link "Category" [ref=f1e186] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/categories
+          - listitem [ref=f1e190]:
+            - generic [ref=f1e191] [cursor=pointer]:
+              - generic [ref=f1e192]: User
+              - button "User" [expanded] [ref=f1e193]
+            - list [ref=f1e197]:
+              - listitem [ref=f1e198]:
+                - link "User" [ref=f1e199] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/users
+              - listitem [ref=f1e203]:
+                - link "Role" [ref=f1e204] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/roles
+              - listitem [ref=f1e208]:
+                - link "Permission" [ref=f1e209] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/permissions
+          - listitem [ref=f1e213]:
+            - list [ref=f1e214]:
+              - listitem [ref=f1e215]:
+                - link "Report" [ref=f1e216] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/report
+          - listitem [ref=f1e220]:
+            - list [ref=f1e221]:
+              - listitem [ref=f1e222]:
+                - link "Voucher" [ref=f1e223] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/vouchers
+          - listitem [ref=f1e227]:
+            - generic [ref=f1e228]: Setting
+            - list [ref=f1e230]:
+              - listitem [ref=f1e231]:
+                - link "General Setting" [ref=f1e232] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/general-setting
+              - listitem [ref=f1e237]:
+                - link "Printer" [ref=f1e238] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/printer
+              - listitem [ref=f1e242]:
+                - link "Company" [ref=f1e243] [cursor=pointer]:
+                  - /url: https://feat-pos-v2-web.lakasir.test/member/companies
+  - generic:
+    - status
+  - generic [ref=f1e247]:
+    - generic [ref=f1e249]:
+      - generic [ref=f1e250] [cursor=pointer]
+      - generic [ref=f1e251]:
+        - generic [ref=f1e252] [cursor=pointer]: 
+        - text: 
+        - generic [ref=f1e253] [cursor=pointer]: 
+        - text:  
+        - generic [ref=f1e254] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e255]: "20"
+        - generic [ref=f1e256] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e257]: "647"
+        - generic [ref=f1e258] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e259]: "1"
+        - text: 
+        - generic [ref=f1e260] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e261]: "3"
+      - generic [ref=f1e262]:
+        - generic [ref=f1e263] [cursor=pointer]
+        - generic [ref=f1e264] [cursor=pointer]
+        - generic [ref=f1e265] [cursor=pointer]: 
+        - generic [ref=f1e266] [cursor=pointer]
+        - generic [ref=f1e267] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f1e268]: "5"
+        - combobox [ref=f1e269] [cursor=pointer]:
+          - option "#1 member (01:28:05)"
+          - option "#2 update (ajax) (01:28:06)"
+          - option "#3 update (ajax) (01:28:06)"
+          - option "#4 update (ajax) (01:28:06)"
+          - option "#5 update (ajax) (01:28:06)" [selected]
+        - generic [ref=f1e270] [cursor=pointer]:
+          - generic: 
+          - generic: 252ms
+        - generic [ref=f1e271]:
+          - generic: 
+          - generic: 5MB
+        - generic [ref=f1e272]:
+          - generic: 
+          - generic: 11.x
+        - generic [ref=f1e273] [cursor=pointer]:
+          - generic: 
+          - generic: POST livewire/update
+    - text:                                                                                                                                                         
+  - text: 

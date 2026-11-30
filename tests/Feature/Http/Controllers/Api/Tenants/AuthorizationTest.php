@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\Company;
+use App\Models\Tenants\Member;
 use App\Models\Tenants\Supplier;
 use App\Models\Tenants\User;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Tests\RefreshDatabaseWithTenant;
 
 use function Pest\Laravel\actingAs;
@@ -92,7 +95,7 @@ test('a cashier cannot stamp a row into another shop', function () {
         'company_id' => $other->id,
     ])->assertOk();
 
-    expect(\App\Models\Tenants\Member::withoutGlobalScopes()->where('company_id', $other->id)->exists())
+    expect(Member::withoutGlobalScopes()->where('company_id', $other->id)->exists())
         ->toBeFalse();
 
     actingAs($owner)->postJson('/api/master/supplier', [
@@ -100,7 +103,7 @@ test('a cashier cannot stamp a row into another shop', function () {
         'company_id' => $other->id,
     ])->assertOk();
 
-    expect(\App\Models\Tenants\Supplier::withoutGlobalScopes()->where('company_id', $other->id)->exists())
+    expect(Supplier::withoutGlobalScopes()->where('company_id', $other->id)->exists())
         ->toBeFalse();
 });
 
@@ -117,7 +120,7 @@ test('the fcm token endpoint only writes the token', function () {
 
     expect($user->fcm_token)->toBe('token-baru')
         ->and($user->email)->toBe('cashier@mail.com')
-        ->and(\Illuminate\Support\Facades\Hash::check('diambilalih', $user->password))->toBeFalse();
+        ->and(Hash::check('diambilalih', $user->password))->toBeFalse();
 });
 
 test('an owner cannot edit another owner', function () {
@@ -133,5 +136,5 @@ test('an owner cannot edit another owner', function () {
     ]);
     $second->companies()->syncWithoutDetaching([$shop => ['is_owner' => true]]);
 
-    expect(\Illuminate\Support\Facades\Gate::forUser($first->fresh())->allows('update', $second))->toBeFalse();
+    expect(Gate::forUser($first->fresh())->allows('update', $second))->toBeFalse();
 });

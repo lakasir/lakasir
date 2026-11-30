@@ -1,0 +1,49 @@
+[     280ms] [INFO] %clerd background:#ff2d20;color:#fff;border-radius:3px;padding:0 4px browser logs active, reporting uncaught errors, unhandled rejections, console.error, console.warn, vite:preloadError, page views to the lerd dashboard: http://lerd.localhost/#sites/lakasir.test/dumps/browser @ https://feat-pos-v2-web.lakasir.test/_lerd/browser.js:16
+[     280ms] [LOG] Laravel PWA: ServiceWorker registration successful with scope:  https://feat-pos-v2-web.lakasir.test/member/ @ https://feat-pos-v2-web.lakasir.test/member/p-o-s:169
+[  173164ms] [WARNING] Alpine Expression Error: Unexpected token 'try'
+
+Expression: "try {
+    const w = localStorage.getItem('pos.paperWidth');
+    $root.closest('#pos-print-area')?.style.setProperty('--pos-paper-width', w === '58mm' ? '58mm' : '80mm');
+} catch (e) {}"
+
+ JSHandle@node @ https://feat-pos-v2-web.lakasir.test/_lerd/browser.js:122
+[  173165ms] [WARNING] Alpine Expression Error: Unexpected token 'try'
+
+Expression: "try {
+      const p = JSON.parse(localStorage.getItem('printer') || 'null');
+      if (p && typeof p.footer === 'string' && p.footer.trim()) footer = p.footer.trim();
+  } catch (e) {}"
+
+ JSHandle@node @ https://feat-pos-v2-web.lakasir.test/_lerd/browser.js:122
+[  173173ms] SyntaxError: Unexpected token 'try'
+    at new AsyncFunction (<anonymous>)
+    at safeAsyncFunction (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1234:21)
+    at generateFunctionFromString (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1244:16)
+    at generateEvaluatorFromString (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1249:16)
+    at normalEvaluator (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1210:111)
+    at evaluateLater (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1195:12)
+    at evaluate (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1191:5)
+    at https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:3648:37
+    at Function.<anonymous> (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:2002:58)
+    at flushHandlers (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1367:48)
+[  173173ms] SyntaxError: Unexpected token 'try'
+    at new AsyncFunction (<anonymous>)
+    at safeAsyncFunction (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1234:21)
+    at generateFunctionFromString (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1244:16)
+    at generateEvaluatorFromString (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1249:16)
+    at normalEvaluator (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1210:111)
+    at evaluateLater (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1195:12)
+    at evaluate (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1191:5)
+    at https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:3648:37
+    at Function.<anonymous> (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:2002:58)
+    at flushHandlers (https://feat-pos-v2-web.lakasir.test/livewire/livewire.js?id=a60c5ee6:1367:48)
+[  202921ms] [INFO] %clerd background:#ff2d20;color:#fff;border-radius:3px;padding:0 4px browser logs active, reporting uncaught errors, unhandled rejections, console.error, console.warn, vite:preloadError, page views to the lerd dashboard: http://lerd.localhost/#sites/lakasir.test/dumps/browser @ https://feat-pos-v2-web.lakasir.test/_lerd/browser.js:16
+[  202931ms] [LOG] Laravel PWA: ServiceWorker registration successful with scope:  https://feat-pos-v2-web.lakasir.test/member/ @ https://feat-pos-v2-web.lakasir.test/member/p-o-s:169
+[  396510ms] [INFO] %clerd background:#ff2d20;color:#fff;border-radius:3px;padding:0 4px browser logs active, reporting uncaught errors, unhandled rejections, console.error, console.warn, vite:preloadError, page views to the lerd dashboard: http://lerd.localhost/#sites/lakasir.test/dumps/browser @ https://feat-pos-v2-web.lakasir.test/_lerd/browser.js:16
+[  396516ms] [LOG] Laravel PWA: ServiceWorker registration successful with scope:  https://feat-pos-v2-web.lakasir.test/member/ @ https://feat-pos-v2-web.lakasir.test/member/p-o-s:169
+[  467307ms] [INFO] %clerd background:#ff2d20;color:#fff;border-radius:3px;padding:0 4px browser logs active, reporting uncaught errors, unhandled rejections, console.error, console.warn, vite:preloadError, page views to the lerd dashboard: http://lerd.localhost/#sites/lakasir.test/dumps/browser @ https://feat-pos-v2-web.lakasir.test/_lerd/browser.js:16
+[  467307ms] [LOG] Laravel PWA: ServiceWorker registration successful with scope:  https://feat-pos-v2-web.lakasir.test/member/ @ https://feat-pos-v2-web.lakasir.test/member/p-o-s:169
+[  696231ms] [INFO] %clerd background:#ff2d20;color:#fff;border-radius:3px;padding:0 4px browser logs active, reporting uncaught errors, unhandled rejections, console.error, console.warn, vite:preloadError, page views to the lerd dashboard: http://lerd.localhost/#sites/lakasir.test/dumps/browser @ https://feat-pos-v2-web.lakasir.test/_lerd/browser.js:16
+[  696238ms] [LOG] Laravel PWA: ServiceWorker registration successful with scope:  https://feat-pos-v2-web.lakasir.test/member/ @ https://feat-pos-v2-web.lakasir.test/member/p-o-s:169
+[  701298ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://feat-pos-v2-web.lakasir.test/storage/qris/missing.png:1
