@@ -59,6 +59,8 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'onboarding_dismissed_at' => 'datetime',
+        'onboarding_tour_finished_at' => 'datetime',
     ];
 
     public function canAccessPanel(Panel $panel): bool

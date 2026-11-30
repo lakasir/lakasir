@@ -71,6 +71,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Illuminate\View\View;
+use Livewire\Livewire;
 
 class TenantPanelProvider extends PanelProvider
 {
@@ -104,6 +105,11 @@ class TenantPanelProvider extends PanelProvider
         FilamentView::registerRenderHook(
             PanelsRenderHook::TOPBAR_START,
             fn (): View => view('filament.tenant.shop-switcher')
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            fn (): string => Livewire::mount('onboarding-tour')
         );
 
         if (app()->environment('demo')) {
