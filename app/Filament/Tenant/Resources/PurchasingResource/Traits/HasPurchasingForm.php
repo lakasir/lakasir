@@ -34,7 +34,6 @@ trait HasPurchasingForm
                         })
                     )
                 )
-                ->searchable()
                 ->live()
                 ->afterStateUpdated(function (Set $set, ?string $state) {
                     $product = Product::find($state);
