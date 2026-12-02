@@ -80,9 +80,9 @@ class ProductResource extends Resource
                     ->toggleable()
                     ->visible(Feature::active(ProductSku::class)),
                 TextColumn::make('primaryBarcode.code')
-                    ->hidden()
+                    ->label(__('Barcode'))
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable()
-                    ->toggleable()
                     ->translateLabel(),
                 TextColumn::make('stocks_sum_stock')
                     ->sum('stocks', 'stock')

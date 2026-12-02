@@ -9,7 +9,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Set;
 use Filament\Support\RawJs;
-use Illuminate\Database\Eloquent\Builder;
 
 trait HasPurchasingForm
 {
@@ -20,20 +19,14 @@ trait HasPurchasingForm
                 ->translateLabel()
                 ->native(false)
                 ->placeholder(__('Search...'))
-                ->relationship(
-                    name: $product,
-                    titleAttribute: 'name',
-                    modifyQueryUsing: fn (Builder $query, ?string $search) => $query->when(
-                        filled($search),
-                        fn (Builder $query) => $query->where(function (Builder $query) use ($search) {
-                            $query->where('sku', 'like', "%{$search}%")
-                                ->orWhere('name', 'like', "%{$search}%")
-                                ->orWhereHas('barcodes', fn (Builder $barcodes) => $barcodes
-                                    ->where('code', 'like', "%{$search}%")
-                                    ->where('is_active', true));
-                        })
-                    )
-                )
+                ->relationship(name: $product, titleAttribute: 'name')
+                ->searchable()
+                ->getSearchResultsUsing(fn (?string $search): array => Product::query()
+                    ->matchingSearch($search)
+                    ->orderBy('name')
+                    ->limit(50)
+                    ->pluck('name', 'id')
+                    ->all())
                 ->live()
                 ->afterStateUpdated(function (Set $set, ?string $state) {
                     $product = Product::find($state);

@@ -98,6 +98,9 @@ class ViewStockOpname extends ViewRecord
                 ->icon('heroicon-m-ellipsis-vertical')
                 ->size(ActionSize::Small)
                 ->color('gray')
+                ->visible(function (StockOpname $so) {
+                    return $so->status != StockOpnameStatus::approved;
+                })
                 ->button(),
         ];
     }

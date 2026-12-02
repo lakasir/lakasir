@@ -65,6 +65,7 @@ class ViewPurchasing extends ViewRecord
                 ->icon('heroicon-m-ellipsis-vertical')
                 ->size(ActionSize::Small)
                 ->color('gray')
+                ->visible(fn (Purchasing $purchasing) => $purchasing->status != PurchasingStatus::approved)
                 ->button(),
         ];
     }
