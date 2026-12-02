@@ -58,7 +58,7 @@ class ViewProduct extends ViewRecord
                 ->label(__('More actions'))
                 ->icon('heroicon-m-ellipsis-vertical')
                 ->size(ActionSize::Small)
-                ->color('primary')
+                ->color('gray')
                 ->button(),
         ];
     }

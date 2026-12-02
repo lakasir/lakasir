@@ -21,7 +21,13 @@ trait HasStockOpnameItemForm
                 ->native(false)
                 ->placeholder(__('Search...'))
                 ->relationship(name: $product, titleAttribute: 'name')
-                ->searchable(['name', 'barcode', 'sku'])
+                ->searchable()
+                ->getSearchResultsUsing(fn (?string $search): array => Product::query()
+                    ->matchingSearch($search)
+                    ->orderBy('name')
+                    ->limit(50)
+                    ->pluck('name', 'id')
+                    ->all())
                 ->live()
                 ->afterStateUpdated(function (Set $set, ?string $state) {
                     $product = Product::find($state);
