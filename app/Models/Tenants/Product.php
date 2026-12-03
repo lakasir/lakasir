@@ -268,6 +268,21 @@ class Product extends Model
     }
 
     /**
+     * Products whose name, SKU or active barcode contains the term. The three
+     * live in two tables, so the rule is kept here instead of in each form.
+     */
+    public function scopeMatchingSearch(Builder $query, ?string $term): Builder
+    {
+        return $query->when(filled($term), fn (Builder $query) => $query->where(function (Builder $query) use ($term) {
+            $query->where('name', 'like', "%{$term}%")
+                ->orWhere('sku', 'like', "%{$term}%")
+                ->orWhereHas('barcodes', fn (Builder $barcodes) => $barcodes
+                    ->where('code', 'like', "%{$term}%")
+                    ->where('is_active', true));
+        }));
+    }
+
+    /**
      * Accessor for heroImage: returns the full URL of the first hero image.
      * Passes through absolute URLs unchanged for backward compatibility with legacy data.
      */

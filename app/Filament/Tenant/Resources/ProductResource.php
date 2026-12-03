@@ -42,7 +42,7 @@ class ProductResource extends Resource
 
     public static function getGloballySearchableAttributes(): array
     {
-        return ['name', 'sku', 'barcode'];
+        return ['name', 'sku'];
     }
 
     public static function getGlobalSearchResultDetails(Model $record): array
@@ -74,15 +74,15 @@ class ProductResource extends Resource
                     ->searchable(),
                 TextColumn::make('name')
                     ->translateLabel()
-                    ->searchable(['sku', 'name', 'barcode']),
+                    ->searchable(['sku', 'name']),
                 TextColumn::make('sku')
                     ->searchable()
                     ->toggleable()
                     ->visible(Feature::active(ProductSku::class)),
                 TextColumn::make('primaryBarcode.code')
-                    ->hidden()
+                    ->label(__('Barcode'))
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable()
-                    ->toggleable()
                     ->translateLabel(),
                 TextColumn::make('stocks_sum_stock')
                     ->sum('stocks', 'stock')
