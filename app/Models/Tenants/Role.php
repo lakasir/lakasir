@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenants;
 
+use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\Permission\Models\Role as ModelsRole;
 use Spatie\Permission\PermissionRegistrar;
@@ -11,6 +12,8 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class Role extends ModelsRole
 {
+    use BelongsToCompany;
+
     public function mobilePermissions(): BelongsToMany
     {
         return $this->belongsToMany(
