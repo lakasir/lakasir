@@ -100,12 +100,10 @@
         @if ($label = $this->shiftOpenedLabel())
           <p class="truncate px-4 pb-2 text-xs text-pos-muted" data-test="pos-shift-opened">{{ $label }}</p>
         @endif
-        @if (can('read selling'))
-          <button type="button" class="block w-full px-4 py-2 text-left hover:bg-pos-fill"
-            @click="open = false; screen = 'history'; $wire.openHistory()">
-            {{ __('Sales history') }}
-          </button>
-        @endif
+        <button type="button" class="block w-full px-4 py-2 text-left hover:bg-pos-fill"
+          @click="open = false; screen = 'history'; $wire.openHistory()">
+          {{ __('Sales history') }}
+        </button>
         @if ($this->canCloseShift())
           <button type="button" class="block w-full px-4 py-2 text-left hover:bg-pos-fill"
             @click="open = false; screen = 'close-shift'; $wire.startCloseShift()">
@@ -159,12 +157,10 @@
   @endif
 
   {{-- Full-screen areas (phone and tablet) --}}
-  @if (can('read selling'))
-    <div x-cloak x-show="screen === 'history'" class="fixed inset-0 z-30 flex flex-col bg-pos-page"
-      data-test="pos-history-screen">
-      @include('filament.tenant.pages.pos.history.index')
-    </div>
-  @endif
+  <div x-cloak x-show="screen === 'history'" class="fixed inset-0 z-30 flex flex-col bg-pos-page"
+    data-test="pos-history-screen">
+    @include('filament.tenant.pages.pos.history.index')
+  </div>
   <div x-cloak x-show="screen === 'close-shift'" class="fixed inset-0 z-30 flex flex-col bg-pos-page"
     data-test="pos-close-shift-screen">
     @include('filament.tenant.pages.pos.shift.close')
