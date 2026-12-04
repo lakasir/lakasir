@@ -3,6 +3,8 @@
 use App\Filament\Tenant\Resources\PaymentMethodResource\Pages\ListPaymentMethods;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Purchasing;
+use App\Models\Tenants\Receivable;
+use App\Models\Tenants\ReceivablePayment;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Supplier;
 use App\Models\Tenants\User;
@@ -110,4 +112,34 @@ test('the bulk delete is hidden when no payment method can be deleted', function
 
     Livewire::test(ListPaymentMethods::class)
         ->assertTableBulkActionHidden('delete');
+});
+
+test('receivable payments count as usage and block deletion', function () {
+    $method = PaymentMethod::create(['name' => 'Transfer', 'is_credit' => true]);
+    $selling = usageSelling(PaymentMethod::first(), paid: false);
+
+    $receivable = Receivable::create([
+        'member_id' => $selling->member_id,
+        'selling_id' => $selling->getKey(),
+        'total_receivable' => 1000,
+        'rest_receivable' => 500,
+        'due_date' => now()->addWeek()->toDateString(),
+    ]);
+
+    ReceivablePayment::create([
+        'user_id' => User::first()->getKey(),
+        'payment_method_id' => $method->getKey(),
+        'receivable_id' => $receivable->getKey(),
+        'amount' => 500,
+        'last_receivable' => 500,
+        'date' => now()->toDateString(),
+    ]);
+
+    expect($method->transactionUsageCount())->toBe(1)
+        ->and($method->canBeDeleted())->toBeFalse()
+        ->and($method->delete())->toBeFalse();
+
+    Livewire::test(ListPaymentMethods::class)
+        ->assertTableColumnStateSet('transaction_usage', 1, $method)
+        ->assertTableActionHidden('delete', $method);
 });

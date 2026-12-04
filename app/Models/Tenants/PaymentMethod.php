@@ -48,12 +48,18 @@ class PaymentMethod extends Model
         return $this->hasMany(Purchasing::class)->where('payment_status', true);
     }
 
+    public function receivablePayments(): HasMany
+    {
+        return $this->hasMany(ReceivablePayment::class);
+    }
+
     public function transactionUsageCount(): int
     {
         $sellings = $this->paid_sellings_count ?? $this->paidSellings()->count();
         $purchasings = $this->paid_purchasings_count ?? $this->paidPurchasings()->count();
+        $receivables = $this->receivable_payments_count ?? $this->receivablePayments()->count();
 
-        return $sellings + $purchasings;
+        return $sellings + $purchasings + $receivables;
     }
 
     public function isInUse(): bool
@@ -63,7 +69,8 @@ class PaymentMethod extends Model
 
     /**
      * A store needs at least one method, otherwise no sale can ever be made,
-     * and a method paid transactions already reference cannot be removed.
+     * and a method a transaction or a receivable payment already references
+     * cannot be removed.
      */
     public function canBeDeleted(): bool
     {

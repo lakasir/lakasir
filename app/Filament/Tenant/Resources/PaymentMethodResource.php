@@ -60,6 +60,7 @@ class PaymentMethodResource extends Resource
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount([
                 'paidSellings as paid_sellings_count',
                 'paidPurchasings as paid_purchasings_count',
+                'receivablePayments as receivable_payments_count',
             ]))
             ->checkIfRecordIsSelectableUsing(fn (PaymentMethod $record): bool => $record->canBeDeleted())
             ->columns([
@@ -139,6 +140,7 @@ class PaymentMethodResource extends Resource
                             && PaymentMethod::query()
                                 ->whereDoesntHave('paidSellings')
                                 ->whereDoesntHave('paidPurchasings')
+                                ->whereDoesntHave('receivablePayments')
                                 ->exists()),
                 ]),
             ]);
