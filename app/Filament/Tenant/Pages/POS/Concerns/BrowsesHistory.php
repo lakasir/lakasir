@@ -37,9 +37,6 @@ trait BrowsesHistory
     /** Chosen day for the 'date' range, Y-m-d in the user's timezone. */
     public ?string $historyDate = null;
 
-    /** Only the signed-in cashier's sales. */
-    public bool $historyOnlyMine = true;
-
     /** Pages loaded so far (infinite scroll). */
     public int $historyPage = 1;
 
@@ -59,7 +56,6 @@ trait BrowsesHistory
         $this->historyOpen = true;
         $this->historyRange = $this->historyDefaultRange();
         $this->historyDate = null;
-        $this->historyOnlyMine = true;
         $this->historyPage = 1;
         $this->historySelectedId = null;
         $this->forgetHistory();
@@ -97,14 +93,6 @@ trait BrowsesHistory
         $this->resetHistoryList();
     }
 
-    public function toggleHistoryOnlyMine(): void
-    {
-        $this->authorizeHistory();
-
-        $this->historyOnlyMine = ! $this->historyOnlyMine;
-        $this->resetHistoryList();
-    }
-
     /** Infinite scroll sentinel reached: one more page. */
     public function loadMoreHistory(): void
     {
@@ -133,7 +121,7 @@ trait BrowsesHistory
     #[Computed]
     public function historyList(): array
     {
-        if (! $this->historyOpen || ! can('read selling')) {
+        if (! $this->historyOpen) {
             return ['items' => collect(), 'hasMore' => false, 'error' => false];
         }
 
@@ -162,7 +150,7 @@ trait BrowsesHistory
     #[Computed]
     public function historySelected(): ?Selling
     {
-        if (! $this->historySelectedId || ! can('read selling')) {
+        if (! $this->historySelectedId) {
             return null;
         }
 
@@ -225,10 +213,6 @@ trait BrowsesHistory
                 ->where('date', '<', $day->copy()->addDay()->utc()->format('Y-m-d H:i:s'));
         }
 
-        if ($this->historyOnlyMine) {
-            $query->where('user_id', auth()->id());
-        }
-
         return $query;
     }
 
@@ -251,6 +235,6 @@ trait BrowsesHistory
 
     protected function authorizeHistory(): void
     {
-        abort_unless(can('read selling'), 403);
+        abort_unless(static::canAccess(), 403);
     }
 }
