@@ -11,6 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CategoryResource extends Resource
 {
@@ -35,6 +36,9 @@ class CategoryResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount([
+                'paidSellingDetails as sold_count',
+            ]))
             ->columns([
                 TextColumn::make('id')
                     ->searchable()
@@ -42,6 +46,12 @@ class CategoryResource extends Resource
                 TextColumn::make('name')
                     ->searchable()
                     ->translateLabel()
+                    ->sortable(),
+                TextColumn::make('sold_count')
+                    ->label(__('Sold'))
+                    ->badge()
+                    ->getStateUsing(fn (Category $record): int => (int) $record->sold_count)
+                    ->color(fn (int $state): string => $state > 0 ? 'warning' : 'gray')
                     ->sortable(),
             ])
             ->filters([
