@@ -59,6 +59,10 @@ class RoleResource extends Resource
                     ->translateLabel()
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('users_count')
+                    ->label(__('Users'))
+                    ->badge()
+                    ->color(fn (int $state): string => $state > 0 ? 'warning' : 'gray'),
             ])
             ->filters([
                 //
