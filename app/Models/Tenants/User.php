@@ -39,6 +39,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
         'email',
         'password',
         'fcm_token',
+        'default_company_id',
     ];
 
     /**
@@ -86,6 +87,17 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
         return $companyId !== null
             ? $companies->whereKey($companyId)->first()
             : $companies->orderBy('companies.id')->first();
+    }
+
+    /**
+     * The shop a fresh session starts in. A default that no longer resolves —
+     * the membership was removed or the shop was disabled — falls back to the
+     * first enabled shop instead of leaving the request without a company.
+     */
+    public function preferredCompany(): ?Company
+    {
+        return $this->resolveCompany($this->default_company_id)
+            ?? $this->resolveCompany();
     }
 
     /**

@@ -107,12 +107,6 @@ class PermissionSeeder extends Seeder
                         ],
                         'guard' => ['web'],
                     ],
-                    'web app' => [
-                        'permission' => [
-                            'access',
-                        ],
-                        'guard' => ['web'],
-                    ],
                     'cashier report' => [
                         'permission' => [
                             'generate',
