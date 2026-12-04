@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PaymentMethodResource extends Resource
 {
@@ -56,10 +57,20 @@ class PaymentMethodResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount([
+                'paidSellings as paid_sellings_count',
+                'paidPurchasings as paid_purchasings_count',
+            ]))
+            ->checkIfRecordIsSelectableUsing(fn (PaymentMethod $record): bool => $record->canBeDeleted())
             ->columns([
                 TextColumn::make('name')
                     ->translateLabel()
                     ->searchable(),
+                TextColumn::make('transaction_usage')
+                    ->label(__('Used in transactions'))
+                    ->badge()
+                    ->getStateUsing(fn (PaymentMethod $record): int => $record->transactionUsageCount())
+                    ->color(fn (int $state): string => $state > 0 ? 'warning' : 'gray'),
                 TextColumn::make('is_cash')
                     ->badge()
                     ->icon(fn (string $state): string => $state === 'Yes' ? 'heroicon-s-banknotes' : 'heroicon-s-x-circle')
@@ -124,7 +135,11 @@ class PaymentMethodResource extends Resource
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
-                        ->visible(fn (): bool => PaymentMethod::count() > 1),
+                        ->visible(fn (): bool => PaymentMethod::count() > 1
+                            && PaymentMethod::query()
+                                ->whereDoesntHave('paidSellings')
+                                ->whereDoesntHave('paidPurchasings')
+                                ->exists()),
                 ]),
             ]);
     }

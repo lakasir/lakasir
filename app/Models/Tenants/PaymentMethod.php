@@ -6,6 +6,7 @@ use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
@@ -37,12 +38,36 @@ class PaymentMethod extends Model
 
     public const TYPE_OTHER = 'other';
 
+    public function paidSellings(): HasMany
+    {
+        return $this->hasMany(Selling::class)->isPaid();
+    }
+
+    public function paidPurchasings(): HasMany
+    {
+        return $this->hasMany(Purchasing::class)->where('payment_status', true);
+    }
+
+    public function transactionUsageCount(): int
+    {
+        $sellings = $this->paid_sellings_count ?? $this->paidSellings()->count();
+        $purchasings = $this->paid_purchasings_count ?? $this->paidPurchasings()->count();
+
+        return $sellings + $purchasings;
+    }
+
+    public function isInUse(): bool
+    {
+        return $this->transactionUsageCount() > 0;
+    }
+
     /**
-     * A store needs at least one method, otherwise no sale can ever be made.
+     * A store needs at least one method, otherwise no sale can ever be made,
+     * and a method paid transactions already reference cannot be removed.
      */
     public function canBeDeleted(): bool
     {
-        return static::count() > 1;
+        return ! $this->isInUse() && static::count() > 1;
     }
 
     public static function booted(): void
