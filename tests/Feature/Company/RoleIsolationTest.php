@@ -62,3 +62,26 @@ test('a role created in the panel belongs to the current company', function () {
 
     expect($role->company_id)->toBe($company->id);
 });
+
+test('the role list counts the users that hold the role in the current company', function () {
+    $company = Company::firstOrFail();
+    $mine = roleOf($company);
+
+    User::factory()->count(3)->create()->each(fn (User $user) => $user->assignRole($mine));
+
+    $otherCompany = Company::create(['name' => 'Toko Lain']);
+    $theirs = roleOf($otherCompany);
+    User::factory()->create()->assignRole($theirs);
+
+    User::firstOrFail()->companies()->syncWithoutDetaching([
+        $otherCompany->getKey() => ['is_owner' => true],
+    ]);
+
+    $company->makeCurrent();
+    Livewire::test(ListRoles::class)
+        ->assertTableColumnStateSet('users_count', 3, $mine->getKey());
+
+    $otherCompany->makeCurrent();
+    Livewire::test(ListRoles::class)
+        ->assertTableColumnStateSet('users_count', 1, $theirs->getKey());
+});
