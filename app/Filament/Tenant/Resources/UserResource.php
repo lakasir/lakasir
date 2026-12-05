@@ -74,6 +74,7 @@ class UserResource extends Resource
                 $companyId = Company::currentId();
 
                 return User::query()
+                    ->with('companies')
                     ->whereHas('companies', fn ($q) => $q->whereKey($companyId))
                     ->whereNot('id', auth()->id());
             })
@@ -88,6 +89,10 @@ class UserResource extends Resource
                     ->label('Phone'),
                 TextColumn::make('profile.address')
                     ->label('Address'),
+                TextColumn::make('companies.name')
+                    ->label('Companies')
+                    ->badge()
+                    ->separator(','),
                 TextColumn::make('roles.0.name')
                     ->visible(hasFeatureAndPermission(Role::class))
                     ->label('Role'),

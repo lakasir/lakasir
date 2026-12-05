@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 /**
  * The panel is entered at /member with no company in the URL, so the company
- * comes from the session and falls back to the user's first enabled one.
+ * comes from the session, then the user's default shop, then their first one.
  */
 class SetCurrentCompany
 {
@@ -25,7 +25,7 @@ class SetCurrentCompany
         $sessionId = $request->session()->get('company_id');
 
         $company = ($sessionId ? $user->resolveCompany((int) $sessionId) : null)
-            ?? $user->resolveCompany();
+            ?? $user->preferredCompany();
 
         if (! $company) {
             return $next($request);
