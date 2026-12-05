@@ -6,7 +6,6 @@ use App\Models\Tenants\User;
 use Filament\Facades\Filament;
 use Filament\Http\Responses\Auth\LoginResponse;
 use Filament\Pages\Auth\Login;
-use Illuminate\Validation\ValidationException;
 
 class TenantLogin extends Login
 {
@@ -15,12 +14,12 @@ class TenantLogin extends Login
         $loginResponse = parent::authenticate();
         /** @var User $user */
         $user = Filament::auth()->user();
-        $user->resolveCompany()?->makeCurrent();
-        if (! $user->can('access web app')) {
-            throw ValidationException::withMessages([
-                'data.email' => 'You do not have permission to access the web app',
-            ]);
+
+        if ($company = $user->preferredCompany()) {
+            $company->makeCurrent();
+            session()->put('company_id', $company->id);
         }
+
         $user->profile()->updateOrCreate(
             [
                 'user_id' => $user->getKey(),
