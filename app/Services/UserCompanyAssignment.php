@@ -103,9 +103,11 @@ class UserCompanyAssignment
             $warnings[] = 'You cannot remove yourself from the current company';
         }
 
-        $owned = $members
-            ->filter(fn (User $user): bool => (bool) $user->pivot->is_owner)
-            ->keys()->map(fn ($id): int => (int) $id)->all();
+        $owned = $company->users()
+            ->wherePivot('is_owner', true)
+            ->pluck('users.id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
 
         $kept = array_values(array_intersect($detach, $owned));
 
