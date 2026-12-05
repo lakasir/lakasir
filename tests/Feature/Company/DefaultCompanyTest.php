@@ -13,6 +13,10 @@ use function Pest\Laravel\actingAs;
 
 uses(RefreshDatabaseWithTenant::class);
 
+beforeEach(function () {
+    $this->withoutVite();
+});
+
 function joinSecondShop(User $user): Company
 {
     $first = Company::currentId();
