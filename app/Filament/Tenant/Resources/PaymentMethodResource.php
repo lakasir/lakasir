@@ -56,13 +56,15 @@ class PaymentMethodResource extends Resource
 
     public static function table(Table $table): Table
     {
+        $moreThanOneMethod = PaymentMethod::count() > 1;
+
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount([
                 'paidSellings as paid_sellings_count',
                 'paidPurchasings as paid_purchasings_count',
                 'receivablePayments as receivable_payments_count',
             ]))
-            ->checkIfRecordIsSelectableUsing(fn (PaymentMethod $record): bool => $record->canBeDeleted())
+            ->checkIfRecordIsSelectableUsing(fn (PaymentMethod $record): bool => $record->canBeDeleted($moreThanOneMethod))
             ->columns([
                 TextColumn::make('name')
                     ->translateLabel()
@@ -130,13 +132,13 @@ class PaymentMethodResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn (PaymentMethod $record): bool => $record->canBeDeleted()),
+                    ->visible(fn (PaymentMethod $record): bool => $record->canBeDeleted($moreThanOneMethod)),
                 Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
-                        ->visible(fn (): bool => PaymentMethod::count() > 1
+                        ->visible(fn (): bool => $moreThanOneMethod
                             && PaymentMethod::query()
                                 ->whereDoesntHave('paidSellings')
                                 ->whereDoesntHave('paidPurchasings')

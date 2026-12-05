@@ -3,7 +3,6 @@
 namespace App\Models\Tenants;
 
 use App\Traits\BelongsToCompany;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\Permission\Models\Role as ModelsRole;
 use Spatie\Permission\PermissionRegistrar;
@@ -27,11 +26,9 @@ class Role extends ModelsRole
         );
     }
 
-    protected function usersCount(): Attribute
+    public function usersCount(): int
     {
-        return Attribute::make(
-            get: fn (): int => $this->users()->distinct()->count('users.id'),
-        );
+        return (int) ($this->users_count ?? $this->users()->distinct()->count('users.id'));
     }
 
     public function mobilePermissions(): BelongsToMany

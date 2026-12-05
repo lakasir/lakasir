@@ -12,6 +12,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class RoleResource extends Resource
 {
@@ -54,6 +55,7 @@ class RoleResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount(['users as users_count']))
             ->columns([
                 TextColumn::make('name')
                     ->translateLabel()
@@ -62,6 +64,7 @@ class RoleResource extends Resource
                 TextColumn::make('users_count')
                     ->label(__('Users'))
                     ->badge()
+                    ->getStateUsing(fn (Role $record): int => $record->usersCount())
                     ->color(fn (int $state): string => $state > 0 ? 'warning' : 'gray'),
             ])
             ->filters([

@@ -72,9 +72,9 @@ class PaymentMethod extends Model
      * and a method a transaction or a receivable payment already references
      * cannot be removed.
      */
-    public function canBeDeleted(): bool
+    public function canBeDeleted(?bool $hasOtherMethods = null): bool
     {
-        return ! $this->isInUse() && static::count() > 1;
+        return ! $this->isInUse() && ($hasOtherMethods ?? static::count() > 1);
     }
 
     public static function booted(): void
