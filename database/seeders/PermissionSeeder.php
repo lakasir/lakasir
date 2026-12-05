@@ -25,7 +25,7 @@ class PermissionSeeder extends Seeder
                 'permissions' => [
                     'user' => [
                         'permission' => [
-                            'c', 'r', 'u', 'd',
+                            'c', 'r', 'u', 'd', 'assign',
                         ],
                         'guard' => ['web'],
                     ],

@@ -35,7 +35,7 @@ class CompanyResource extends Resource
 
     public static function canAccess(): bool
     {
-        return Filament::auth()->user()->isOwner();
+        return Filament::auth()->user()->isOwner() || can(UserCompanyAssignment::PERMISSION);
     }
 
     public static function form(Form $form): Form
