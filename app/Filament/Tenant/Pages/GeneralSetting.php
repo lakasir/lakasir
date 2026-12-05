@@ -31,6 +31,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Pennant\Feature;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -109,6 +110,7 @@ class GeneralSetting extends Page implements HasActions, HasForms
             'locale' => $profile?->locale,
             'timezone' => $profile?->timezone,
             'photo' => $profile?->photo ? [$profile->photo] : null,
+            'default_company_id' => $user->default_company_id,
         ];
     }
 
@@ -200,7 +202,19 @@ class GeneralSetting extends Page implements HasActions, HasForms
                     Tabs\Tab::make('Profile')
                         ->statePath('profile')
                         ->translateLabel()
-                        ->schema(Profile::form()),
+                        ->schema([
+                            Select::make('default_company_id')
+                                ->label(__('Default shop'))
+                                ->placeholder(__('First shop'))
+                                ->helperText(__('The shop entered after signing in.'))
+                                ->options(fn (): array => auth()->user()
+                                    ->companies()
+                                    ->where('enabled', true)
+                                    ->orderBy('name')
+                                    ->pluck('name', 'companies.id')
+                                    ->all()),
+                            ...Profile::form(),
+                        ]),
                 ]),
         ]);
     }
@@ -324,6 +338,10 @@ class GeneralSetting extends Page implements HasActions, HasForms
             'profile.email' => ['required', 'email', 'unique:users,email,'.auth()->id()],
             'profile.timezone' => ['required'],
             'profile.locale' => ['required'],
+            'profile.default_company_id' => [
+                'nullable',
+                Rule::in(auth()->user()->companies()->pluck('companies.id')->all()),
+            ],
             'profile.password' => ['nullable', 'confirmed', Password::default()],
         ]);
 
@@ -331,8 +349,11 @@ class GeneralSetting extends Page implements HasActions, HasForms
         $password = $data['password'] ?? null;
         $photo = $data['photo'] ?? null;
         $photo = is_array($photo) ? (array_values($photo)[0] ?? null) : $photo;
+        $defaultCompanyId = filled($data['default_company_id'] ?? null)
+            ? (int) $data['default_company_id']
+            : null;
 
-        unset($data['password'], $data['password_confirmation'], $data['photo']);
+        unset($data['password'], $data['password_confirmation'], $data['photo'], $data['default_company_id']);
 
         $uploadedFileId = $photo instanceof TemporaryUploadedFile
             ? $this->storeAsUploadedFile($photo)
@@ -341,8 +362,9 @@ class GeneralSetting extends Page implements HasActions, HasForms
         /** @var User $user */
         $user = auth()->user();
 
-        DB::transaction(function () use ($user, $data, $password, $photo, $uploadedFileId) {
+        DB::transaction(function () use ($user, $data, $password, $photo, $uploadedFileId, $defaultCompanyId) {
             $user->fill(Arr::only($data, ['name', 'email']));
+            $user->default_company_id = $defaultCompanyId;
             if (filled($password)) {
                 $user->password = Hash::make($password);
             }
