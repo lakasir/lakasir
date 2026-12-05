@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Company;
 use App\Models\Tenants\About;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
@@ -44,6 +45,19 @@ function historyCodes($page): array
     return $page->instance()->historyList['items']->pluck('code')->all();
 }
 
+/** A cashier of the current company holding only the named permissions. */
+function historyCashier(array $permissions): User
+{
+    $user = User::factory()->create();
+    $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
+
+    foreach ($permissions as $name) {
+        $user->givePermissionTo(Permission::where('name', $name)->where('guard_name', 'web')->first());
+    }
+
+    return $user->fresh();
+}
+
 test('the default window is today when no drawer is open', function () {
     posActingAs();
     $today = historySale();
@@ -74,17 +88,13 @@ test('the default window is this shift when a drawer is open, with only its sale
         ->and(historyCodes($page->call('setHistoryRange', 'today')))->toContain($otherShift->code);
 });
 
-test('only my sales hides another user\'s sale until it is turned off', function () {
+test('the history lists every cashier\'s sale', function () {
     posActingAs();
     $mine = historySale();
     $other = User::factory()->create();
     $theirs = historySale(['user_id' => $other->id]);
 
-    $page = posPage()->call('openHistory')->assertSet('historyOnlyMine', true);
-    expect(historyCodes($page))->toBe([$mine->code]);
-
-    $page->call('toggleHistoryOnlyMine')->assertSet('historyOnlyMine', false);
-    expect(historyCodes($page))->toContain($mine->code, $theirs->code);
+    expect(historyCodes(posPage()->call('openHistory')))->toContain($mine->code, $theirs->code);
 });
 
 test('picking a date lists that day', function () {
@@ -156,17 +166,19 @@ test('printReceipt renders the receipt in the print area', function () {
         ->assertSee($sale->code);
 });
 
-test('history actions are forbidden without read selling', function () {
+test('a cashier without read selling sees every sale and opens any receipt', function () {
     posActingAs();
-    $sale = historySale();
-    $cashier = User::factory()->create();
-    $cashier->givePermissionTo(Permission::where('name', 'create selling')->where('guard_name', 'web')->first());
-    posActingAs($cashier);
+    $adminSale = historySale();
 
-    $page = posPage()->assertOk();
-    $page->call('openHistory')->assertForbidden();
-    posPage()->call('selectHistorySale', $sale->id)->assertForbidden();
-    posPage()->call('loadMoreHistory')->assertForbidden();
-    posPage()->call('setHistoryRange', 'today')->assertForbidden();
-    posPage()->call('toggleHistoryOnlyMine')->assertForbidden();
+    $cashier = historyCashier(['create selling']);
+    posActingAs($cashier);
+    $mySale = historySale();
+
+    $page = posPage()->assertSee('Sales history')->assertDontSee('Only my sales')
+        ->call('openHistory')->assertOk();
+
+    expect(historyCodes($page))->toContain($mySale->code, $adminSale->code);
+
+    $selected = posPage()->call('openHistory')->call('selectHistorySale', $adminSale->id);
+    expect($selected->instance()->historySelected?->id)->toBe($adminSale->id);
 });

@@ -91,17 +91,11 @@
             max="{{ $historyToday->format('Y-m-d') }}"
             @change="$event.target.value && $wire.setHistoryRange('date', $event.target.value)" />
         </span>
-        <button type="button" wire:click="toggleHistoryOnlyMine" data-test="history-only-mine"
-          aria-pressed="{{ $historyOnlyMine ? 'true' : 'false' }}"
-          @class(['flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-semibold', $historyChip($historyOnlyMine)])>
-          <x-filament::icon :icon="$historyOnlyMine ? 'heroicon-m-check' : 'heroicon-m-user'" class="h-4 w-4" />
-          {{ __('Only my sales') }}
-        </button>
       </div>
 
       {{-- List --}}
       <div class="relative min-h-0 flex-1 overflow-y-auto bg-pos-surface">
-        <div wire:loading.delay.flex wire:target="openHistory,setHistoryRange,toggleHistoryOnlyMine"
+        <div wire:loading.delay.flex wire:target="openHistory,setHistoryRange"
           class="absolute inset-0 z-10 hidden items-start justify-center bg-gray-500/10 pt-16">
           <x-filament::loading-indicator class="h-6 w-6 text-pos-primary" />
         </div>

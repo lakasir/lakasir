@@ -6,6 +6,7 @@ use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
@@ -37,12 +38,43 @@ class PaymentMethod extends Model
 
     public const TYPE_OTHER = 'other';
 
-    /**
-     * A store needs at least one method, otherwise no sale can ever be made.
-     */
-    public function canBeDeleted(): bool
+    public function paidSellings(): HasMany
     {
-        return static::count() > 1;
+        return $this->hasMany(Selling::class)->isPaid();
+    }
+
+    public function paidPurchasings(): HasMany
+    {
+        return $this->hasMany(Purchasing::class)->where('payment_status', true);
+    }
+
+    public function receivablePayments(): HasMany
+    {
+        return $this->hasMany(ReceivablePayment::class);
+    }
+
+    public function transactionUsageCount(): int
+    {
+        $sellings = $this->paid_sellings_count ?? $this->paidSellings()->count();
+        $purchasings = $this->paid_purchasings_count ?? $this->paidPurchasings()->count();
+        $receivables = $this->receivable_payments_count ?? $this->receivablePayments()->count();
+
+        return $sellings + $purchasings + $receivables;
+    }
+
+    public function isInUse(): bool
+    {
+        return $this->transactionUsageCount() > 0;
+    }
+
+    /**
+     * A store needs at least one method, otherwise no sale can ever be made,
+     * and a method a transaction or a receivable payment already references
+     * cannot be removed.
+     */
+    public function canBeDeleted(?bool $hasOtherMethods = null): bool
+    {
+        return ! $this->isInUse() && ($hasOtherMethods ?? static::count() > 1);
     }
 
     public static function booted(): void
