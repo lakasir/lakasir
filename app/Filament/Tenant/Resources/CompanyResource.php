@@ -4,10 +4,13 @@ namespace App\Filament\Tenant\Resources;
 
 use App\Filament\Tenant\Resources\CompanyResource\Pages;
 use App\Models\Company;
+use App\Models\Tenants\User;
 use App\Services\ProvisionCompany;
+use App\Services\UserCompanyAssignment;
 use App\Traits\HasTranslatableResource;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -46,7 +49,63 @@ class CompanyResource extends Resource
                 ->maxLength(255),
             Checkbox::make('enabled')
                 ->default(true),
+            Select::make('users')
+                ->label(__('Users'))
+                ->multiple()
+                ->relationship(
+                    'users',
+                    'name',
+                    fn (Builder $query) => $query->whereKey(static::visibleUserIds()),
+                )
+                ->getOptionLabelFromRecordUsing(fn (User $record): string => "{$record->name} ({$record->email})")
+                ->searchable(['name', 'email'])
+                ->preload()
+                ->visible(fn (?Company $record): bool => static::mayAssignUsers($record))
+                ->saveRelationshipsUsing(function (Company $record, $state): void {
+                    $actor = Filament::auth()->user();
+
+                    if (! $actor instanceof User) {
+                        return;
+                    }
+
+                    $warnings = app(UserCompanyAssignment::class)->syncMembers($record, $state, $actor);
+
+                    foreach ($warnings as $warning) {
+                        Notification::make()
+                            ->title($warning)
+                            ->warning()
+                            ->send();
+                    }
+                }),
         ]);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public static function visibleUserIds(): array
+    {
+        $actor = Filament::auth()->user();
+
+        if (! $actor instanceof User) {
+            return [];
+        }
+
+        return app(UserCompanyAssignment::class)->visibleUserIds($actor);
+    }
+
+    /**
+     * A shop's user list is only editable by someone who may assign users to
+     * that shop, not merely by everyone who can open its edit page.
+     */
+    public static function mayAssignUsers(?Company $record): bool
+    {
+        $actor = Filament::auth()->user();
+
+        return $record instanceof Company
+            && $record->exists
+            && $actor instanceof User
+            && app(UserCompanyAssignment::class)->mayAssign($actor, $record);
     }
 
     public static function table(Table $table): Table

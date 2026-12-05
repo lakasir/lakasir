@@ -46,12 +46,42 @@ class UserCompanyAssignment
     }
 
     /**
+     * The users a company form may offer: everyone who already belongs to a
+     * company the actor may assign. The company being edited is always one of
+     * those, so every current member is visible and a member missing from the
+     * submitted state really is a removal.
+     *
+     * @return array<int, int>
+     */
+    public function visibleUserIds(User $actor): array
+    {
+        $allowed = $this->assignableIds($actor);
+
+        if ($allowed === []) {
+            return [];
+        }
+
+        return User::query()
+            ->whereHas('companies', fn ($query) => $query->whereIn('companies.id', $allowed))
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+    }
+
+    /**
+     * Which users belong to this shop. Attach and detach are both limited to
+     * the users the actor can see, so a tampered state cannot reach past them.
+     *
      * @param  mixed  $state
      * @return array<int, string> warnings to show the actor
      */
-    public function sync(User $member, $state, User $actor): array
+    public function syncMembers(Company $company, $state, User $actor): array
     {
-        $allowed = $this->assignableIds($actor);
+        if (! $this->mayAssign($actor, $company)) {
+            return ['You cannot assign users to this company'];
+        }
+
+        $visible = $this->visibleUserIds($actor);
 
         $requested = collect(Arr::wrap($state))
             ->map(fn ($id): int => (int) $id)
@@ -59,43 +89,40 @@ class UserCompanyAssignment
             ->values()
             ->all();
 
-        $memberships = $member->companies()->get()->keyBy(fn (Company $company): int => (int) $company->getKey());
-        $current = $memberships->keys()->map(fn ($id): int => (int) $id)->all();
+        $members = $company->users()->get()->keyBy(fn (User $user): int => (int) $user->getKey());
+        $current = $members->keys()->map(fn ($id): int => (int) $id)->all();
 
-        $attach = array_values(array_intersect(array_diff($requested, $current), $allowed));
-        $detach = array_values(array_intersect(array_diff($current, $requested), $allowed));
+        $attach = array_values(array_intersect(array_diff($requested, $current), $visible));
+        $detach = array_values(array_intersect(array_diff($current, $requested), $visible));
 
         $warnings = [];
 
-        $currentCompanyId = Company::currentId();
-
-        if ($currentCompanyId !== null
-            && (int) $actor->getKey() === (int) $member->getKey()
-            && in_array((int) $currentCompanyId, $detach, true)) {
-            $detach = array_values(array_diff($detach, [(int) $currentCompanyId]));
+        if (Company::currentId() === (int) $company->getKey()
+            && in_array((int) $actor->getKey(), $detach, true)) {
+            $detach = array_values(array_diff($detach, [(int) $actor->getKey()]));
             $warnings[] = 'You cannot remove yourself from the current company';
         }
 
-        $owned = $memberships
-            ->filter(fn (Company $company): bool => (bool) $company->pivot->is_owner)
+        $owned = $members
+            ->filter(fn (User $user): bool => (bool) $user->pivot->is_owner)
             ->keys()->map(fn ($id): int => (int) $id)->all();
 
         $kept = array_values(array_intersect($detach, $owned));
 
         if ($kept !== []) {
             $detach = array_values(array_diff($detach, $kept));
-            $warnings[] = 'Owned companies cannot be removed here; ownership is per membership and is not editable in this form';
+            $warnings[] = 'Owned memberships cannot be removed here; ownership is per membership and is not editable in this form';
         }
 
         if ($attach !== []) {
-            $member->companies()->syncWithoutDetaching($attach);
+            $company->users()->syncWithoutDetaching($attach);
         }
 
         if ($detach !== []) {
-            $member->companies()->detach($detach);
+            $company->users()->detach($detach);
         }
 
-        $member->unsetRelation('companies');
+        $company->unsetRelation('users');
 
         return $warnings;
     }

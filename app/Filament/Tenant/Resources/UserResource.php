@@ -8,18 +8,14 @@ use App\Filament\Tenant\Resources\UserResource\Pages;
 use App\Models\Company;
 use App\Models\Tenants\Role as RoleModel;
 use App\Models\Tenants\User;
-use App\Services\UserCompanyAssignment;
 use App\Traits\HasTranslatableResource;
-use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
-use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
@@ -57,32 +53,6 @@ class UserResource extends Resource
                     ->password()
                     ->revealable(filament()->arePasswordsRevealable())
                     ->label('Confirm New Password'),
-                Select::make('companies')
-                    ->label('Companies')
-                    ->multiple()
-                    ->relationship(
-                        'companies',
-                        'name',
-                        fn (Builder $query) => $query->whereKey(static::assignableCompanyIds()),
-                    )
-                    ->visible(fn (): bool => static::assignableCompanyIds() !== [])
-                    ->preload()
-                    ->saveRelationshipsUsing(function (User $record, $state): void {
-                        $actor = Filament::auth()->user();
-
-                        if (! $actor instanceof User) {
-                            return;
-                        }
-
-                        $warnings = app(UserCompanyAssignment::class)->sync($record, $state, $actor);
-
-                        foreach ($warnings as $warning) {
-                            Notification::make()
-                                ->title($warning)
-                                ->warning()
-                                ->send();
-                        }
-                    }),
                 Select::make('roles')
                     ->label('Roles')
                     ->default(fn (): ?int => RoleModel::query()
@@ -144,20 +114,6 @@ class UserResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
-    }
-
-    /**
-     * @return array<int, int>
-     */
-    public static function assignableCompanyIds(): array
-    {
-        $actor = Filament::auth()->user();
-
-        if (! $actor instanceof User) {
-            return [];
-        }
-
-        return app(UserCompanyAssignment::class)->assignableIds($actor);
     }
 
     public static function getRelations(): array

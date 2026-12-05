@@ -58,7 +58,8 @@ class Company extends Model
      */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'user_companies');
+        return $this->belongsToMany(User::class, 'user_companies')
+            ->withPivot('is_owner');
     }
 
     public function isCurrent(): bool
