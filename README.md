@@ -32,10 +32,20 @@
 
 ## Screenshots
 
-<div style="display:inline-block" align="center">
-  <img src="./readme/Screenshot/cashier-menu.png" alt="Product Detail" width="400" />
-  &emsp;
-  <img src="./readme/Screenshot/product-detail.png" alt="Product Detail" width="400"/>  
+<div align="center">
+  <img src="./readme/Screenshot/cashier-menu.png" alt="POS cashier" width="400" />
+  <img src="./readme/Screenshot/payment.png" alt="Payment" width="400" />
+  <img src="./readme/Screenshot/payment-success.png" alt="Payment successful" width="400" />
+  <img src="./readme/Screenshot/shift.png" alt="Shift summary" width="400" />
+  <img src="./readme/Screenshot/product-detail.png" alt="Product detail" width="400" />
+</div>
+
+<div align="center">
+  <img src="./readme/Screenshot/mobile-shift.png" alt="Open shift on mobile" width="190" />
+  <img src="./readme/Screenshot/mobile-cashier.png" alt="POS cashier on mobile" width="190" />
+  <img src="./readme/Screenshot/mobile-cart.png" alt="Cart on mobile" width="190" />
+  <img src="./readme/Screenshot/mobile-payment.png" alt="Payment on mobile" width="190" />
+  <img src="./readme/Screenshot/mobile-payment-success.png" alt="Payment successful on mobile" width="190" />
 </div>
 <!-- ![Lakasir Screenshot](./readme/Screenshot/product-detail.png) -->
 
