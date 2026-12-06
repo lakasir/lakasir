@@ -93,6 +93,8 @@ return [
 
     'asset_url' => env('ASSET_URL'),
 
+    'public_path' => env('PUBLIC_PATH'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Symfony\Component\Finder\Finder;
+use Symfony\Component\Process\Process;
 use ZipArchive;
 
 use function Laravel\Prompts\info;
@@ -49,11 +51,11 @@ class AppUpdateService
         $response = Http::get($this->url);
 
         if (! $response->ok()) {
-            throw new Exception('Failed to fetch update $log.');
+            throw new Exception('Failed to fetch update information.');
         }
 
         $latest = $response->json();
-        $latestVersion = ltrim($latest['tag_name'], 'v');
+        $latestVersion = ltrim((string) ($latest['tag_name'] ?? ''), 'v');
 
         $log('📦 Current version: '.$currentVersion);
         $log('📦 Latest version: '.$latestVersion);
@@ -63,91 +65,75 @@ class AppUpdateService
 
             return;
         }
+
+        $shared = $this->isSharedInstall();
+        $asset = $this->resolveAsset($latest['assets'] ?? [], $shared);
+
+        if ($asset === null) {
+            throw new Exception(
+                'No '.($shared ? 'shared-hosting ' : '').'update archive found in the latest release.'
+            );
+        }
+
+        if (! class_exists(ZipArchive::class)) {
+            throw new Exception('The PHP zip extension (ext-zip) is required to install updates.');
+        }
+
         $log('🚀 Updating from v'.$currentVersion.' to v'.$latestVersion.'...');
 
-        $zipUrl = $latest['assets'][0]['browser_download_url'];
-        $zipSize = $latest['assets'][0]['size'];
+        $zipUrl = (string) $asset['browser_download_url'];
+        $zipSize = (int) $asset['size'];
         $zipPath = storage_path('app/update.zip');
-        $options = [
-            'http' => [
-                'header' => "User-Agent: LakasirAutoUpdater\r\n",
-            ],
-        ];
 
-        $context = stream_context_create($options);
+        $this->download($zipUrl, $zipPath, $zipSize, $log);
 
-        $readStream = fopen($zipUrl, 'r', false, $context);
-        if (! $readStream) {
-            throw new Exception('Failed to open update ZIP stream.');
-        }
+        $expectedDigest = (string) ($asset['digest'] ?? '');
 
-        $writeStream = fopen($zipPath, 'w');
-        if (! $writeStream) {
-            throw new Exception('Failed to create ZIPxfile.');
-        }
-
-        $chunkSize = 1024 * 512; // 512 KB
-
-        $progress = progress(
-            label: '📥 Downloading update...',
-            steps: $zipSize,
-        );
-        $progress->start();
-
-        while (! feof($readStream)) {
-            $buffer = fread($readStream, $chunkSize); // 512 KB chunks
-            fwrite($writeStream, $buffer);
-            $progress->advance(strlen($buffer));
-        }
-        fclose($readStream);
-        fclose($writeStream);
-
-        $progress->finish();
-
-        $log('✅ Download completed.');
-
-        // The archive replaces every PHP file in the install, so it must be the
-        // one we published. A digest from the release API is not enough on its
-        // own (both travel the same channel), but it does stop a corrupted or
-        // swapped asset served from the same endpoint.
-        $expectedDigest = $latest['assets'][0]['digest'] ?? '';
-
-        if (! $this->digestMatches($zipPath, (string) $expectedDigest)) {
+        if (! $this->digestMatches($zipPath, $expectedDigest)) {
             unlink($zipPath);
 
             throw new Exception('❌ The update archive does not match the published digest.');
         }
 
-        $zip = new ZipArchive;
-        if ($zip->open($zipPath) === true) {
+        $extractPath = storage_path('app/update');
+        File::deleteDirectory($extractPath);
+        File::ensureDirectoryExists($extractPath);
+
+        try {
+            $zip = new ZipArchive;
+            if ($zip->open($zipPath) !== true) {
+                throw new Exception('❌ Failed to extract zip.');
+            }
+
             $log('☕ Extracting downloaded files...');
-            $extractPath = storage_path('app/update/lakasir/');
             $zip->extractTo($extractPath);
             $zip->close();
-        } else {
-            throw new Exception('❌ Failed to extract zip.');
+
+            $layout = UpdateArchiveLayout::detect($extractPath);
+            $layout->assertMatchesInstall($this->publicPath());
+
+            $this->copyFolder($layout->appSource(), base_path(), ['.env', 'storage'], $log);
+
+            if ($layout->isShared()) {
+                $this->installDocroot((string) $layout->publicSource(), $log);
+            }
+        } finally {
+            $log('🗑️ Cleaning up...');
+            File::deleteDirectory($extractPath);
+            File::delete($zipPath);
         }
-
-        $folders = glob(storage_path('app/update/*'), GLOB_ONLYDIR);
-        $updateFolder = $folders[0] ?? null;
-
-        if (! $updateFolder) {
-            throw new Exception('❌ Update folder not found.');
-        }
-
-        $exclude = ['.env', 'storage'];
-
-        $this->copyFolder($updateFolder, base_path(), $exclude, $log);
-
-        unlink($zipPath);
-        $log('🗑️ Cleaning up...');
-        File::deleteDirectory(storage_path('app/update'));
 
         foreach ($this->artisanAfterUpdate as $key => $command) {
             $this->runArtisanCommands($key, $command);
         }
 
         foreach ($this->commandsAfterUpdate as $command) {
+            if (! $this->canRunShellCommands()) {
+                $log('⏭️ Skipped command: '.$command.' (prebuilt assets shipped)');
+
+                continue;
+            }
+
             $log('💻 Running command: '.$command);
             exec($command);
         }
@@ -156,6 +142,91 @@ class AppUpdateService
 
         $log("✅ Update to v$latestVersion completed.");
         Cache::forget('update:progress');
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $assets
+     * @return array<string, mixed>|null
+     */
+    public function resolveAsset(array $assets, bool $shared): ?array
+    {
+        $pattern = $shared
+            ? '/^lakasir-v?\d+(?:\.\d+)*-shared-hosting\.zip$/i'
+            : '/^lakasir-v?\d+(?:\.\d+)*\.zip$/i';
+
+        foreach ($assets as $asset) {
+            if (preg_match($pattern, (string) ($asset['name'] ?? '')) === 1) {
+                return $asset;
+            }
+        }
+
+        return null;
+    }
+
+    private function isSharedInstall(): bool
+    {
+        return $this->publicPath() !== '';
+    }
+
+    private function publicPath(): string
+    {
+        return trim((string) config('app.public_path'));
+    }
+
+    private function installDocroot(string $from, callable $log): void
+    {
+        $to = public_path();
+        File::ensureDirectoryExists($to);
+
+        foreach (['build', 'css', 'js'] as $directory) {
+            File::deleteDirectory($to.'/'.$directory);
+        }
+
+        $this->copyFolder($from, $to, ['storage', 'tmp', '.htaccess'], $log);
+
+        if (! File::exists($to.'/.htaccess') && File::exists($from.'/.htaccess')) {
+            File::copy($from.'/.htaccess', $to.'/.htaccess');
+        }
+    }
+
+    private function download(string $url, string $path, int $size, callable $log): void
+    {
+        $options = [
+            'http' => [
+                'header' => "User-Agent: LakasirAutoUpdater\r\n",
+            ],
+        ];
+
+        $readStream = fopen($url, 'r', false, stream_context_create($options));
+        if (! $readStream) {
+            throw new Exception('Failed to open update ZIP stream.');
+        }
+
+        $writeStream = fopen($path, 'w');
+        if (! $writeStream) {
+            throw new Exception('Failed to create ZIP file.');
+        }
+
+        $chunkSize = 1024 * 512;
+
+        $progress = progress(
+            label: '📥 Downloading update...',
+            steps: max($size, 1),
+        );
+        $progress->start();
+
+        while (! feof($readStream)) {
+            $buffer = fread($readStream, $chunkSize);
+            fwrite($writeStream, $buffer);
+            $progress->advance(strlen($buffer));
+        }
+
+        fclose($readStream);
+        fclose($writeStream);
+
+        $progress->finish();
+
+        $log('✅ Download completed.');
     }
 
     private function digestMatches(string $path, string $digest): bool
@@ -167,16 +238,52 @@ class AppUpdateService
         return hash_equals(strtolower($matches[1]), hash_file('sha256', $path));
     }
 
-    protected function copyFolder($from, $to, $exclude, $log)
+    private function canRunShellCommands(): bool
+    {
+        if ($this->isSharedInstall()) {
+            return false;
+        }
+
+        if (! function_exists('exec')) {
+            return false;
+        }
+
+        $disabled = array_filter(array_map('trim', explode(',', (string) ini_get('disable_functions'))));
+
+        if (in_array('exec', $disabled, true)) {
+            return false;
+        }
+
+        try {
+            (new Process(['npm', '--version']))->setTimeout(10)->run();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @param  array<int, string>  $exclude
+     */
+    protected function copyFolder(string $from, string $to, array $exclude, callable $log): void
     {
         $log('📦 Copying files...');
-        foreach (File::allFiles($from) as $file) {
-            $relativePath = str_replace($from.'/', '', $file->getPathname());
+
+        $files = Finder::create()
+            ->files()
+            ->ignoreDotFiles(false)
+            ->in($from);
+
+        foreach ($files as $file) {
+            $relativePath = $file->getRelativePathname();
+
             foreach ($exclude as $skip) {
-                if (str_starts_with($relativePath, $skip)) {
+                if ($relativePath === $skip || str_starts_with($relativePath, $skip.'/')) {
                     continue 2;
                 }
             }
+
             $destPath = $to.'/'.$relativePath;
             File::ensureDirectoryExists(dirname($destPath));
             File::copy($file->getPathname(), $destPath);
