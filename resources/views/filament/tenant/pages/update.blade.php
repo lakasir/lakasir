@@ -66,7 +66,7 @@
       </div>
     @endif
     <div class="flex gap-x-2">
-      @if ($updateAvailable && $currentVersion != 'Development')
+      @if ($updateAvailable)
         @can('can update app')
           <form wire:submit.prevent="updateApp">
             <x-filament::button color="primary" icon="heroicon-o-arrow-down-tray" type="submit"
@@ -104,7 +104,7 @@
           @endcan
         @endif
         <x-filament::button disabled>
-          @if ($currentVersion != 'Development')
+          @if ($currentVersion !== '0.0.0')
             {{ __('You\'re on the latest version') }}
           @else
             {{ __('You\'re on the development version') }}

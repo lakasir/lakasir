@@ -12,6 +12,7 @@
 /packages
 /public/build/manifest.json
 public/build
+/dist
 
 # Production env (never commit real .env)
 .env.production

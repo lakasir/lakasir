@@ -21,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        if ($publicPath = config('app.public_path')) {
+            $this->app->usePublicPath($publicPath);
+        }
+
         $this->app->bind(Authenticatable::class, User::class);
 
         // One product/price-unit cache per request: the checkout's rule, total
