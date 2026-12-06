@@ -19,12 +19,16 @@ class UpdateChecker
         $versionPath = base_path('version.txt');
 
         if (! File::exists($versionPath)) {
-            return 'Development';
+            return '0.0.0';
         }
 
-        $version = trim((string) File::get($versionPath));
+        $version = ltrim(trim((string) File::get($versionPath)), 'vV');
 
-        return $version !== '' ? $version : 'Development';
+        if ($version === '' || strcasecmp($version, 'Development') === 0) {
+            return '0.0.0';
+        }
+
+        return $version;
     }
 
     private function fetchAndCacheApiResponse(): ?array

@@ -55,6 +55,13 @@
 * **Frontend** (Mobile): [Flutter](https://flutter.github.io)
 
 ## Installation
+
+Deploying from a release archive (standard server or shared hosting) is covered
+in [INSTALLATION.md](./INSTALLATION.md), including the `PUBLIC_PATH` setting,
+the PHP extension list, the storage symlink and the cron entries for updates.
+
+To run from source:
+
 1. Clone the repository: git clone https://github.com/lakasir/lakasir.git
 2. Navigate to the project directory: cd lakasir
 3. Install dependencies:
