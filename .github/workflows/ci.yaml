@@ -3,11 +3,17 @@ env:
   APP_KEY: base64:LBjssn+d5IhFzVud6YqQMezXtFSyNMF1UGFdiNWIpO4=
   CACHE_DRIVER: array
   DB_CONNECTION: testing
-  DB_DATABASE: ${{ secrets.DB_DATABASE }}
+  # Pull requests opened from a fork never receive repository secrets, so a
+  # workflow that depends on them cannot even start its MySQL container there.
+  # The fallbacks below are throwaway credentials for the ephemeral CI
+  # container; the repository secrets still win whenever they are defined.
+  DB_DATABASE: ${{ secrets.DB_DATABASE || 'lakasir' }}
   DB_PORT: 3306
-  DB_USERNAME: ${{ secrets.DB_USERNAME }}
-  DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-  DB_DATABASE_TESTING: ${{ secrets.DB_DATABASE }}
+  DB_USERNAME: ${{ secrets.DB_USERNAME || 'root' }}
+  DB_PASSWORD: ${{ secrets.DB_PASSWORD || 'secret' }}
+  # The service below creates only DB_DATABASE, and the testing connection
+  # points at the same schema, so both must stay in sync.
+  DB_DATABASE_TESTING: ${{ secrets.DB_DATABASE || 'lakasir' }}
   DB_HOST: "127.0.0.1"
 on:
   push:
