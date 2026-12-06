@@ -10,9 +10,13 @@ class RegisterFCMTokenController extends Controller
 {
     public function __invoke(Request $request)
     {
-        $user = User::find(auth()->id());
-        $user->fill($request->all());
-        $user->save();
+        $request->validate([
+            'fcm_token' => ['required', 'string'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+        $user->update(['fcm_token' => $request->input('fcm_token')]);
 
         return $this->success([]);
     }

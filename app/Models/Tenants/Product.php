@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 /**
  * @mixin IdeHelperProduct
  *
+ * @property-read float|string|null $available_stock From scopeWithAvailableStock()
  * @property string $hero_images The comma-separated relative paths stored in DB (raw column)
  * @property array $heroImages The array of relative paths (via accessor; same as $hero_images)
  * @property string $heroImage The URL of the first hero image (accessor)
@@ -264,6 +265,21 @@ class Product extends Model
         $this->expiredDay = $day;
 
         return $this;
+    }
+
+    /**
+     * Products whose name, SKU or active barcode contains the term. The three
+     * live in two tables, so the rule is kept here instead of in each form.
+     */
+    public function scopeMatchingSearch(Builder $query, ?string $term): Builder
+    {
+        return $query->when(filled($term), fn (Builder $query) => $query->where(function (Builder $query) use ($term) {
+            $query->where('name', 'like', "%{$term}%")
+                ->orWhere('sku', 'like', "%{$term}%")
+                ->orWhereHas('barcodes', fn (Builder $barcodes) => $barcodes
+                    ->where('code', 'like', "%{$term}%")
+                    ->where('is_active', true));
+        }));
     }
 
     /**

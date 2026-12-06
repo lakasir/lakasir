@@ -24,6 +24,7 @@ use App\Filament\Tenant\Pages\PurchasingReport;
 use App\Filament\Tenant\Pages\Report;
 use App\Filament\Tenant\Pages\SellingReport;
 use App\Filament\Tenant\Pages\TenantLogin;
+use App\Filament\Tenant\Resources\CashDrawerResource;
 use App\Filament\Tenant\Resources\CategoryResource;
 use App\Filament\Tenant\Resources\CompanyResource;
 use App\Filament\Tenant\Resources\MemberResource;
@@ -43,6 +44,7 @@ use App\Http\Middleware\IdentifyCompany;
 use App\Http\Middleware\LocalizationMiddleware;
 use App\Http\Middleware\SetCurrentCompany;
 use App\Models\Tenants\About;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Forms\Components\DatePicker;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -128,6 +130,7 @@ class TenantPanelProvider extends PanelProvider
             ->darkMode(config('app.dark_mode', true))
             ->databaseNotifications()
             ->id('tenant')
+            ->font('Figtree', provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/tenant/theme.css')
             ->colors(['primary' => Color::hex('#FF6600')])
             ->assets([
@@ -146,6 +149,7 @@ class TenantPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Tenant/Pages'), for: 'App\\Filament\\Tenant\\Pages')
             ->discoverWidgets(in: app_path('Filament/Tenant/Widgets'), for: 'App\\Filament\\Tenant\\Widgets')
             ->middleware($this->getMiddleware())
+            ->persistentMiddleware([IdentifyCompany::class, SetCurrentCompany::class])
             ->authMiddleware([Authenticate::class])
             ->pages([
                 CartItem::class,
@@ -172,6 +176,7 @@ class TenantPanelProvider extends PanelProvider
             $this->generateNavigationItem(MemberResource::class, Member::class),
             $this->generateNavigationItem(PaymentMethodResource::class, PaymentMethod::class),
             $this->generateNavigationItem(ReceivableResource::class, Receivable::class),
+            $this->generateNavigationItem(CashDrawerResource::class),
         ];
     }
 
@@ -226,9 +231,9 @@ class TenantPanelProvider extends PanelProvider
             SubstituteBindings::class,
             DisableBladeIconComponents::class,
             DispatchServingFilamentEvent::class,
-            LocalizationMiddleware::class,
             IdentifyCompany::class,
             SetCurrentCompany::class,
+            LocalizationMiddleware::class,
         ];
     }
 

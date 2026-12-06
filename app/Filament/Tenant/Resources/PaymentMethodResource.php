@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PaymentMethodResource extends Resource
 {
@@ -55,13 +56,27 @@ class PaymentMethodResource extends Resource
 
     public static function table(Table $table): Table
     {
+        $moreThanOneMethod = PaymentMethod::count() > 1;
+
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount([
+                'paidSellings as paid_sellings_count',
+                'paidPurchasings as paid_purchasings_count',
+                'receivablePayments as receivable_payments_count',
+            ]))
+            ->checkIfRecordIsSelectableUsing(fn (PaymentMethod $record): bool => $record->canBeDeleted($moreThanOneMethod))
             ->columns([
                 TextColumn::make('name')
                     ->translateLabel()
                     ->searchable(),
+                TextColumn::make('transaction_usage')
+                    ->label(__('Used in transactions'))
+                    ->badge()
+                    ->getStateUsing(fn (PaymentMethod $record): int => $record->transactionUsageCount())
+                    ->color(fn (int $state): string => $state > 0 ? 'warning' : 'gray'),
                 TextColumn::make('is_cash')
                     ->badge()
+                    ->icon(fn (string $state): string => $state === 'Yes' ? 'heroicon-s-banknotes' : 'heroicon-s-x-circle')
                     ->getStateUsing(function (PaymentMethod $pMethod) {
                         return $pMethod->is_cash ? 'Yes' : 'No';
                     })
@@ -71,6 +86,7 @@ class PaymentMethodResource extends Resource
                     }),
                 TextColumn::make('is_debit')
                     ->badge()
+                    ->icon(fn (string $state): string => $state === 'Yes' ? 'heroicon-s-credit-card' : 'heroicon-s-x-circle')
                     ->getStateUsing(function (PaymentMethod $pMethod) {
                         return $pMethod->is_debit ? 'Yes' : 'No';
                     })
@@ -80,6 +96,7 @@ class PaymentMethodResource extends Resource
                     }),
                 TextColumn::make('is_credit')
                     ->badge()
+                    ->icon(fn (string $state): string => $state === 'Yes' ? 'heroicon-s-credit-card' : 'heroicon-s-x-circle')
                     ->getStateUsing(function (PaymentMethod $pMethod) {
                         return $pMethod->is_credit ? 'Yes' : 'No';
                     })
@@ -89,6 +106,7 @@ class PaymentMethodResource extends Resource
                     }),
                 TextColumn::make('is_wallet')
                     ->badge()
+                    ->icon(fn (string $state): string => $state === 'Yes' ? 'heroicon-s-wallet' : 'heroicon-s-x-circle')
                     ->getStateUsing(function (PaymentMethod $pMethod) {
                         return $pMethod->is_wallet ? 'Yes' : 'No';
                     })
@@ -99,6 +117,7 @@ class PaymentMethodResource extends Resource
                 TextColumn::make('is_qris')
                     ->label('Is QRIS')
                     ->badge()
+                    ->icon(fn (string $state): string => $state === 'Yes' ? 'heroicon-s-qr-code' : 'heroicon-s-x-circle')
                     ->getStateUsing(function (PaymentMethod $pMethod) {
                         return $pMethod->is_qris ? 'Yes' : 'No';
                     })
@@ -112,12 +131,19 @@ class PaymentMethodResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()
+                    ->visible(fn (PaymentMethod $record): bool => $record->canBeDeleted($moreThanOneMethod)),
                 Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->visible(fn (): bool => $moreThanOneMethod
+                            && PaymentMethod::query()
+                                ->whereDoesntHave('paidSellings')
+                                ->whereDoesntHave('paidPurchasings')
+                                ->whereDoesntHave('receivablePayments')
+                                ->exists()),
                 ]),
             ]);
     }

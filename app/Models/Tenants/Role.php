@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenants;
 
+use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\Permission\Models\Role as ModelsRole;
 use Spatie\Permission\PermissionRegistrar;
@@ -11,6 +12,25 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class Role extends ModelsRole
 {
+    use BelongsToCompany;
+
+    /**
+     * Spatie's own relation ignores the team key, so a user holding the same
+     * role in two companies would be counted in both.
+     */
+    public function users(): BelongsToMany
+    {
+        return parent::users()->wherePivot(
+            config('permission.column_names.team_foreign_key'),
+            app(PermissionRegistrar::class)->getPermissionsTeamId(),
+        );
+    }
+
+    public function usersCount(): int
+    {
+        return (int) ($this->users_count ?? $this->users()->distinct()->count('users.id'));
+    }
+
     public function mobilePermissions(): BelongsToMany
     {
         return $this->belongsToMany(

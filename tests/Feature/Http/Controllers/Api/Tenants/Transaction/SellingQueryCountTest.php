@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Tenants\Category;
+use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
@@ -32,6 +33,7 @@ test('a 10-line sale reads each product once, not once per stage', function () {
     actingAs(User::first())->postJson('/api/transaction/selling', [
         'payed_money' => 100000,
         'friend_price' => false,
+        'payment_method_id' => PaymentMethod::first()->id,
         'expected_total' => 100000,
         'products' => $products->map(fn (Product $p) => ['product_id' => $p->id, 'qty' => 1])->all(),
     ])->assertOk();

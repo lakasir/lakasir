@@ -106,6 +106,18 @@ class AppUpdateService
 
         $log('✅ Download completed.');
 
+        // The archive replaces every PHP file in the install, so it must be the
+        // one we published. A digest from the release API is not enough on its
+        // own (both travel the same channel), but it does stop a corrupted or
+        // swapped asset served from the same endpoint.
+        $expectedDigest = $latest['assets'][0]['digest'] ?? '';
+
+        if (! $this->digestMatches($zipPath, (string) $expectedDigest)) {
+            unlink($zipPath);
+
+            throw new Exception('❌ The update archive does not match the published digest.');
+        }
+
         $zip = new ZipArchive;
         if ($zip->open($zipPath) === true) {
             $log('☕ Extracting downloaded files...');
@@ -144,6 +156,15 @@ class AppUpdateService
 
         $log("✅ Update to v$latestVersion completed.");
         Cache::forget('update:progress');
+    }
+
+    private function digestMatches(string $path, string $digest): bool
+    {
+        if (preg_match('/^sha256:([a-f0-9]{64})$/i', $digest, $matches) !== 1) {
+            return false;
+        }
+
+        return hash_equals(strtolower($matches[1]), hash_file('sha256', $path));
     }
 
     protected function copyFolder($from, $to, $exclude, $log)

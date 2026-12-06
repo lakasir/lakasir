@@ -55,3 +55,5 @@ modules-*-backup-*.json
 
 # Per-machine test env (was tracked with another machine's DB values)
 .env.testing
+.memory/
+.playwright-mcp/

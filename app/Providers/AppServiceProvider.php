@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Middleware\SetCurrentCompany;
+use App\Models\Company;
 use App\Models\Tenants\User;
 use App\Services\Tenants\CheckoutProducts;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
@@ -76,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Feature::resolveScopeUsing(fn ($driver) => null);
+        Feature::resolveScopeUsing(fn ($driver) => Company::getCurrent());
         Feature::discover();
     }
 }

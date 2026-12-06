@@ -20,7 +20,13 @@ trait HasPurchasingForm
                 ->native(false)
                 ->placeholder(__('Search...'))
                 ->relationship(name: $product, titleAttribute: 'name')
-                ->searchable(['sku', 'name', 'barcode'])
+                ->searchable()
+                ->getSearchResultsUsing(fn (?string $search): array => Product::query()
+                    ->matchingSearch($search)
+                    ->orderBy('name')
+                    ->limit(50)
+                    ->pluck('name', 'id')
+                    ->all())
                 ->live()
                 ->afterStateUpdated(function (Set $set, ?string $state) {
                     $product = Product::find($state);

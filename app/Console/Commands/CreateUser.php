@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Constants\Role;
 use App\Models\Company;
 use App\Models\Tenants\User;
 use App\Services\ProvisionCompany;
@@ -21,11 +22,18 @@ class CreateUser extends Command
             'password' => bcrypt($this->ask('password')),
         ]);
 
-        $company = Company::first()
-            ?? $provision->create(['name' => $this->ask('shop name'), 'owner' => $user]);
+        $company = Company::first();
+
+        if ($company) {
+            $company->makeCurrent();
+            $company->users()->syncWithoutDetaching([$user->id => ['is_owner' => false]]);
+        } else {
+            $company = $provision->create(['name' => $this->ask('shop name'), 'owner' => $user]);
+        }
 
         $company->makeCurrent();
-        $company->users()->syncWithoutDetaching([$user->id => ['is_owner' => true]]);
+
+        $user->assignRole(Role::admin);
 
         $this->info('User created, open '.config('app.url').'/member/login');
 

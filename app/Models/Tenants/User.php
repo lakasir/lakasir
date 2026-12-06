@@ -21,6 +21,8 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
+ * @property-read string $cashier_name
+ *
  * @mixin IdeHelperUser
  */
 class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
@@ -37,6 +39,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
         'email',
         'password',
         'fcm_token',
+        'default_company_id',
     ];
 
     /**
@@ -64,10 +67,37 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
         return true;
     }
 
+    /**
+     * @return BelongsToMany<Company, $this>
+     */
     public function companies(): BelongsToMany
     {
         return $this->belongsToMany(Company::class, 'user_companies')
             ->withPivot('is_owner');
+    }
+
+    /**
+     * The enabled shop this user acts in: the one asked for when they belong
+     * to it, their first one when nothing was asked, null when neither.
+     */
+    public function resolveCompany(?int $companyId = null): ?Company
+    {
+        $companies = $this->companies()->where('enabled', true);
+
+        return $companyId !== null
+            ? $companies->whereKey($companyId)->first()
+            : $companies->orderBy('companies.id')->first();
+    }
+
+    /**
+     * The shop a fresh session starts in. A default that no longer resolves —
+     * the membership was removed or the shop was disabled — falls back to the
+     * first enabled shop instead of leaving the request without a company.
+     */
+    public function preferredCompany(): ?Company
+    {
+        return $this->resolveCompany($this->default_company_id)
+            ?? $this->resolveCompany();
     }
 
     /**

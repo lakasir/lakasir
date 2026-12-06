@@ -1,0 +1,81 @@
+/*
+ * POS v2 tokens. Values from the mobile app (lakasir_pos_flutter app_theme.dart),
+ * fitted to the panel's sharp theme where the two conflict:
+ * - corners: square (sharp's `.fi-body *` radius 0); the mobile 4/10/12/20 px radii are not used,
+ *   circles (`rounded-full`) stay round;
+ * - font: Figtree (the panel font) instead of Source Sans 3;
+ * - neutrals: sharp's warm stone ramp (--gray-*) for surfaces, borders and muted text;
+ *   the mobile #F5F5F5/#D9D9D9/#EDEDED/#8A8A8A greys are not used.
+ * Primary, danger and success keep the mobile values.
+ *
+ * Use the `pos-*` Tailwind colours (tailwind.config.js) or these variables.
+ */
+.pos {
+  --pos-primary: #ff6600;
+  --pos-primary-soft: #fff0e6;
+  --pos-text: rgb(var(--gray-900));
+  --pos-text-muted: rgb(var(--gray-500));
+  --pos-input-fill: rgb(var(--gray-100));
+  --pos-input-border: rgb(var(--gray-300));
+  --pos-border: rgb(var(--gray-200));
+  --pos-surface: #fff;
+  --pos-page: rgb(var(--gray-100));
+  --pos-danger: #e5484d;
+  --pos-success: #2e9e5b;
+  --pos-pane-width: 380px;
+
+  color: var(--pos-text);
+  background: var(--pos-page);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 1200px) {
+  .pos {
+    --pos-pane-width: 440px;
+  }
+}
+
+.dark .pos {
+  --pos-primary-soft: rgb(255 102 0 / 0.15);
+  --pos-surface: rgb(var(--gray-900));
+  --pos-page: rgb(var(--gray-950));
+  --pos-text: rgb(var(--gray-50));
+  --pos-input-fill: rgb(var(--gray-800));
+  --pos-input-border: rgb(var(--gray-700));
+  --pos-border: rgb(var(--gray-800));
+}
+
+/* Amount inputs and totals line up digit by digit. */
+.pos .pos-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Print: only the print area (a receipt or a shift report) reaches the paper. */
+#pos-print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #pos-print-area,
+  #pos-print-area * {
+    visibility: visible !important;
+  }
+
+  #pos-print-area {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--pos-paper-width, 80mm);
+    background: #fff;
+    color: #000;
+  }
+}

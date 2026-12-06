@@ -1,14 +1,34 @@
+/**
+ * ESC/POS printer over WebUSB (driver 'usb', printerId = vendorId) or Web Bluetooth BLE
+ * (driver 'bluetooth', printerId = BluetoothDevice.id). Both need Chrome/Edge; Bluetooth Classic (SPP)
+ * printers are not reachable from a browser, only BLE ones.
+ * The driver defaults to the one saved on /member/printer (localStorage.printer.driver), else 'usb'.
+ */
 class Printer {
-  constructor(printerId) {
-    console.log(this.commands);
+  constructor(printerId, driver = null) {
     this.commands = '';
     this.lineWidth = 32;
     this.printerId = printerId;
+    this.driver = driver ?? Printer.savedDriver();
   }
 
+  static savedDriver() {
+    try {
+      return JSON.parse(localStorage.printer || '{}').driver === 'bluetooth' ? 'bluetooth' : 'usb';
+    } catch (e) {
+      return 'usb';
+    }
+  }
+
+  /** Returns true once the commands reached the printer, false otherwise (v1 callers ignore it). */
   async print() {
+    const ok = this.driver === 'bluetooth' ? await this.printBluetooth() : await this.printUsb();
+    if (ok) this.clearCommands();
+    return ok;
+  }
+
+  async printUsb() {
     const commands = this.getCommands();
-    console.log(commands)
     try {
       const devices = await navigator.usb.getDevices();
       const device = devices.find(device => device.vendorId === this.printerId);
@@ -22,8 +42,7 @@ class Printer {
         const endpoint = device.configuration.interfaces[0].alternate.endpoints.filter(endpoint => endpoint.direction === 'out')[0]
         await device.transferOut(endpoint.endpointNumber, data);
         await device.close();
-        console.log('Data sent to printer');
-        this.clearCommands();
+        return true;
       } else {
         console.log('No USB device with the specified vendor ID found');
         new FilamentNotification()
@@ -40,6 +59,90 @@ class Printer {
     } catch (e) {
       console.error(e);
     }
+    return false;
+  }
+
+  async printBluetooth() {
+    try {
+      const characteristic = await Printer.bluetoothCharacteristic(this.printerId);
+      if (!characteristic) return false;
+      const data = new TextEncoder().encode(this.getCommands());
+      // BLE writes are small: send in chunks, waiting for each one so the printer buffer keeps up.
+      const chunk = 100;
+      for (let i = 0; i < data.length; i += chunk) {
+        const part = data.slice(i, i + chunk);
+        if (characteristic.properties.write) {
+          await characteristic.writeValueWithResponse(part);
+        } else {
+          await characteristic.writeValueWithoutResponse(part);
+          await new Promise(r => setTimeout(r, 20));
+        }
+      }
+      return true;
+    } catch (e) {
+      console.error(e);
+      Printer.bluetooth = null; // reconnect next time
+      return false;
+    }
+  }
+
+  /** GATT services that BLE thermal printers commonly expose (must be listed to be readable). */
+  static get bluetoothServices() {
+    return [
+      '000018f0-0000-1000-8000-00805f9b34fb',
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+      '0000ff00-0000-1000-8000-00805f9b34fb',
+      '0000fee7-0000-1000-8000-00805f9b34fb',
+      '0000ae30-0000-1000-8000-00805f9b34fb',
+      '0000ffe0-0000-1000-8000-00805f9b34fb',
+    ];
+  }
+
+  /** Let the user pick a BLE printer (needs a click). Returns the device, connected and checked writable. */
+  static async requestBluetoothPrinter() {
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: Printer.bluetoothServices,
+    });
+    const characteristic = await Printer.connectBluetooth(device);
+    if (!characteristic) throw new Error('This Bluetooth device has no writable printer service');
+    return device;
+  }
+
+  /**
+   * The writable characteristic of the saved BLE printer. Reuses the connection of this page; after a reload
+   * it finds the device again with getDevices() where Chrome supports it, otherwise it asks once (needs a click).
+   */
+  static async bluetoothCharacteristic(deviceId) {
+    if (!('bluetooth' in navigator)) return null;
+    const cached = Printer.bluetooth;
+    if (cached && cached.device.id === deviceId && cached.device.gatt.connected) return cached.characteristic;
+
+    let device = cached && cached.device.id === deviceId ? cached.device : null;
+    if (!device && typeof navigator.bluetooth.getDevices === 'function') {
+      device = (await navigator.bluetooth.getDevices()).find(d => d.id === deviceId) ?? null;
+    }
+    if (!device) {
+      device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: Printer.bluetoothServices,
+      });
+    }
+    return Printer.connectBluetooth(device);
+  }
+
+  static async connectBluetooth(device) {
+    const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
+    for (const service of await server.getPrimaryServices()) {
+      for (const characteristic of await service.getCharacteristics()) {
+        if (characteristic.properties.write || characteristic.properties.writeWithoutResponse) {
+          Printer.bluetooth = { device, characteristic };
+          return characteristic;
+        }
+      }
+    }
+    return null;
   }
 
   addCommand(command) {

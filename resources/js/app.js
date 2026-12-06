@@ -3,12 +3,12 @@ let selectedDevice = null;
 /**
  * Retrieve printer settings from localStorage.
  * 
- * @returns {Object|Error} The printer settings object or an Error if not set.
+ * @returns {Object|undefined} The printer settings object, or undefined if not set.
  */
 function getPrinter() {
   if (localStorage.printer == undefined) {
     console.error('printer didn\'t set');
-    return Error('printer didn\'t set');
+    return undefined;
   }
 
   return JSON.parse(localStorage.printer);
