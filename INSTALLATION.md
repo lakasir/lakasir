@@ -117,8 +117,9 @@ ln -s ../lakasir_app/storage/app/tmp    public_html/tmp
 
 If the host has no SSH and no "Terminal" in cPanel, set `INSTALL_TOKEN` in
 `.env` and open `https://your-domain.example/install.php?token=<token>` once.
-The file ships in the archive: it runs the migrations and the seeders, writes
-a `.installed` marker and 404s from then on. Delete the file afterwards.
+The file ships in the archive: it generates the application key when `APP_KEY`
+is empty, runs the migrations and the seeders, writes a `.installed` marker and
+404s from then on. Delete the file afterwards.
 
 ### Cron
 

@@ -195,7 +195,8 @@ Steps
 No CLI on the host?
 -------------------
    Set INSTALL_TOKEN in .env, open https://your-domain.example/install.php?token=<token>
-   once, then delete install.php.
+   once, then delete install.php. The installer runs the application key:generate
+   for you, so APP_KEY may stay empty in .env.
 
 Uploaded images
 ---------------
@@ -358,6 +359,17 @@ if (file_exists($appPath.'/.env') === false) {
 $application = require $appPath.'/bootstrap/app.php';
 $kernel = $application->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
+
+if (blank(config('app.key'))) {
+    $status = $kernel->call('key:generate', ['--force' => true]);
+    echo 'key:generate: '.($status === 0 ? 'ok' : 'failed')."\n";
+
+    if ($status !== 0) {
+        echo "APP_KEY could not be written. Add it to lakasir_app/.env by hand, or use the CLI path in the readme.\n";
+
+        exit;
+    }
+}
 
 $steps = [
     ['migrate', ['--force' => true]],
