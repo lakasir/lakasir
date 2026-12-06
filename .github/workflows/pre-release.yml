@@ -230,7 +230,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/build/manifest.json)" = "200"
           root_status="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)"
           test "$root_status" = "200" -o "$root_status" = "302"
-          curl -fsS http://127.0.0.1:8080/member/login | grep -qi lakasir
+          curl -fsS -o "$RUNNER_TEMP/login.html" http://127.0.0.1:8080/member/login
+          grep -qi lakasir "$RUNNER_TEMP/login.html"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/storage/smoke/hello.txt)" = "200"
           test "$(curl -s http://127.0.0.1:8080/storage/smoke/hello.txt)" = "shared-hosting-smoke"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/install.php)" = "404"
