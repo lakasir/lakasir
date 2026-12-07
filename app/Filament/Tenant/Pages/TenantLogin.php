@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Pages;
 
+use App\Models\Company;
 use App\Models\Tenants\User;
 use Filament\Facades\Filament;
 use Filament\Http\Responses\Auth\LoginResponse;
@@ -11,9 +12,22 @@ class TenantLogin extends Login
 {
     public function authenticate(): ?LoginResponse
     {
+        $requestedCompany = Company::getCurrent();
+
         $loginResponse = parent::authenticate();
+
+        if ($loginResponse === null) {
+            return null;
+        }
+
         /** @var User $user */
         $user = Filament::auth()->user();
+
+        if ($requestedCompany && ! $user->companies()->whereKey($requestedCompany->getKey())->exists()) {
+            Filament::auth()->logout();
+
+            $this->throwFailureValidationException();
+        }
 
         if ($company = $user->preferredCompany()) {
             $company->makeCurrent();

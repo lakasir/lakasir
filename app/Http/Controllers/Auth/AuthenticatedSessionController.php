@@ -11,6 +11,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Pennant\Feature;
 use Laravel\Sanctum\PersonalAccessToken;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -20,7 +21,13 @@ class AuthenticatedSessionController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        SetApiCompany::enter($request, $user);
+        try {
+            SetApiCompany::enter($request, $user);
+        } catch (HttpExceptionInterface $e) {
+            $this->logoutSession($request);
+
+            throw $e;
+        }
 
         $token = $request->user()->createToken($user->getRememberTokenName());
 
@@ -47,14 +54,21 @@ class AuthenticatedSessionController extends Controller
             $token->delete();
         }
 
-        if ($request->hasSession()) {
-            Auth::guard('web')->logout();
-
-            $request->session()->invalidate();
-
-            $request->session()->regenerateToken();
-        }
+        $this->logoutSession($request);
 
         return response()->noContent();
+    }
+
+    private function logoutSession(Request $request): void
+    {
+        Auth::guard('web')->logout();
+
+        if (! $request->hasSession()) {
+            return;
+        }
+
+        $request->session()->invalidate();
+
+        $request->session()->regenerateToken();
     }
 }

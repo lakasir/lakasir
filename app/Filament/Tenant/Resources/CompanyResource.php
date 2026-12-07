@@ -38,6 +38,18 @@ class CompanyResource extends Resource
         return Filament::auth()->user()->isOwner() || can(UserCompanyAssignment::PERMISSION);
     }
 
+    public static function getEloquentQuery(): Builder
+    {
+        $actor = Filament::auth()->user();
+
+        if (! $actor instanceof User) {
+            return parent::getEloquentQuery()->whereRaw('1 = 0');
+        }
+
+        return parent::getEloquentQuery()
+            ->whereKey(app(UserCompanyAssignment::class)->assignableIds($actor));
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([

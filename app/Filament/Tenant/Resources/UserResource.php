@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
@@ -67,17 +68,18 @@ class UserResource extends Resource
             ]);
     }
 
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->whereHas('companies', fn (Builder $query) => $query->whereKey(Company::currentId()));
+    }
+
     public static function table(Table $table): Table
     {
         return $table
-            ->query(function () {
-                $companyId = Company::currentId();
-
-                return User::query()
-                    ->with('companies')
-                    ->whereHas('companies', fn ($q) => $q->whereKey($companyId))
-                    ->whereNot('id', auth()->id());
-            })
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query
+                ->with('companies')
+                ->whereNot('id', auth()->id()))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('name')
