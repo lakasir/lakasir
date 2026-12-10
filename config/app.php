@@ -33,6 +33,8 @@ return [
 
     'spa_mode' => env('SPA_MODE', false),
 
+    'hosted' => (bool) env('APP_HOSTED', false),
+
     'dark_mode' => env('DARK_MODE', false),
 
     'trusted_proxies' => env('TRUSTED_PROXIES', []),
