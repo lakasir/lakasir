@@ -66,6 +66,8 @@ class ProvisionCompany
             $company->id => ['is_owner' => true],
         ]);
 
+        $owner->update(['default_company_id' => $company->getKey()]);
+
         $owner->assignRole(Role::admin);
     }
 }
