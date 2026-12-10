@@ -693,5 +693,6 @@
     "Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser. Browser print dialog uses the printers of this device (Android print service, RawBT, desktop printers) and needs no printer here.": "Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser. Browser print dialog uses the printers of this device (Android print service, RawBT, desktop printers) and needs no printer here.",
     "Used by POS v2 receipts and shift reports, for the browser print dialog and for USB / Bluetooth.": "Used by POS v2 receipts and shift reports, for the browser print dialog and for USB / Bluetooth.",
     "Test print": "Test print",
-    "Quantity must be at least 1": "Quantity must be at least 1"
+    "Quantity must be at least 1": "Quantity must be at least 1",
+    "Updates are managed for you on this hosted shop": "Updates are managed for you on this hosted shop"
 }
