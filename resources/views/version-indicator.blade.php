@@ -1,11 +1,15 @@
 @php
   $updateChecker = app(\App\Services\UpdateChecker::class);
   $currentVersion = $updateChecker->getCurrentVersion();
-  $isUpdateAvailable = $updateChecker->isUpdateAvailable();
+  $hosted = (bool) config('app.hosted');
+  $isUpdateAvailable = ! $hosted && $updateChecker->isUpdateAvailable();
 @endphp
 
-<a href="{{ route('filament.tenant.pages.update') }}"
-  class="relative mt-2 flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+<a href="{{ $hosted ? '#' : route('filament.tenant.pages.update') }}"
+  @class([
+    'relative mt-2 flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400',
+    'pointer-events-none' => $hosted,
+  ])>
   @if ($currentVersion === '0.0.0')
     <span class="font-mono">Development</span>
   @else
