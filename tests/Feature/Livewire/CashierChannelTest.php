@@ -1,0 +1,89 @@
+<?php
+
+use App\Enums\SalesChannel;
+use App\Filament\Tenant\Pages\Cashier;
+use App\Models\Tenants\CartItem;
+use App\Models\Tenants\PaymentMethod;
+use App\Models\Tenants\Product;
+use App\Models\Tenants\Selling;
+use App\Models\Tenants\Setting;
+use App\Models\Tenants\User;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Cache;
+use Livewire\Livewire;
+use Tests\RefreshDatabaseWithTenant;
+
+use function Pest\Laravel\actingAs;
+
+uses(RefreshDatabaseWithTenant::class);
+
+beforeEach(function () {
+    Setting::set('selling_method', 'fifo');
+    Cache::clear();
+    $this->user = User::first();
+    $product = Product::factory()->create([
+        'initial_price' => 10000,
+        'selling_price' => 20000,
+        'stock' => 10,
+    ]);
+    CartItem::factory()->create([
+        'user_id' => $this->user->id,
+        'product_id' => $product->id,
+        'qty' => 1,
+        'price' => 20000,
+        'discount_price' => 0,
+    ]);
+
+    actingAs($this->user);
+    Filament::setCurrentPanel(Filament::getPanel('tenant'));
+
+    $this->cashier = Livewire::test(Cashier::class)
+        ->set('cartDetail.payment_method_id', PaymentMethod::first()->id)
+        ->set('cartDetail.payed_money', 20000)
+        ->set('cartDetail.discount_price', '0');
+});
+
+test('the cashier stores the channel and the fee of a delivery order', function () {
+    $this->cashier
+        ->set('channel', SalesChannel::GrabFood->value)
+        ->set('feePercent', 20)
+        ->call('proceedThePayment')
+        ->assertHasNoErrors();
+
+    $selling = Selling::sole();
+    expect($selling->channel)->toBe(SalesChannel::GrabFood)
+        ->and((float) $selling->fee_percent)->toBe(20.0)
+        ->and((float) $selling->fee)->toBe(4000.0)
+        ->and((float) $selling->total_price)->toBe(20000.0);
+});
+
+test('the cashier stores no fee on a direct sale even when the field still holds one', function () {
+    $this->cashier
+        ->set('channel', SalesChannel::Direct->value)
+        ->set('feePercent', 20)
+        ->call('proceedThePayment')
+        ->assertHasNoErrors();
+
+    $selling = Selling::sole();
+    expect($selling->channel)->toBe(SalesChannel::Direct)
+        ->and((float) $selling->fee)->toBe(0.0);
+});
+
+test('the cashier refuses a fee percentage above 100', function () {
+    $this->cashier
+        ->set('channel', SalesChannel::ShopeeFood->value)
+        ->set('feePercent', 120)
+        ->call('proceedThePayment')
+        ->assertHasErrors(['fee_percent']);
+
+    expect(Selling::count())->toBe(0);
+});
+
+test('an unknown channel is refused by the cashier', function () {
+    $this->cashier
+        ->set('channel', 'gofood')
+        ->call('proceedThePayment')
+        ->assertHasErrors(['channel']);
+
+    expect(Selling::count())->toBe(0);
+});

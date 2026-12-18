@@ -2,6 +2,7 @@
 
 namespace App\Services\Tenants;
 
+use App\Enums\SalesChannel;
 use App\Events\RecalculateEvent;
 use App\Events\SellingCreated;
 use App\Features\Discount;
@@ -46,7 +47,9 @@ class SellingService
                 'table_id',
                 'note',
                 'voucher',
+                'channel',
                 'fee',
+                'fee_percent',
                 'payed_money',
                 'money_changes',
                 'total_price',
@@ -164,6 +167,12 @@ class SellingService
 
         $payedMoney = (float) ($data['payed_money'] ?? 0);
         $paymentMethodId = $data['payment_method_id'];
+
+        $channel = $data['channel'] ?? null;
+        $channel = $channel === null || $channel === '' ? SalesChannel::Direct->value : $channel;
+        $delivery = SalesChannel::tryFrom((string) $channel)?->isDelivery() ?? false;
+        $feePercent = $delivery ? max(0.0, min(100.0, (float) ($data['fee_percent'] ?? 0))) : 0.0;
+        $fee = round($amountDue * $feePercent / 100, 2);
         $paymentMethod = $paymentMethodId ? PaymentMethod::find($paymentMethodId) : null;
 
         return [
@@ -184,6 +193,9 @@ class SellingService
             'money_changes' => $paymentMethod?->is_credit ? 0 : $payedMoney - $amountDue,
             'payment_method_id' => $paymentMethodId,
             'friend_price' => $friendPrice,
+            'channel' => $channel,
+            'fee' => $fee,
+            'fee_percent' => $feePercent,
         ];
     }
 
@@ -236,7 +248,8 @@ class SellingService
         $isCredit = (bool) $this->paymentMethod($input['payment_method_id'] ?? null)?->is_credit;
 
         return [
-            'fee' => ['numeric'],
+            'channel' => ['nullable', Rule::in(array_column(SalesChannel::cases(), 'value'))],
+            'fee_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'payment_method_id' => ['required', 'exists:payment_methods,id'],
             'member_id' => [Rule::requiredIf($isCredit), 'nullable', 'exists:members,id'],
             'due_date' => [Rule::requiredIf($isCredit), 'nullable', 'date'],

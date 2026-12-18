@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Pages\POS\Concerns;
 
+use App\Enums\SalesChannel;
 use App\Features\Discount;
 use App\Features\Member as MemberFeature;
 use App\Features\Voucher as VoucherFeature;
@@ -168,6 +169,56 @@ trait EditsOrder
         $this->orderVoucherError = null;
         $this->cartChanged();
         $this->dispatch('pos-close-sheet');
+    }
+
+    /**
+     * Where the order came from. Switching to a direct sale clears the platform
+     * fee: only a delivery channel has money kept by the platform.
+     */
+    public function selectChannel(string $channel): void
+    {
+        $case = SalesChannel::tryFrom($channel);
+        if (! $case) {
+            $this->toast(__('Unknown sales channel'), 'danger');
+
+            return;
+        }
+
+        $this->order['channel'] = $case->value;
+        if (! $case->isDelivery()) {
+            $this->order['fee_percent'] = 0;
+        }
+        unset($this->channel);
+        $this->cartChanged();
+    }
+
+    /**
+     * The percentage the platform keeps on this order. Refused above 100% and on
+     * a direct sale; the nominal is derived in SellingService::calculate().
+     */
+    public function applyFeePercent(float|int|string|null $percent): bool
+    {
+        if (! ($this->channel?->isDelivery() ?? false)) {
+            $this->order['fee_percent'] = 0;
+            $this->cartChanged();
+
+            return false;
+        }
+
+        $percent = max(0.0, min(100.0, $this->money($percent)));
+
+        $this->order['fee_percent'] = $percent;
+        $this->cartChanged();
+        $this->dispatch('pos-close-sheet');
+
+        return true;
+    }
+
+    /** The channel of the current order (direct when never picked). */
+    #[Computed]
+    public function channel(): SalesChannel
+    {
+        return SalesChannel::tryFrom((string) ($this->order['channel'] ?? '')) ?? SalesChannel::Direct;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Pages;
 
+use App\Enums\SalesChannel;
 use App\Features\Member as FeaturesMember;
 use App\Features\Voucher;
 use App\Filament\Tenant\Pages\Traits\CartInteraction;
@@ -79,6 +80,10 @@ class Cashier extends Page implements HasForms, HasTable
 
     public ?float $countedCash = null;
 
+    public string $channel = 'direct';
+
+    public ?float $feePercent = null;
+
     private float $discount_price = 0;
 
     public static function canAccess(): bool
@@ -135,6 +140,11 @@ class Cashier extends Page implements HasForms, HasTable
         $this->fillPayemntMethod();
 
         $this->refreshCashDrawer();
+    }
+
+    public function salesChannel(): SalesChannel
+    {
+        return SalesChannel::tryFrom($this->channel) ?? SalesChannel::Direct;
     }
 
     public function refreshCashDrawer(): void
@@ -322,6 +332,8 @@ class Cashier extends Page implements HasForms, HasTable
         ]);
 
         $request = array_merge($this->cartDetail, [
+            'channel' => $this->channel,
+            'fee_percent' => $this->salesChannel()->isDelivery() ? (float) ($this->feePercent ?? 0) : 0,
             'discount_price' => floatval(str_replace(',', '', $this->cartDetail['discount_price'])),
             'products' => $this->cartItems->map(function (CartItem $cartItem) {
                 return [

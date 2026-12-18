@@ -326,6 +326,51 @@
   </div>
 @endif
 
+{{-- Sales channel --}}
+<div x-data="{
+    pick(channel) { $wire.selectChannel(channel); },
+}">
+  <x-pos.sheet name="channel" :title="__('Sales channel')">
+    <div class="grid grid-cols-2 gap-2">
+      @foreach (\App\Enums\SalesChannel::cases() as $case)
+        <button type="button" wire:key="pos-channel-{{ $case->value }}" @click="pick('{{ $case->value }}')"
+          @class([
+              'h-14 border px-3 text-left text-sm font-semibold',
+              'border-pos-primary bg-pos-primary text-white' => $order['channel'] === $case->value,
+              'border-pos-border hover:bg-pos-fill' => $order['channel'] !== $case->value,
+          ]) data-test="pos-channel-{{ $case->value }}">
+          {{ $case->label() }}
+        </button>
+      @endforeach
+    </div>
+  </x-pos.sheet>
+</div>
+
+{{-- Platform fee (delivery channels only) --}}
+@if ($this->channel->isDelivery())
+  <div x-data="{ amount: '' }"
+    x-init="$watch('sheet', v => { if (v === 'fee') amount = Number($wire.order.fee_percent) ? String($wire.order.fee_percent) : '' })">
+    <x-pos.sheet name="fee" :title="__('Platform fee')">
+      <div class="space-y-3">
+        <label class="block">
+          <span class="mb-1 block text-sm text-pos-muted">{{ __(':channel fee (%)', ['channel' => $this->channel->label()]) }}</span>
+          <input type="number" inputmode="decimal" min="0" max="100" step="any" x-model="amount" placeholder="0"
+            class="{{ $inputClass }} pos-num" @keydown.enter.prevent="$wire.applyFeePercent(amount)" data-test="pos-fee-input">
+        </label>
+        <p class="text-xs text-pos-muted">
+          {{ __('The customer pays the total; the fee is subtracted in the report.') }}
+        </p>
+      </div>
+      <x-slot:footer>
+        <button type="button" class="{{ $primaryButton }}" @click="$wire.applyFeePercent(amount)"
+          wire:loading.attr="disabled" wire:target="applyFeePercent" data-test="pos-fee-apply">
+          {{ __('Apply') }}
+        </button>
+      </x-slot:footer>
+    </x-pos.sheet>
+  </div>
+@endif
+
 {{-- Order note --}}
 <div x-data="{ note: '' }" x-init="$watch('sheet', v => { if (v === 'order-note') note = $wire.order.note || '' })">
   <x-pos.sheet name="order-note" :title="__('Order note')">

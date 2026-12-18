@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Pages\POS\Concerns;
 
+use App\Enums\SalesChannel;
 use App\Models\Tenants\CartItem;
 use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Product;
@@ -26,7 +27,7 @@ trait InteractsWithCart
      * Order-level input. EditsOrder changes it; TakesPayment adds the payment
      * fields on top in checkoutInput().
      *
-     * @var array{member_id: ?int, table_id: ?int, discount_price: float|int|string|null, voucher: ?string, note: ?string, friend_price: bool, custom_total: float|int|string|null, friend_reason: ?string}
+     * @var array{member_id: ?int, table_id: ?int, discount_price: float|int|string|null, voucher: ?string, note: ?string, friend_price: bool, custom_total: float|int|string|null, friend_reason: ?string, channel: string, fee_percent: float|int|string|null}
      */
     public array $order = [
         'member_id' => null,
@@ -37,6 +38,8 @@ trait InteractsWithCart
         'friend_price' => false,
         'custom_total' => null,
         'friend_reason' => null,
+        'channel' => SalesChannel::Direct->value,
+        'fee_percent' => 0,
     ];
 
     /**
@@ -88,6 +91,9 @@ trait InteractsWithCart
                 'money_changes' => 0.0,
                 'payment_method_id' => null,
                 'friend_price' => false,
+                'channel' => SalesChannel::Direct->value,
+                'fee' => 0.0,
+                'fee_percent' => 0.0,
             ];
         }
 
@@ -128,6 +134,8 @@ trait InteractsWithCart
             'voucher' => ($order['voucher'] ?? '') !== '' ? $order['voucher'] : null,
             'note' => $note !== '' ? $note : null,
             'friend_price' => $friend,
+            'channel' => $order['channel'] ?? SalesChannel::Direct->value,
+            'fee_percent' => $this->money($order['fee_percent'] ?? 0),
             'payment_method_id' => null,
         ];
 
@@ -295,8 +303,11 @@ trait InteractsWithCart
             'friend_price' => false,
             'custom_total' => null,
             'friend_reason' => null,
+            'channel' => SalesChannel::Direct->value,
+            'fee_percent' => 0,
         ];
         $this->resetErrorBag();
+        unset($this->channel);
         $this->cartChanged();
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Tenants;
 
+use App\Enums\SalesChannel;
 use App\Models\Tenants\About;
 use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
@@ -57,9 +58,20 @@ class SellingReportService
         $totalDiscountPerItem = 0;
         $totalNetProfitBeforeDiscountSelling = 0;
         $totalNetProfitAfterDiscountSelling = 0;
+        $totalFee = 0;
+        $channels = [];
 
         /** @var Selling $selling */
         foreach ($sellings as $selling) {
+            $channel = $selling->channel?->value ?? SalesChannel::Direct->value;
+            $fee = (float) ($selling->fee ?? 0);
+            $gross = (float) $selling->grand_total_price;
+            $channels[$channel] ??= ['channel' => $channel, 'name' => $selling->channel?->label() ?? SalesChannel::Direct->label(), 'count' => 0, 'gross' => 0.0, 'fee' => 0.0];
+            $channels[$channel]['count']++;
+            $channels[$channel]['gross'] += $gross;
+            $channels[$channel]['fee'] += $fee;
+            $totalFee += $fee;
+
             $totalDiscountPerItemTemp = 0;
             $totalBeforeDiscountPerSelling = 0;
             $totalAfterDiscountPerSelling = 0;
@@ -80,6 +92,7 @@ class SellingReportService
 
                 $reports[] = [
                     'code' => $selling->code,
+                    'channel' => $selling->channel?->label() ?? SalesChannel::Direct->label(),
                     'sku' => $detail->product->sku,
                     'name' => $detail->product->name,
                     // qty 0 cannot happen through checkout, but a legacy row must not crash the report.
@@ -117,12 +130,26 @@ class SellingReportService
             'total_gross_profit' => $this->formatCurrency($totalGross - $totalCost),
             'total_net_profit_before_discount_selling' => $this->formatCurrency($totalNet - $totalCost),
             'total_net_profit_after_discount_selling' => $this->formatCurrency($totalNet - $totalDiscount - $totalCost),
+            'total_net_profit_after_fee' => $this->formatCurrency($totalNet - $totalDiscount - $totalCost - $totalFee),
+            'total_fee' => $this->formatCurrency($totalFee),
             'total_qty' => $totalQty,
         ];
+
+        $channelSummary = array_values($channels);
+        usort($channelSummary, fn (array $a, array $b): int => $b['gross'] <=> $a['gross']);
+        $channelSummary = array_map(fn (array $row): array => [
+            'channel' => $row['channel'],
+            'name' => $row['name'],
+            'count' => $row['count'],
+            'gross' => $this->formatCurrency($row['gross']),
+            'fee' => $this->formatCurrency($row['fee']),
+            'net' => $this->formatCurrency($row['gross'] - $row['fee']),
+        ], $channelSummary);
 
         return [
             'reports' => $reports,
             'footer' => $footer,
+            'channels' => $channelSummary,
             'header' => $header,
         ];
     }

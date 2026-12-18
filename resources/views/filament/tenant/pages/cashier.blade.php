@@ -226,6 +226,17 @@
             <p class="font-bold">{{ price_format($cashDrawerSummary['difference']) }}</p>
           </div>
         @endif
+        @if (! empty($cashDrawerSummary['channels']))
+          <div class="space-y-1 border-t pt-2">
+            <p class="font-semibold">{{ __('Awaiting platform settlement') }}</p>
+            @foreach ($cashDrawerSummary['channels'] as $channel)
+              <div class="flex justify-between">
+                <p>{{ $channel['name'] }}</p>
+                <p class="font-bold">{{ price_format($channel['total'] - $channel['fee']) }}</p>
+              </div>
+            @endforeach
+          </div>
+        @endif
         @if ($cashDrawerOpen)
           <x-filament::input.wrapper :valid="! $errors->has('countedCash')" class="mt-4">
             <x-slot name="prefix">
@@ -265,6 +276,29 @@
       <div class="my-2 grid gap-x-4 md:grid-cols-2">
         <div x-data="detail">
           <div class="rounded-lg">
+            <div class="mb-4 grid grid-cols-4 gap-1">
+              @foreach (\App\Enums\SalesChannel::cases() as $case)
+                <button type="button" wire:key="channel-{{ $case->value }}"
+                  x-on:click="$wire.channel = '{{ $case->value }}'; $wire.feePercent = null"
+                  class="flex cursor-pointer justify-center rounded-md border-none px-4 py-2 text-sm hover:scale-105 dark:text-white"
+                  :class="$wire.channel === '{{ $case->value }}' ? 'bg-lakasir-primary text-white' : 'dark:bg-gray-900 bg-gray-300'"
+                  data-test="cashier-channel-{{ $case->value }}">
+                  {{ $case->label() }}
+                </button>
+              @endforeach
+            </div>
+            @if ($this->salesChannel()->isDelivery())
+              <x-filament::input.wrapper :valid="!$errors->has('fee_percent')" class="mb-2">
+                <x-slot name="prefix">
+                  {{ __('Platform fee (%)') }}
+                </x-slot>
+                <x-filament::input type="number" wire:model="feePercent" inputMode="decimal" min="0" max="100"
+                  placeholder="0" data-test="cashier-fee-percent" />
+              </x-filament::input.wrapper>
+              @error('fee_percent')
+                <span class="error text-danger-500">{{ $message }}</span>
+              @enderror
+            @endif
             <div class="mb-4 grid grid-cols-4 gap-1">
               <template x-for="paymentMethod in paymentMethods">
                 <div

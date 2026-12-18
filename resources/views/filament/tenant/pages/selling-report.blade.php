@@ -17,6 +17,7 @@
           'header' => $reports['header'],
           'reports' => $reports['reports'],
           'footer' => $reports['footer'],
+          'channels' => $reports['channels'],
         ])
       @endif
     </div>
