@@ -705,5 +705,6 @@
     "Used by POS v2 receipts and shift reports, for the browser print dialog and for USB / Bluetooth.": "Dipakai untuk struk dan laporan shift POS v2, baik lewat dialog cetak browser maupun USB / Bluetooth.",
     "Test print": "Cetak percobaan",
     "Quantity must be at least 1": "Jumlah minimal 1",
+    "Received": "Diterima",
     "Updates are managed for you on this hosted shop": "Pembaruan dikelola untuk Anda di toko hosted ini"
 }
