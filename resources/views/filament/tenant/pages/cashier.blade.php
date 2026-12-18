@@ -279,7 +279,7 @@
             <div class="mb-4 grid grid-cols-4 gap-1">
               @foreach (\App\Enums\SalesChannel::cases() as $case)
                 <button type="button" wire:key="channel-{{ $case->value }}"
-                  x-on:click="$wire.channel = '{{ $case->value }}'; $wire.feePercent = null"
+                  x-on:click="$wire.selectChannel('{{ $case->value }}')"
                   class="flex cursor-pointer justify-center rounded-md border-none px-4 py-2 text-sm hover:scale-105 dark:text-white"
                   :class="$wire.channel === '{{ $case->value }}' ? 'bg-lakasir-primary text-white' : 'dark:bg-gray-900 bg-gray-300'"
                   data-test="cashier-channel-{{ $case->value }}">

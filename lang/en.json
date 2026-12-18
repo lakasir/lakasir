@@ -711,5 +711,13 @@
     "Profit after platform fee": "Profit after platform fee",
     "The customer pays the total; the fee is subtracted in the report.": "The customer pays the total; the fee is subtracted in the report.",
     "Sales channel": "Sales channel",
-    "Unknown sales channel": "Unknown sales channel"
+    "Unknown sales channel": "Unknown sales channel",
+    "GoFood": "GoFood",
+    "VAT on platform commission (%)": "VAT on platform commission (%)",
+    "VAT on the platform commission, not the sales tax charged to the customer.": "VAT on the platform commission, not the sales tax charged to the customer.",
+    "Delivery channels": "Delivery channels",
+    "Commission (%)": "Commission (%)",
+    "Fixed fee per order": "Fixed fee per order",
+    "The fee cannot be more than the total.": "The fee cannot be more than the total.",
+    "Channel Setting": "Channel Setting"
 }

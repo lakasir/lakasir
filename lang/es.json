@@ -538,5 +538,13 @@
     "Sales channel": "Canal de venta",
     "Unknown sales channel": "Canal de venta desconocido",
     "Apply": "Aplicar",
-    "Number of sales": "Número de ventas"
+    "Number of sales": "Número de ventas",
+    "GoFood": "GoFood",
+    "VAT on platform commission (%)": "IVA sobre la comisión de plataforma (%)",
+    "VAT on the platform commission, not the sales tax charged to the customer.": "IVA sobre la comisión de la plataforma, no el impuesto de ventas cobrado al cliente.",
+    "Delivery channels": "Canales de entrega",
+    "Commission (%)": "Comisión (%)",
+    "Fixed fee per order": "Tarifa fija por pedido",
+    "The fee cannot be more than the total.": "La comisión no puede ser mayor que el total.",
+    "Channel Setting": "Configuración de canales"
 }

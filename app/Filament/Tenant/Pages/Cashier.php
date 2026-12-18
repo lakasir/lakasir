@@ -19,6 +19,7 @@ use App\Models\Tenants\Setting;
 use App\Models\Tenants\Table;
 use App\Models\Tenants\Voucher as TenantsVoucher;
 use App\Services\Tenants\CashDrawerService;
+use App\Services\Tenants\ChannelFeeSettings;
 use App\Services\Tenants\SellingService;
 use App\Services\VoucherService;
 use App\Traits\HasTranslatableResource;
@@ -83,6 +84,16 @@ class Cashier extends Page implements HasForms, HasTable
     public string $channel = 'direct';
 
     public ?float $feePercent = null;
+
+    public function selectChannel(string $channel): void
+    {
+        $this->channel = $channel;
+
+        $case = SalesChannel::tryFrom($channel);
+        $this->feePercent = $case?->isDelivery()
+            ? app(ChannelFeeSettings::class)->percent($case)
+            : null;
+    }
 
     private float $discount_price = 0;
 

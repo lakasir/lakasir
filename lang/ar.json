@@ -562,5 +562,13 @@
     "Sales channel": "قناة البيع",
     "Unknown sales channel": "قناة بيع غير معروفة",
     "Apply": "تطبيق",
-    "Number of sales": "عدد المبيعات"
+    "Number of sales": "عدد المبيعات",
+    "GoFood": "GoFood",
+    "VAT on platform commission (%)": "ضريبة القيمة المضافة على عمولة المنصة (%)",
+    "VAT on the platform commission, not the sales tax charged to the customer.": "ضريبة القيمة المضافة على عمولة المنصة، وليست ضريبة المبيعات المحصلة من العميل.",
+    "Delivery channels": "قنوات التوصيل",
+    "Commission (%)": "العمولة (%)",
+    "Fixed fee per order": "رسوم ثابتة لكل طلب",
+    "The fee cannot be more than the total.": "لا يمكن أن تكون العمولة أكبر من الإجمالي.",
+    "Channel Setting": "إعدادات القناة"
 }

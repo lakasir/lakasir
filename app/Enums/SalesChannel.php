@@ -14,6 +14,8 @@ enum SalesChannel: string
 {
     case Direct = 'direct';
 
+    case GoFood = 'gofood';
+
     case ShopeeFood = 'shopeefood';
 
     case GrabFood = 'grabfood';
@@ -24,6 +26,7 @@ enum SalesChannel: string
     {
         return match ($this) {
             self::Direct => __('Direct sale'),
+            self::GoFood => __('GoFood'),
             self::ShopeeFood => __('Shopee Food'),
             self::GrabFood => __('GrabFood'),
             self::TikTokShop => __('TikTok Shop'),

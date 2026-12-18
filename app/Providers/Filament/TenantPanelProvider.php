@@ -16,6 +16,7 @@ use App\Features\Voucher;
 use App\Filament\Tenant\Pages\CartItem;
 use App\Filament\Tenant\Pages\Cashier;
 use App\Filament\Tenant\Pages\CashierReport;
+use App\Filament\Tenant\Pages\ChannelSetting;
 use App\Filament\Tenant\Pages\GeneralSetting;
 use App\Filament\Tenant\Pages\POS;
 use App\Filament\Tenant\Pages\Printer;
@@ -207,6 +208,7 @@ class TenantPanelProvider extends PanelProvider
             ]),
             NavigationGroup::make(__('Setting'))->collapsible(false)->items([
                 $this->generateNavigationItem(GeneralSetting::class),
+                $this->generateNavigationItem(ChannelSetting::class),
                 $this->generateNavigationItem(Printer::class),
                 $this->generateNavigationItem(CompanyResource::class),
             ]),

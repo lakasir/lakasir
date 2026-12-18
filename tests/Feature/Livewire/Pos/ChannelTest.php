@@ -73,7 +73,7 @@ test('an unknown channel is refused instead of stored', function () {
     $product = posProduct();
 
     posPage()->call('addProduct', $product->id, 1)
-        ->call('selectChannel', 'gofood')
+        ->call('selectChannel', 'foodpanda')
         ->assertDispatched('pos-toast', type: 'danger')
         ->assertSet('order.channel', SalesChannel::Direct->value);
 });

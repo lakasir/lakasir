@@ -348,21 +348,29 @@
 
 {{-- Platform fee (delivery channels only) --}}
 @if ($this->channel->isDelivery())
-  <div x-data="{ amount: '' }"
-    x-init="$watch('sheet', v => { if (v === 'fee') amount = Number($wire.order.fee_percent) ? String($wire.order.fee_percent) : '' })">
+  <div x-data="{ amount: '', fixed: '', preview: 0 }"
+    x-init="$watch('sheet', v => { if (v === 'fee') { amount = Number($wire.order.fee_percent) ? String($wire.order.fee_percent) : ''; fixed = Number($wire.order.fee_fixed) ? String($wire.order.fee_fixed) : ''; $wire.feePreview(amount, fixed).then(v => preview = v) } })">
     <x-pos.sheet name="fee" :title="__('Platform fee')">
       <div class="space-y-3">
         <label class="block">
           <span class="mb-1 block text-sm text-pos-muted">{{ __(':channel fee (%)', ['channel' => $this->channel->label()]) }}</span>
           <input type="number" inputmode="decimal" min="0" max="100" step="any" x-model="amount" placeholder="0"
-            class="{{ $inputClass }} pos-num" @keydown.enter.prevent="$wire.applyFeePercent(amount)" data-test="pos-fee-input">
+            class="{{ $inputClass }} pos-num" @keydown.enter.prevent="$wire.applyFeePercent(amount, fixed)" data-test="pos-fee-input">
         </label>
+        <label class="block">
+          <span class="mb-1 block text-sm text-pos-muted">{{ __('Fixed fee per order') }}</span>
+          <input type="number" inputmode="decimal" min="0" step="any" x-model="fixed" placeholder="0"
+            class="{{ $inputClass }} pos-num" @keydown.enter.prevent="$wire.applyFeePercent(amount, fixed)" data-test="pos-fee-fixed-input">
+        </label>
+        <p class="text-sm text-pos-muted">
+          {{ __('Platform fee') }}: <span class="pos-num font-medium" x-text="posMoney(preview)" data-test="pos-fee-preview"></span>
+        </p>
         <p class="text-xs text-pos-muted">
           {{ __('The customer pays the total; the fee is subtracted in the report.') }}
         </p>
       </div>
       <x-slot:footer>
-        <button type="button" class="{{ $primaryButton }}" @click="$wire.applyFeePercent(amount)"
+        <button type="button" class="{{ $primaryButton }}" @click="$wire.applyFeePercent(amount, fixed)"
           wire:loading.attr="disabled" wire:target="applyFeePercent" data-test="pos-fee-apply">
           {{ __('Apply') }}
         </button>

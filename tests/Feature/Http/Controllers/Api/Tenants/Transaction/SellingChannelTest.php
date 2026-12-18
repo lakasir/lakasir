@@ -57,7 +57,7 @@ test('a sale without a channel is a direct sale and carries no fee', function ()
 });
 
 test('an unknown channel is rejected', function () {
-    channelSell(['channel' => 'gofood'])->assertStatus(422);
+    channelSell(['channel' => 'foodpanda'])->assertStatus(422);
 
     expect(Selling::count())->toBe(0);
 });

@@ -81,7 +81,7 @@ test('the cashier refuses a fee percentage above 100', function () {
 
 test('an unknown channel is refused by the cashier', function () {
     $this->cashier
-        ->set('channel', 'gofood')
+        ->set('channel', 'foodpanda')
         ->call('proceedThePayment')
         ->assertHasErrors(['channel']);
 

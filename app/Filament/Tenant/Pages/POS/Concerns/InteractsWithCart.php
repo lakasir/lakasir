@@ -27,7 +27,7 @@ trait InteractsWithCart
      * Order-level input. EditsOrder changes it; TakesPayment adds the payment
      * fields on top in checkoutInput().
      *
-     * @var array{member_id: ?int, table_id: ?int, discount_price: float|int|string|null, voucher: ?string, note: ?string, friend_price: bool, custom_total: float|int|string|null, friend_reason: ?string, channel: string, fee_percent: float|int|string|null}
+     * @var array{member_id: ?int, table_id: ?int, discount_price: float|int|string|null, voucher: ?string, note: ?string, friend_price: bool, custom_total: float|int|string|null, friend_reason: ?string, channel: string, fee_percent: float|int|string|null, fee_fixed: float|int|string|null}
      */
     public array $order = [
         'member_id' => null,
@@ -40,6 +40,7 @@ trait InteractsWithCart
         'friend_reason' => null,
         'channel' => SalesChannel::Direct->value,
         'fee_percent' => 0,
+        'fee_fixed' => null,
     ];
 
     /**
@@ -136,8 +137,13 @@ trait InteractsWithCart
             'friend_price' => $friend,
             'channel' => $order['channel'] ?? SalesChannel::Direct->value,
             'fee_percent' => $this->money($order['fee_percent'] ?? 0),
+            'fee_fixed' => filled($order['fee_fixed'] ?? null) ? $this->money($order['fee_fixed']) : null,
             'payment_method_id' => null,
         ];
+
+        if ($input['fee_fixed'] === null) {
+            unset($input['fee_fixed']);
+        }
 
         if ($friend) {
             $input['total_price'] = $this->money($order['custom_total'] ?? 0);

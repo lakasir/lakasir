@@ -722,5 +722,13 @@
     "Profit after platform fee": "Laba setelah biaya platform",
     "The customer pays the total; the fee is subtracted in the report.": "Pembeli membayar total penuh; biaya platform dikurangkan di laporan.",
     "Sales channel": "Channel penjualan",
-    "Unknown sales channel": "Channel penjualan tidak dikenal"
+    "Unknown sales channel": "Channel penjualan tidak dikenal",
+    "GoFood": "GoFood",
+    "VAT on platform commission (%)": "PPN atas komisi platform (%)",
+    "VAT on the platform commission, not the sales tax charged to the customer.": "PPN atas komisi platform, bukan pajak penjualan yang ditagihkan ke pelanggan.",
+    "Delivery channels": "Channel pengiriman",
+    "Commission (%)": "Komisi (%)",
+    "Fixed fee per order": "Biaya tetap per pesanan",
+    "The fee cannot be more than the total.": "Biaya tidak boleh melebihi total.",
+    "Channel Setting": "Pengaturan Channel"
 }
