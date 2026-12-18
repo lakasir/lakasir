@@ -730,5 +730,6 @@
     "Commission (%)": "Komisi (%)",
     "Fixed fee per order": "Biaya tetap per pesanan",
     "The fee cannot be more than the total.": "Biaya tidak boleh melebihi total.",
-    "Channel Setting": "Pengaturan Channel"
+    "Channel Setting": "Pengaturan Channel",
+    "Received": "Diterima"
 }
