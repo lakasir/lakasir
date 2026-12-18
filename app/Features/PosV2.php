@@ -8,6 +8,6 @@ class PosV2
 
     public function resolve(mixed $scope): mixed
     {
-        return false;
+        return true;
     }
 }
