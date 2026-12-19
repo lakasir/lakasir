@@ -275,6 +275,12 @@ class PermissionSeeder extends Seeder
                         ],
                         'guard' => ['web'],
                     ],
+                    'module' => [
+                        'permission' => [
+                            'manage',
+                        ],
+                        'guard' => ['web'],
+                    ],
                 ],
             ],
         ];
