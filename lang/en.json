@@ -720,5 +720,9 @@
     "Fixed fee per order": "Fixed fee per order",
     "The fee cannot be more than the total.": "The fee cannot be more than the total.",
     "Channel Setting": "Channel Setting",
-    "Received": "Received"
+    "Received": "Received",
+    "Imported :count product(s).": "Imported :count product(s).",
+    ":count row(s) failed and can be downloaded.": ":count row(s) failed and can be downloaded.",
+    "The import has no user, so its company is unknown.": "The import has no user, so its company is unknown.",
+    "The importing user belongs to no company.": "The importing user belongs to no company."
 }
