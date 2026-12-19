@@ -12,6 +12,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Lakasir\LakasirModule\Support\CurrentCompany;
 use Laravel\Pennant\Feature;
 use Livewire\Livewire;
 
@@ -33,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         // One product/price-unit cache per request: the checkout's rule, total
         // calculation and detail writer all ask it for the same rows.
         $this->app->scoped(CheckoutProducts::class);
+
+        CurrentCompany::resolveUsing(fn () => Company::currentId());
 
         if ($this->app->environment('local', 'development') && class_exists(IdeHelperServiceProvider::class)) {
             $this->app->register(IdeHelperServiceProvider::class);
