@@ -1,6 +1,7 @@
 @php
-  $preload = cache()->rememberForever('font-preload:'.\Illuminate\Support\Facades\File::lastModified(public_path('build/manifest.json')), function () {
-      $manifest = json_decode((string) \Illuminate\Support\Facades\File::get(public_path('build/manifest.json')), true) ?: [];
+  $manifestPath = public_path('build/manifest.json');
+  $preload = is_file($manifestPath) ? cache()->rememberForever('font-preload:'.filemtime($manifestPath), function () use ($manifestPath) {
+      $manifest = json_decode((string) file_get_contents($manifestPath), true) ?: [];
       $files = [];
       foreach ([400, 600, 700] as $weight) {
           foreach ($manifest as $entry) {
@@ -12,7 +13,7 @@
           }
       }
       return $files;
-  });
+  }) : [];
 @endphp
 @foreach ($preload as $file)
 <link rel="preload" as="font" type="font/woff2" href="{{ asset('build/'.$file) }}" crossorigin>
