@@ -178,9 +178,12 @@ class ProductImporter extends Importer
             return;
         }
 
-        $this->record->barcodes()->where('code', '!=', $barcode)->delete();
+        /** @var Product $product */
+        $product = $this->record;
 
-        $this->record->barcodes()->updateOrCreate(
+        $product->barcodes()->where('code', '!=', $barcode)->delete();
+
+        $product->barcodes()->updateOrCreate(
             ['code' => $barcode],
             [
                 'type' => 'primary',
