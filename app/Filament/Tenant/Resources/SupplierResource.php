@@ -3,11 +3,13 @@
 namespace App\Filament\Tenant\Resources;
 
 use App\Filament\Tenant\Resources\SupplierResource\Pages;
+use App\Filament\Tenant\Resources\SupplierResource\RelationManagers\PurchasingsRelationManager;
 use App\Models\Tenants\Supplier;
 use App\Traits\HasTranslatableResource;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class SupplierResource extends Resource
@@ -27,7 +29,12 @@ class SupplierResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->columns(Supplier::columns())
+            ->columns([
+                ...Supplier::columns(),
+                TextColumn::make('purchasings_count')
+                    ->label(__('Purchasing amount'))
+                    ->counts('purchasings'),
+            ])
             ->filters([
                 Tables\Filters\TrashedFilter::make(),
             ])
@@ -46,7 +53,7 @@ class SupplierResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            PurchasingsRelationManager::class,
         ];
     }
 

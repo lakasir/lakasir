@@ -724,5 +724,7 @@
     "Imported :count product(s).": "Imported :count product(s).",
     ":count row(s) failed and can be downloaded.": ":count row(s) failed and can be downloaded.",
     "The import has no user, so its company is unknown.": "The import has no user, so its company is unknown.",
-    "The importing user belongs to no company.": "The importing user belongs to no company."
+    "The importing user belongs to no company.": "The importing user belongs to no company.",
+    "Purchasing History": "Purchasing History",
+    "Purchasing amount": "Purchasing amount"
 }
