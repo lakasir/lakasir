@@ -2,6 +2,7 @@
 
 namespace App\Services\Tenants;
 
+use App\Enums\SalesChannel;
 use App\Events\RecalculateEvent;
 use App\Events\SellingCreated;
 use App\Features\Discount;
@@ -46,7 +47,9 @@ class SellingService
                 'table_id',
                 'note',
                 'voucher',
+                'channel',
                 'fee',
+                'fee_percent',
                 'payed_money',
                 'money_changes',
                 'total_price',
@@ -164,6 +167,33 @@ class SellingService
 
         $payedMoney = (float) ($data['payed_money'] ?? 0);
         $paymentMethodId = $data['payment_method_id'];
+
+        $channel = $data['channel'] ?? null;
+        $channel = $channel === null || $channel === '' ? SalesChannel::Direct->value : $channel;
+        $channelCase = SalesChannel::tryFrom((string) $channel);
+        $delivery = $channelCase?->isDelivery() ?? false;
+        $feePercent = $delivery ? max(0.0, min(100.0, (float) ($data['fee_percent'] ?? 0))) : 0.0;
+        $feeSettings = app(ChannelFeeSettings::class);
+
+        if (! $delivery || ! $channelCase) {
+            $fee = 0.0;
+            $feePercent = 0.0;
+        } elseif (isset($data['fee']) && is_numeric($data['fee'])) {
+            $fee = round(max(0.0, (float) $data['fee']), 2);
+            $feePercent = $normalAmountDue > 0 ? round($fee / $normalAmountDue * 100, 2) : 0.0;
+        } else {
+            $providedPercent = $data['fee_percent'] ?? null;
+            $providedFixed = $data['fee_fixed'] ?? null;
+            $feePercent = $providedPercent === null || $providedPercent === ''
+                ? $feeSettings->percent($channelCase)
+                : $feePercent;
+            $fee = $feeSettings->feeFor(
+                $channelCase,
+                $normalAmountDue,
+                $feePercent,
+                $providedFixed === null || $providedFixed === '' ? null : max(0.0, (float) $providedFixed),
+            );
+        }
         $paymentMethod = $paymentMethodId ? PaymentMethod::find($paymentMethodId) : null;
 
         return [
@@ -184,6 +214,9 @@ class SellingService
             'money_changes' => $paymentMethod?->is_credit ? 0 : $payedMoney - $amountDue,
             'payment_method_id' => $paymentMethodId,
             'friend_price' => $friendPrice,
+            'channel' => $channel,
+            'fee' => $fee,
+            'fee_percent' => $feePercent,
         ];
     }
 
@@ -236,7 +269,10 @@ class SellingService
         $isCredit = (bool) $this->paymentMethod($input['payment_method_id'] ?? null)?->is_credit;
 
         return [
-            'fee' => ['numeric'],
+            'channel' => ['nullable', Rule::in(array_column(SalesChannel::cases(), 'value'))],
+            'fee' => ['nullable', 'numeric', 'min:0'],
+            'fee_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'fee_fixed' => ['nullable', 'numeric', 'min:0'],
             'payment_method_id' => ['required', 'exists:payment_methods,id'],
             'member_id' => [Rule::requiredIf($isCredit), 'nullable', 'exists:members,id'],
             'due_date' => [Rule::requiredIf($isCredit), 'nullable', 'date'],
@@ -297,6 +333,10 @@ class SellingService
                 'attribute' => 'payed money',
                 'value' => $totals['amount_due'],
             ]));
+        }
+
+        if (isset($input['fee']) && is_numeric($input['fee']) && (float) $input['fee'] > $totals['normal_amount_due']) {
+            $validator->errors()->add('fee', __('The fee cannot be more than the total.'));
         }
 
         $expectedTotal = $input['expected_total'] ?? null;

@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenants;
 
+use App\Enums\SalesChannel;
 use App\Traits\BelongsToCompany;
 use App\Traits\UseTimezoneAwareQuery;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @mixin IdeHelperSelling
  *
  * @property-read float $grand_total_price
+ * @property-read float $net_total_price
+ * @property-read ?SalesChannel $channel
  */
 class Selling extends Model
 {
@@ -24,6 +27,13 @@ class Selling extends Model
 
     protected $appends = [
         'grand_total_price',
+        'net_total_price',
+    ];
+
+    protected $casts = [
+        'channel' => SalesChannel::class,
+        'fee' => 'float',
+        'fee_percent' => 'float',
     ];
 
     public function sellingDetails(): HasMany
@@ -64,6 +74,15 @@ class Selling extends Model
     public function grandTotalPrice(): Attribute
     {
         return Attribute::make(get: fn () => $this->total_price - $this->total_discount_per_item - $this->discount_price);
+    }
+
+    /**
+     * What the shop actually keeps: the gross total minus the platform fee.
+     * Reporting only — the customer still pays grand_total_price.
+     */
+    public function netTotalPrice(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->grand_total_price - (float) ($this->fee ?? 0));
     }
 
     public function table(): BelongsTo

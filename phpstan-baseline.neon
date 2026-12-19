@@ -157,6 +157,30 @@ parameters:
 			path: app/Filament/Tenant/Pages/GeneralSetting.php
 
 		-
+			message: '#^Access to an undefined property App\\Filament\\Tenant\\Pages\\ChannelSetting\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Tenant/Pages/ChannelSetting.php
+
+		-
+			message: '#^Call to an undefined static method App\\Filament\\Tenant\\Pages\\ChannelSetting\:\:getRouteBaseName\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Filament/Tenant/Pages/ChannelSetting.php
+
+		-
+			message: '#^Unsafe call to private method App\\Filament\\Tenant\\Pages\\ChannelSetting\:\:getPageNavigationLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 1
+			path: app/Filament/Tenant/Pages/ChannelSetting.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Filament/Tenant/Pages/ChannelSetting.php
+
+		-
 			message: '#^Call to an undefined static method App\\Filament\\Tenant\\Pages\\GeneralSetting\:\:getRouteBaseName\(\)\.$#'
 			identifier: staticMethod.notFound
 			count: 1
@@ -1376,6 +1400,12 @@ parameters:
 
 		-
 			message: '#^Property ''grand_total_price'' does not exist in model\.$#'
+			identifier: rules.modelAppends
+			count: 1
+			path: app/Models/Tenants/Selling.php
+
+		-
+			message: '#^Property ''net_total_price'' does not exist in model\.$#'
 			identifier: rules.modelAppends
 			count: 1
 			path: app/Models/Tenants/Selling.php

@@ -14,6 +14,10 @@
   $tables = $this->orderTables;
   $tableNumber = $order['table_id'] ? $tables->firstWhere('id', $order['table_id'])?->number : null;
   $member = $memberOn ? $this->orderMember : null;
+  $channel = $this->channel;
+  $delivery = $channel->isDelivery();
+  $fee = (float) ($totals['fee'] ?? 0);
+  $feePercent = (float) ($totals['fee_percent'] ?? 0);
   // The friend price adds its difference to discount_price; the order discount is what was there before it.
   $orderDiscount = (float) $totals['discount_price'] - ($friend ? (float) $totals['normal_amount_due'] - (float) $totals['amount_due'] : 0);
   $rowClass = 'flex w-full items-center gap-3 py-2.5 text-left text-sm hover:bg-pos-fill -mx-1 px-1';
@@ -91,6 +95,25 @@
     </div>
   @endif
 
+  <div>
+    <button type="button" class="{{ $rowClass }}" @click="sheet = 'channel'" data-test="pos-row-channel">
+      <x-filament::icon icon="heroicon-m-truck" class="h-5 w-5 text-pos-muted" />
+      <span class="flex-1 text-pos-muted">{{ __('Sales channel') }}</span>
+      <span class="truncate font-medium">{{ $channel->label() }}</span>
+      <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 text-pos-muted" />
+    </button>
+    @if ($delivery)
+      <button type="button" class="{{ $rowClass }}" @click="sheet = 'fee'" data-test="pos-row-fee">
+        <x-filament::icon icon="heroicon-m-scissors" class="h-5 w-5 text-pos-muted" />
+        <span class="flex-1 text-pos-muted">{{ __('Platform fee') }}</span>
+        <span class="pos-num {{ $fee > 0 ? 'font-medium' : 'text-pos-primary' }}">
+          {{ $fee > 0 ? rtrim(rtrim(number_format($feePercent, 2, '.', ''), '0'), '.') . '% · -' . price_format($fee) : __('Add fee') }}
+        </span>
+        <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 text-pos-muted" />
+      </button>
+    @endif
+  </div>
+
   <button type="button" class="{{ $rowClass }}" @click="sheet = 'order-note'" data-test="pos-row-note">
     <x-filament::icon icon="heroicon-m-pencil-square" class="h-5 w-5 text-pos-muted" />
     <span class="shrink-0 text-pos-muted">{{ __('Order note') }}</span>
@@ -145,4 +168,12 @@
     <dt class="text-base font-semibold">{{ __('Total') }}</dt>
     <dd class="text-xl font-bold pos-num" data-test="pos-summary-total">{{ price_format((float) $totals['amount_due']) }}</dd>
   </div>
+  @if ($delivery && $fee > 0)
+    <div class="flex justify-between gap-3">
+      <dt class="text-pos-muted">{{ __('Net received') }}</dt>
+      <dd class="pos-num font-semibold" data-test="pos-summary-net">
+        {{ price_format((float) $totals['amount_due'] - $fee) }}
+      </dd>
+    </div>
+  @endif
 </dl>

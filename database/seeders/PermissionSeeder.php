@@ -263,6 +263,12 @@ class PermissionSeeder extends Seeder
                         ],
                         'guard' => ['web'],
                     ],
+                    'channel setting' => [
+                        'permission' => [
+                            'access',
+                        ],
+                        'guard' => ['web'],
+                    ],
                     'printer' => [
                         'permission' => [
                             'access',
