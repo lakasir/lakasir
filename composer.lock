@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "43981b80b99a885a644560171dd03c5d",
+    "content-hash": "41580381aa9d6a8d67b079ebe206e613",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -3702,6 +3702,76 @@
                 "source": "https://github.com/lakasir/has-crud-action/tree/main"
             },
             "time": "2024-09-19T12:41:14+00:00"
+        },
+        {
+            "name": "lakasir/lakasir-module",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../lakasir-module",
+                "reference": "23c4ce810ad03cb266371512c360cacc51b39451"
+            },
+            "require": {
+                "ext-zip": "*",
+                "filament/filament": "^3.2",
+                "illuminate/process": "^11.9|^12.0",
+                "illuminate/support": "^11.9|^12.0",
+                "livewire/livewire": "^3.0",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "laravel/framework": "^12.0",
+                "orchestra/testbench": "^10.0",
+                "phpunit/phpunit": "^11.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Lakasir\\LakasirModule\\LakasirModuleServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Lakasir\\LakasirModule\\": "src"
+                },
+                "files": [
+                    "src/helpers.php"
+                ]
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Lakasir\\LakasirModule\\Tests\\": "tests"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "vendor/bin/phpunit"
+                ],
+                "test-coverage": [
+                    "vendor/bin/phpunit --coverage-html coverage"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Lakasir",
+                    "email": "lakasirapp@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "homepage": "https://github.com/lakasir/lakasir-module",
+            "keywords": [
+                "lakasir",
+                "lakasir-module"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "laracraft-tech/laravel-date-scopes",
@@ -17226,7 +17296,7 @@
         }
     ],
     "aliases": [],
-    "minimum-stability": "stable",
+    "minimum-stability": "dev",
     "stability-flags": {
         "lakasir/has-crud-action": 20
     },

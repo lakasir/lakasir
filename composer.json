@@ -103,7 +103,10 @@
             "type": "path",
             "url": "../lakasir-module",
             "options": {
-                "symlink": true
+                "symlink": true,
+                "versions": {
+                    "lakasir/lakasir-module": "1.0.0"
+                }
             }
         }
     ]
