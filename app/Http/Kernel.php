@@ -3,6 +3,7 @@
 namespace App\Http;
 
 use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\CacheManifestResponse;
 use App\Http\Middleware\DisableDebugbar;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureEmailIsVerified;
@@ -53,6 +54,7 @@ class Kernel extends HttpKernel
         TrimStrings::class,
         ConvertEmptyStringsToNull::class,
         DisableDebugbar::class,
+        CacheManifestResponse::class,
     ];
 
     /**
