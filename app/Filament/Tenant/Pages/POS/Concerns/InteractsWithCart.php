@@ -311,6 +311,7 @@ trait InteractsWithCart
             'friend_reason' => null,
             'channel' => SalesChannel::Direct->value,
             'fee_percent' => 0,
+            'fee_fixed' => null,
         ];
         $this->resetErrorBag();
         unset($this->channel);

@@ -14,7 +14,7 @@ function openDrawer(float $cash): void
     CashDrawer::create(['cash' => $cash, 'opened_by' => User::first()->getKey()]);
 }
 
-function drawerSelling(PaymentMethod $method, array $attributes = []): Selling
+function channelDrawerSelling(PaymentMethod $method, array $attributes = []): Selling
 {
     return Selling::factory()->create(array_merge([
         'payment_method_id' => $method->getKey(),
@@ -32,8 +32,8 @@ test('a delivery-channel sale is kept out of the expected cash', function () {
     openDrawer(100000);
     $cash = PaymentMethod::where('name', 'Cash')->first();
 
-    drawerSelling($cash);
-    drawerSelling($cash, ['channel' => 'grabfood', 'fee' => 10000]);
+    channelDrawerSelling($cash);
+    channelDrawerSelling($cash, ['channel' => 'grabfood', 'fee' => 10000]);
 
     $summary = app(CashDrawerService::class)->summary(CashDrawer::lastOpened()->first());
 
@@ -47,8 +47,8 @@ test('a delivery-channel sale is listed per channel with its fee', function () {
     openDrawer(0);
     $cash = PaymentMethod::where('name', 'Cash')->first();
 
-    drawerSelling($cash, ['channel' => 'grabfood', 'fee' => 10000]);
-    drawerSelling($cash, ['channel' => 'shopeefood', 'fee' => 5000]);
+    channelDrawerSelling($cash, ['channel' => 'grabfood', 'fee' => 10000]);
+    channelDrawerSelling($cash, ['channel' => 'shopeefood', 'fee' => 5000]);
 
     $summary = app(CashDrawerService::class)->summary(CashDrawer::lastOpened()->first());
 
@@ -63,7 +63,7 @@ test('a direct sale on a cash method still counts as cash', function () {
     openDrawer(0);
     $cash = PaymentMethod::where('name', 'Cash')->first();
 
-    drawerSelling($cash);
+    channelDrawerSelling($cash);
 
     $summary = app(CashDrawerService::class)->summary(CashDrawer::lastOpened()->first());
 
