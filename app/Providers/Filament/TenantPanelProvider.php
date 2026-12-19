@@ -16,6 +16,7 @@ use App\Features\Voucher;
 use App\Filament\Tenant\Pages\CartItem;
 use App\Filament\Tenant\Pages\Cashier;
 use App\Filament\Tenant\Pages\CashierReport;
+use App\Filament\Tenant\Pages\ChannelSetting;
 use App\Filament\Tenant\Pages\GeneralSetting;
 use App\Filament\Tenant\Pages\POS;
 use App\Filament\Tenant\Pages\Printer;
@@ -98,6 +99,11 @@ class TenantPanelProvider extends PanelProvider
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_END,
             fn () => view('meta')
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_START,
+            fn (): View => view('font-preload')
         );
 
         FilamentView::registerRenderHook(
@@ -212,6 +218,7 @@ class TenantPanelProvider extends PanelProvider
             ...ModuleNavigation::groups(),
             NavigationGroup::make(__('Setting'))->collapsible(false)->items([
                 $this->generateNavigationItem(GeneralSetting::class),
+                $this->generateNavigationItem(ChannelSetting::class),
                 $this->generateNavigationItem(Printer::class),
                 $this->generateNavigationItem(CompanyResource::class),
                 ...(module_plugin_exist() ? [ModuleNavigation::managerItem()] : []),

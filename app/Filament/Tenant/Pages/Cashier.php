@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Pages;
 
+use App\Enums\SalesChannel;
 use App\Features\Member as FeaturesMember;
 use App\Features\Voucher;
 use App\Filament\Tenant\Pages\Traits\CartInteraction;
@@ -18,6 +19,7 @@ use App\Models\Tenants\Setting;
 use App\Models\Tenants\Table;
 use App\Models\Tenants\Voucher as TenantsVoucher;
 use App\Services\Tenants\CashDrawerService;
+use App\Services\Tenants\ChannelFeeSettings;
 use App\Services\Tenants\SellingService;
 use App\Services\VoucherService;
 use App\Traits\HasTranslatableResource;
@@ -79,6 +81,20 @@ class Cashier extends Page implements HasForms, HasTable
 
     public ?float $countedCash = null;
 
+    public string $channel = 'direct';
+
+    public ?float $feePercent = null;
+
+    public function selectChannel(string $channel): void
+    {
+        $this->channel = $channel;
+
+        $case = SalesChannel::tryFrom($channel);
+        $this->feePercent = $case?->isDelivery()
+            ? app(ChannelFeeSettings::class)->percent($case)
+            : null;
+    }
+
     private float $discount_price = 0;
 
     public static function canAccess(): bool
@@ -88,6 +104,9 @@ class Cashier extends Page implements HasForms, HasTable
 
     public function mount()
     {
+        $this->channel = SalesChannel::Direct->value;
+        $this->feePercent = null;
+
         $this->about = About::first() ?? null;
 
         $this->tax = (float) Setting::get('default_tax', 0);
@@ -135,6 +154,11 @@ class Cashier extends Page implements HasForms, HasTable
         $this->fillPayemntMethod();
 
         $this->refreshCashDrawer();
+    }
+
+    public function salesChannel(): SalesChannel
+    {
+        return SalesChannel::tryFrom($this->channel) ?? SalesChannel::Direct;
     }
 
     public function refreshCashDrawer(): void
@@ -322,6 +346,8 @@ class Cashier extends Page implements HasForms, HasTable
         ]);
 
         $request = array_merge($this->cartDetail, [
+            'channel' => $this->channel,
+            'fee_percent' => $this->salesChannel()->isDelivery() ? (float) ($this->feePercent ?? 0) : 0,
             'discount_price' => floatval(str_replace(',', '', $this->cartDetail['discount_price'])),
             'products' => $this->cartItems->map(function (CartItem $cartItem) {
                 return [

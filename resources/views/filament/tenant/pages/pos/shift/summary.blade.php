@@ -47,6 +47,18 @@
     @endforeach
   @endif
 
+  @if (count($summary['channels']))
+    <h4 class="{{ $heading }}">{{ __('By channel') }}</h4>
+    @foreach ($summary['channels'] as $channel)
+      <div class="{{ $row }} {{ $loop->last ? 'border-b-0' : '' }}"
+        wire:key="pos-shift-channel-{{ $channel['channel'] }}" data-test="pos-shift-channel-{{ $channel['channel'] }}">
+        <span class="text-pos-muted">{{ $channel['name'] }} ({{ $channel['count'] }})</span>
+        <span class="pos-num">{{ price_format($channel['total']) }}</span>
+      </div>
+      <p class="pb-2 text-xs text-pos-muted">{{ __('Platform fee') }}: {{ price_format($channel['fee']) }}</p>
+    @endforeach
+  @endif
+
   <h4 class="{{ $heading }}">{{ __('Shift') }}</h4>
   @if ($summary['opened_at'])
     <div class="{{ $row }}"><span class="text-pos-muted">{{ __('Opened') }}</span><span>{{ $summary['opened_at'] }}</span></div>

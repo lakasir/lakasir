@@ -17,6 +17,10 @@
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Cashier')</span><span>{{ $record->user?->name }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Date')</span><span>{{ now()->parse($record->date)->setTimezone(Profile::get()->timezone ?? 'UTC')->format('d F Y H:i') }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Payment method')</span><span>{{ $record->paymentMethod?->name }}</span></li>
+              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Sales channel')</span><span>{{ $record->channel?->label() ?? __('Direct sale') }}</span></li>
+              @if ($record->fee > 0)
+                <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Platform fee')</span><span>-{{ Number::currency($record->fee, Setting::get('currency', 'IDR')) }}</span></li>
+              @endif
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Voucher')</span><span>{{ $record->voucher ?? 'N/A' }}</span></li>
             </ul>
           </div>
@@ -100,6 +104,18 @@
             <td class="p-2 border text-primary text-left">@lang('Money changes')</td>
             <td class="p-2 border text-right text-primary">{{ Number::currency($record->money_changes, Setting::get('currency', 'IDR')) }}</td>
           </tr>
+          @if ($record->fee > 0)
+            <tr>
+              <td class="p-2 border text-center text-primary" colspan="3"></td>
+              <td class="p-2 border text-primary text-left">@lang('Platform fee')</td>
+              <td class="p-2 border text-right text-primary">-{{ Number::currency($record->fee, Setting::get('currency', 'IDR')) }}</td>
+            </tr>
+            <tr>
+              <td class="p-2 border text-center text-primary" colspan="3"></td>
+              <td class="p-2 border text-primary text-left">@lang('Net received')</td>
+              <td class="p-2 border text-right text-primary">{{ Number::currency($record->net_total_price, Setting::get('currency', 'IDR')) }}</td>
+            </tr>
+          @endif
         </tfoot>
       </table>
     </div>

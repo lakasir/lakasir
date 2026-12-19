@@ -1,0 +1,200 @@
+<?php
+
+use App\Enums\SalesChannel;
+use App\Filament\Tenant\Pages\ChannelSetting;
+use App\Models\Tenants\CartItem;
+use App\Models\Tenants\CashDrawer;
+use App\Models\Tenants\PaymentMethod;
+use App\Models\Tenants\Product;
+use App\Models\Tenants\Selling;
+use App\Models\Tenants\Setting;
+use App\Models\Tenants\User;
+use App\Services\Tenants\CashDrawerService;
+use App\Services\Tenants\ChannelFeeSettings;
+use App\Services\Tenants\SellingService;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Cache;
+use Livewire\Livewire;
+use Tests\RefreshDatabaseWithTenant;
+
+use function Pest\Laravel\actingAs;
+
+uses(RefreshDatabaseWithTenant::class);
+
+beforeEach(function () {
+    Setting::set('selling_method', 'fifo');
+    Cache::clear();
+    $this->user = User::first();
+    actingAs($this->user);
+    Filament::setCurrentPanel(Filament::getPanel('tenant'));
+    $this->product = Product::factory()->create([
+        'initial_price' => 10000,
+        'selling_price' => 50000,
+        'stock' => 20,
+    ]);
+});
+
+function channelSellingRow(array $attributes = []): array
+{
+    return array_merge([
+        'payment_method_id' => PaymentMethod::first()->getKey(),
+        'payed_money' => 50000,
+        'money_changes' => 0,
+        'total_price' => 50000,
+        'total_qty' => 1,
+        'total_discount_per_item' => 0,
+        'discount_price' => 0,
+    ], $attributes);
+}
+
+function channelFeeSale(array $payload = []): array
+{
+    return app(SellingService::class)->calculate(array_merge([
+        'friend_price' => false,
+        'payment_method_id' => PaymentMethod::first()->id,
+        'payed_money' => 0,
+        'products' => [['product_id' => test()->product->id, 'qty' => 1]],
+    ], $payload));
+}
+
+test('gofood is a delivery channel with its own label', function () {
+    expect(SalesChannel::GoFood->label())->toBe('GoFood')
+        ->and(SalesChannel::GoFood->isDelivery())->toBeTrue()
+        ->and(SalesChannel::options())->toHaveKey('gofood');
+});
+
+test('a stored grabfood row still casts to GrabFood after gofood is added', function () {
+    $selling = Selling::factory()->create(channelSellingRow(['channel' => 'grabfood']));
+
+    expect($selling->fresh()->channel)->toBe(SalesChannel::GrabFood);
+});
+
+test('the channel setting page saves percent, fixed and vat', function () {
+    Livewire::test(ChannelSetting::class)
+        ->assertOk()
+        ->fillForm([
+            'ppn' => 11,
+            'channels.gofood.percent' => 20,
+            'channels.gofood.fixed' => 1000,
+        ])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $settings = app(ChannelFeeSettings::class);
+
+    expect($settings->percent(SalesChannel::GoFood))->toBe(20.0)
+        ->and($settings->fixed(SalesChannel::GoFood))->toBe(1000.0)
+        ->and($settings->ppn())->toBe(11.0);
+});
+
+test('a channel without settings charges no fee', function () {
+    $totals = channelFeeSale(['channel' => SalesChannel::GoFood->value]);
+
+    expect($totals['fee'])->toBe(0.0);
+});
+
+test('the fee is percent plus fixed plus vat, so the effective rate moves with the cart', function (float $price, float $expected) {
+    $settings = app(ChannelFeeSettings::class);
+    $settings->percent(SalesChannel::GoFood);
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
+    Setting::set(ChannelFeeSettings::fixedKey(SalesChannel::GoFood), 1000);
+    Setting::set(ChannelFeeSettings::PPN_KEY, 11);
+
+    expect($settings->feeFor(SalesChannel::GoFood, $price))->toBe($expected);
+})->with([
+    [50000.0, 12100.0],
+    [30000.0, 7660.0],
+]);
+
+test('vat zero changes nothing', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
+    Setting::set(ChannelFeeSettings::fixedKey(SalesChannel::GoFood), 1000);
+    Setting::set(ChannelFeeSettings::PPN_KEY, 0);
+
+    expect(app(ChannelFeeSettings::class)->feeFor(SalesChannel::GoFood, 50000.0))->toBe(11000.0);
+});
+
+test('the settings feed the sale and the nominal fee is stored', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
+    Setting::set(ChannelFeeSettings::fixedKey(SalesChannel::GoFood), 1000);
+    Setting::set(ChannelFeeSettings::PPN_KEY, 11);
+
+    $totals = channelFeeSale(['channel' => SalesChannel::GoFood->value]);
+
+    expect($totals['fee'])->toBe(12100.0)
+        ->and($totals['fee_percent'])->toBe(20.0);
+});
+
+test('a cashier-supplied nominal wins over the formula', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
+
+    $totals = channelFeeSale(['channel' => SalesChannel::GoFood->value, 'fee' => 7777]);
+
+    expect($totals['fee'])->toBe(7777.0);
+});
+
+test('a fee above the normal total is refused', function () {
+    $validator = validator(['fee' => 60000], []);
+    app(SellingService::class)->validateTotals($validator, [
+        'friend_price' => false,
+        'payment_method_id' => PaymentMethod::first()->id,
+        'payed_money' => 50000,
+        'channel' => SalesChannel::GoFood->value,
+        'fee' => 60000,
+        'products' => [['product_id' => $this->product->id, 'qty' => 1]],
+    ]);
+
+    expect($validator->errors()->has('fee'))->toBeTrue();
+});
+
+test('a friend price sale still computes the fee from the normal total', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
+
+    $totals = channelFeeSale([
+        'channel' => SalesChannel::GoFood->value,
+        'friend_price' => true,
+        'total_price' => 20000,
+        'note' => 'family',
+    ]);
+
+    expect($totals['amount_due'])->toBe(20000.0)
+        ->and($totals['fee'])->toBe(10000.0);
+});
+
+test('a gofood sale is a delivery sale: kept out of the expected cash and listed per channel', function () {
+    $method = PaymentMethod::first();
+    CashDrawer::create(['cash' => 0, 'opened_by' => $this->user->getKey()]);
+
+    Selling::factory()->create(channelSellingRow([
+        'cash_drawer_id' => CashDrawer::lastOpened()->first()->getKey(),
+        'channel' => 'gofood',
+        'fee' => 5000,
+    ]));
+
+    $summary = app(CashDrawerService::class)->summary(CashDrawer::lastOpened()->first());
+
+    expect($summary['cash_sales'])->toBe(0.0)
+        ->and(collect($summary['channels'])->keyBy('channel')->get('gofood')['name'])->toBe('GoFood')
+        ->and(collect($summary['channels'])->keyBy('channel')->get('gofood')['fee'])->toEqual(5000.0);
+});
+
+test('gofood is selectable at the till and prefills the shop rate', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
+    Setting::set(ChannelFeeSettings::fixedKey(SalesChannel::GoFood), 1000);
+
+    require_once __DIR__.'/Livewire/Pos/helpers.php';
+
+    CartItem::factory()->create([
+        'user_id' => $this->user->id,
+        'product_id' => $this->product->id,
+        'qty' => 1,
+        'price' => 50000,
+        'discount_price' => 0,
+    ]);
+
+    $page = posPage()->call('selectChannel', SalesChannel::GoFood->value);
+
+    expect($page->get('order.fee_percent'))->toBe(20.0)
+        ->and($page->get('order.fee_fixed'))->toBe(1000.0)
+        ->and($page->get('totals.fee'))->toBe(11000.0);
+});

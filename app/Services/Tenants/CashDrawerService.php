@@ -2,6 +2,7 @@
 
 namespace App\Services\Tenants;
 
+use App\Enums\SalesChannel;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Selling;
@@ -13,6 +14,10 @@ class CashDrawerService
      * Totals for one shift. Money is what was actually received for each paid
      * sale (payed money minus change), grouped by payment method; the cash
      * methods are what should be in the drawer on top of the opening cash.
+     *
+     * A delivery channel's money never reaches the till — the platform settles
+     * to the bank days later — so those sales are left out of the expected cash
+     * whatever payment method was picked, and listed per channel instead.
      */
     public function summary(CashDrawer $cashDrawer): array
     {
@@ -23,7 +28,10 @@ class CashDrawerService
             ->isPaid()
             ->get();
 
-        $paymentMethods = $sellings
+        $payments = $sellings->reject(fn (Selling $selling): bool => $this->isDelivery($selling));
+        $delivery = $sellings->filter(fn (Selling $selling): bool => $this->isDelivery($selling));
+
+        $paymentMethods = $payments
             ->groupBy('payment_method_id')
             ->map(function (Collection $group): array {
                 /** @var ?PaymentMethod $method */
@@ -35,6 +43,21 @@ class CashDrawerService
                     'is_cash' => $this->isCash($method),
                     'count' => $group->count(),
                     'total' => $group->sum(fn (Selling $selling): float => $this->received($selling)),
+                ];
+            })
+            ->values();
+
+        $channels = $delivery
+            ->groupBy(fn (Selling $selling): string => $selling->channel?->value ?? SalesChannel::Direct->value)
+            ->map(function (Collection $group, string $channel): array {
+                $case = SalesChannel::tryFrom($channel);
+
+                return [
+                    'channel' => $channel,
+                    'name' => $case?->label() ?? $channel,
+                    'count' => $group->count(),
+                    'total' => $group->sum(fn (Selling $selling): float => $this->received($selling)),
+                    'fee' => $group->sum(fn (Selling $selling): float => (float) ($selling->fee ?? 0)),
                 ];
             })
             ->values();
@@ -56,9 +79,15 @@ class CashDrawerService
             'counted_cash' => $countedCash,
             'difference' => $countedCash !== null ? $countedCash - $expectedCash : null,
             'sales_count' => $sellings->count(),
-            'sales_total' => (float) $paymentMethods->sum('total'),
+            'sales_total' => (float) $paymentMethods->sum('total') + (float) $channels->sum('total'),
             'payment_methods' => $paymentMethods->all(),
+            'channels' => $channels->all(),
         ];
+    }
+
+    private function isDelivery(Selling $selling): bool
+    {
+        return $selling->channel?->isDelivery() ?? false;
     }
 
     private function received(Selling $selling): float

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Resources;
 
+use App\Enums\SalesChannel;
 use App\Features\ProductInitialPrice;
 use App\Filament\Tenant\Resources\SellingResource\Pages;
 use App\Models\Tenants\Profile;
@@ -59,6 +60,20 @@ class SellingResource extends Resource
                 TextColumn::make('date')
                     ->dateTime(timezone: Profile::get()->timezone)
                     ->translateLabel(),
+                TextColumn::make('channel')
+                    ->translateLabel()
+                    ->badge()
+                    ->toggleable()
+                    ->placeholder(__('Direct sale'))
+                    ->formatStateUsing(fn ($state): string => ($state instanceof SalesChannel ? $state : SalesChannel::tryFrom((string) $state))?->label() ?? '-'),
+                TextColumn::make('fee')
+                    ->translateLabel()
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->money(Setting::get('currency', 'IDR')),
+                TextColumn::make('net_total_price')
+                    ->translateLabel()
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->money(Setting::get('currency', 'IDR')),
                 TextColumn::make('grand_total_price')
                     ->translateLabel()
                     ->sortable()
