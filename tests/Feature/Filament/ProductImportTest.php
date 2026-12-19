@@ -199,3 +199,38 @@ test('a row without a unit falls back to PCS instead of failing the not-null col
 
     expect($product->unit)->toBe('PCS');
 });
+
+test('re-importing leaves the stock of an existing product alone', function () {
+    runImport([productRow(['stock' => 10])]);
+    runImport([productRow(['stock' => 99, 'selling_price' => 4500])]);
+
+    $product = Product::where('sku', 'KOPI-1')->firstOrFail();
+
+    expect((int) $product->stock)->toBe(10)
+        ->and((float) $product->selling_price)->toBe(4500.0);
+});
+
+test('an imported barcode keeps the secondary codes the product already has', function () {
+    runImport([productRow(['barcode' => '8991234567890'])]);
+
+    $product = Product::where('sku', 'KOPI-1')->firstOrFail();
+    $product->barcodes()->create(['code' => 'SECONDARY-1', 'type' => 'secondary', 'is_active' => true]);
+
+    runImport([productRow(['barcode' => '8991234567890', 'selling_price' => 4500])]);
+
+    $codes = $product->barcodes()->pluck('code')->all();
+
+    expect($codes)->toHaveCount(2)
+        ->and($codes)->toContain('8991234567890')
+        ->and($codes)->toContain('SECONDARY-1');
+});
+
+test('re-importing the same unit updates the price unit instead of duplicating it', function () {
+    runImport([productRow(['other_price' => '25000,dus,12'])]);
+    runImport([productRow(['other_price' => '30000,dus,12'])]);
+
+    $product = Product::where('sku', 'KOPI-1')->firstOrFail();
+
+    expect($product->priceUnits()->count())->toBe(1)
+        ->and((float) $product->priceUnits()->first()->selling_price)->toBe(30000.0);
+});
