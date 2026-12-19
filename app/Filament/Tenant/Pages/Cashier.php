@@ -104,6 +104,9 @@ class Cashier extends Page implements HasForms, HasTable
 
     public function mount()
     {
+        $this->channel = SalesChannel::Direct->value;
+        $this->feePercent = null;
+
         $this->about = About::first() ?? null;
 
         $this->tax = (float) Setting::get('default_tax', 0);

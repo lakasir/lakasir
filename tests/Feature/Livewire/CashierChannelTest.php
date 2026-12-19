@@ -57,6 +57,17 @@ test('the cashier stores the channel and the fee of a delivery order', function 
         ->and((float) $selling->total_price)->toBe(20000.0);
 });
 
+test('the selected channel does not survive a completed sale', function () {
+    $this->cashier
+        ->set('channel', SalesChannel::GrabFood->value)
+        ->set('feePercent', 20)
+        ->call('proceedThePayment')
+        ->assertHasNoErrors();
+
+    expect($this->cashier->get('channel'))->toBe(SalesChannel::Direct->value)
+        ->and($this->cashier->get('feePercent'))->toBeNull();
+});
+
 test('the cashier stores no fee on a direct sale even when the field still holds one', function () {
     $this->cashier
         ->set('channel', SalesChannel::Direct->value)
