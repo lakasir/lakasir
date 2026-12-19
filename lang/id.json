@@ -731,5 +731,9 @@
     "Fixed fee per order": "Biaya tetap per pesanan",
     "The fee cannot be more than the total.": "Biaya tidak boleh melebihi total.",
     "Channel Setting": "Pengaturan Channel",
-    "Received": "Diterima"
+    "Received": "Diterima",
+    "Imported :count product(s).": "Berhasil mengimpor :count produk.",
+    ":count row(s) failed and can be downloaded.": ":count baris gagal dan bisa diunduh.",
+    "The import has no user, so its company is unknown.": "Impor ini tidak punya pengguna, jadi tokonya tidak diketahui.",
+    "The importing user belongs to no company.": "Pengguna yang mengimpor tidak tergabung di toko mana pun."
 }
