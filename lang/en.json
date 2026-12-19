@@ -720,5 +720,7 @@
     "Fixed fee per order": "Fixed fee per order",
     "The fee cannot be more than the total.": "The fee cannot be more than the total.",
     "Channel Setting": "Channel Setting",
-    "Received": "Received"
+    "Received": "Received",
+    "Purchasing History": "Purchasing History",
+    "Purchasing amount": "Purchasing amount"
 }
