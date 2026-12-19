@@ -4,7 +4,6 @@ namespace App\Filament\Imports;
 
 use App\Models\Company;
 use App\Models\Tenants\Category;
-use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Product;
 use Filament\Actions\Imports\ImportColumn;
 use Filament\Actions\Imports\Importer;
@@ -128,16 +127,21 @@ class ProductImporter extends Importer
 
     public function fillRecord(): void
     {
-        $this->record->fill([
+        $attributes = [
             'name' => $this->data['name'],
             'category_id' => $this->data['category_id'],
             'sku' => $this->data['sku'] ?? null,
             'unit' => $this->data['unit'] ?? 'PCS',
-            'stock' => $this->data['stock'] ?? 0,
             'initial_price' => $this->data['initial_price'] ?? 0,
             'selling_price' => $this->data['selling_price'] ?? 0,
             'type' => $this->data['type'] ?? 'product',
-        ]);
+        ];
+
+        if (! $this->record->exists) {
+            $attributes['stock'] = $this->data['stock'] ?? 0;
+        }
+
+        $this->record->fill($attributes);
     }
 
     public function afterSave(): void
@@ -168,7 +172,9 @@ class ProductImporter extends Importer
 
     /**
      * The observer gives every new product a fallback barcode. An imported
-     * code replaces it so a scan finds one code, not two.
+     * code replaces that fallback, so a scan finds one code and not two. Any
+     * other code the product already carries is kept: a product may hold
+     * several scan codes, and an import is not the place to drop them.
      */
     private function syncBarcode(): void
     {
@@ -181,7 +187,10 @@ class ProductImporter extends Importer
         /** @var Product $product */
         $product = $this->record;
 
-        $product->barcodes()->where('code', '!=', $barcode)->delete();
+        $product->barcodes()
+            ->where('description', __('Auto-generated code'))
+            ->where('code', '!=', $barcode)
+            ->delete();
 
         $product->barcodes()->updateOrCreate(
             ['code' => $barcode],
@@ -196,6 +205,8 @@ class ProductImporter extends Importer
     /**
      * `other_price` is a single cell holding price, unit and stock separated by
      * commas. A short cell is skipped instead of raising an undefined index.
+     * A unit the product already has is updated, so re-importing the same file
+     * does not pile up duplicate unit choices.
      */
     private function syncOtherPrice(): void
     {
@@ -218,15 +229,15 @@ class ProductImporter extends Importer
             return;
         }
 
-        $priceUnit = new PriceUnit;
-        $priceUnit->fill([
-            'selling_price' => $price,
-            'unit' => $unit,
-            'stock' => is_numeric($stock) ? $stock : 1,
-        ]);
+        /** @var Product $product */
+        $product = $this->record;
 
-        $priceUnit->product()->associate($this->record);
-
-        $priceUnit->save();
+        $product->priceUnits()->updateOrCreate(
+            ['unit' => $unit],
+            [
+                'selling_price' => $price,
+                'stock' => is_numeric($stock) ? $stock : 1,
+            ],
+        );
     }
 }
