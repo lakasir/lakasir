@@ -18,6 +18,10 @@ class Update extends Page
 
     public static function canAccess(): bool
     {
+        if (config('app.hosted')) {
+            return false;
+        }
+
         return can('can update app');
     }
 
@@ -54,6 +58,15 @@ class Update extends Page
 
     public function updateApp()
     {
+        if (config('app.hosted')) {
+            Notification::make()
+                ->danger()
+                ->title(__('Updates are managed for you on this hosted shop'))
+                ->send();
+
+            return;
+        }
+
         if (! can('can update app')) {
             Notification::make()
                 ->danger()
@@ -94,6 +107,15 @@ class Update extends Page
 
     public function restoreApp(AppUpdateService $appUpdateService)
     {
+        if (config('app.hosted')) {
+            Notification::make()
+                ->danger()
+                ->title(__('Updates are managed for you on this hosted shop'))
+                ->send();
+
+            return;
+        }
+
         if (! can('can update app')) {
             Notification::make()
                 ->danger()

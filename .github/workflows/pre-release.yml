@@ -1,13 +1,18 @@
-name: 🚀 Lakasir Pre-release with Versioned Zip
+name: Release
 
 on:
   push:
     tags:
-      - '[0-9]+.[0-9]+.[0-9]+*'
+      - '[0-9]*.*.*'
+      - 'v[0-9]*.*.*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build-and-release:
-    name: Build and Pre-release
+  build:
+    name: Build release archives
     runs-on: ubuntu-latest
 
     services:
@@ -27,92 +32,327 @@ jobs:
           --health-retries=5
 
     steps:
-      - name: ⬇️ Checkout code
-        uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: 🧰 Setup PHP
+      - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
+          extensions: zip, dom, mbstring, gd, pdo_mysql, bcmath, fileinfo
           tools: composer
+          coverage: none
 
-      - name: 🛠️ Setup .env for pipeline
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Prepare build environment
         run: |
-          cp .env.example .env
-          echo "DB_CONNECTION=mysql" >> .env
-          echo "DB_HOST=127.0.0.1" >> .env
-          echo "DB_PORT=3306" >> .env
-          echo "DB_DATABASE=lakasir" >> .env
-          echo "DB_USERNAME=lakasir" >> .env
-          echo "DB_PASSWORD=secret" >> .env
-          echo "APP_KEY=base64:$(php -r 'echo base64_encode(random_bytes(32));')" >> .env
+          set -euo pipefail
+          cat > .env <<ENV
+          APP_NAME=Lakasir
+          APP_ENV=production
+          APP_DEBUG=false
+          APP_KEY=base64:$(php -r 'echo base64_encode(random_bytes(32));')
+          APP_URL=http://localhost
+          LOG_CHANNEL=stack
+          LOG_LEVEL=error
+          DB_CONNECTION=mysql
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_DATABASE=lakasir
+          DB_USERNAME=lakasir
+          DB_PASSWORD=secret
+          CACHE_DRIVER=array
+          SESSION_DRIVER=file
+          QUEUE_CONNECTION=sync
+          FILESYSTEM_DISK=local
+          UPLOAD_DISK=public
+          TMP_DISK=tmp
+          ENV
 
-      - name: 📦 Install PHP dependencies
-        run: composer install --optimize-autoloader --no-scripts
+      - name: Install PHP dependencies
+        run: composer install --no-dev --optimize-autoloader --no-scripts --no-interaction --prefer-dist
 
-      - name: ⚙️ Run artisan setup
-        env:
-          CACHE_DRIVER: array
+      - name: Migrate the build database
+        run: php artisan migrate --force
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Publish package assets
         run: |
-          php artisan migrate --force
           php artisan filament:assets
           php artisan livewire:publish --assets
 
-      - name: 📥 Install Node.js
-        uses: actions/setup-node@v3
+      - name: Normalise version
+        run: echo "${GITHUB_REF_NAME#v}" > version.txt
+
+      - name: Build archives
+        run: |
+          bash scripts/build-release.sh standard
+          bash scripts/build-release.sh shared
+
+      - name: Upload archives
+        uses: actions/upload-artifact@v4
         with:
-          node-version: '20'
+          name: release-archives
+          path: dist/lakasir-*.zip
+          if-no-files-found: error
+          retention-days: 5
 
-      - name: 📦 Install JS dependencies
-        run: npm install
+  smoke-shared:
+    name: Smoke test the shared-hosting archive
+    needs: build
+    runs-on: ubuntu-latest
 
-      - name: 🛠️ Build frontend assets
-        run: npm run build
+    services:
+      mysql:
+        image: mysql:8.0
+        ports:
+          - 3306:3306
+        env:
+          MYSQL_DATABASE: lakasir
+          MYSQL_USER: lakasir
+          MYSQL_PASSWORD: secret
+          MYSQL_ROOT_PASSWORD: root
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
 
-      - name: 📝 Create version.txt
+    steps:
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip, dom, mbstring, gd, pdo_mysql, bcmath, fileinfo
+          coverage: none
+
+      - name: Download archives
+        uses: actions/download-artifact@v4
+        with:
+          name: release-archives
+          path: dist
+
+      - name: Install the shared archive
         run: |
-          VERSION=${GITHUB_REF#refs/tags/}
-          echo "$VERSION" > version.txt
+          set -euo pipefail
 
-      - name: 📝 Add changelog header
+          ARCHIVE="$(ls dist/lakasir-*-shared-hosting.zip | head -n1)"
+
+          HOST="$RUNNER_TEMP/host"
+          rm -rf "$HOST"
+          mkdir -p "$HOST"
+          unzip -q "$ARCHIVE" -d "$HOST"
+
+          cat > "$HOST/lakasir_app/.env" <<ENV
+          APP_NAME=Lakasir
+          APP_ENV=production
+          APP_KEY=
+          APP_DEBUG=true
+          APP_URL=http://127.0.0.1:8080
+          LOG_CHANNEL=stack
+          LOG_LEVEL=debug
+          DB_CONNECTION=mysql
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_DATABASE=lakasir
+          DB_USERNAME=lakasir
+          DB_PASSWORD=secret
+          CACHE_DRIVER=file
+          SESSION_DRIVER=file
+          QUEUE_CONNECTION=sync
+          FILESYSTEM_DISK=local
+          UPLOAD_DISK=public
+          TMP_DISK=tmp
+          PUBLIC_PATH=$HOST/public_html
+          ENV
+
+          cd "$HOST/lakasir_app"
+          php artisan key:generate --force
+          php artisan migrate --force
+          php artisan db:seed --class=UserSeeder --force
+          php artisan db:seed --class=PermissionSeeder --force
+
+          mkdir -p storage/app/public/smoke storage/app/tmp/smoke
+          echo 'shared-hosting-smoke' > storage/app/public/smoke/hello.txt
+          cp -r "$HOST/public_html/storage" "$RUNNER_TEMP/passthrough-storage"
+
+      - name: Serve through a storage symlink
         run: |
-          VERSION=${GITHUB_REF#refs/tags/}
-          TODAY=$(date +'%Y-%m-%d')
-          echo "## [${VERSION}] - ${TODAY}" > changelog-header.md
-          echo "" >> changelog-header.md
-          if [ -f CHANGELOG.md ]; then
-            cat CHANGELOG.md >> changelog-header.md
-          fi
-          mv changelog-header.md CHANGELOG.md
+          set -euo pipefail
 
-      - name: 📁 Prepare standard release zip
+          HOST="$RUNNER_TEMP/host"
+          rm -rf "$HOST/public_html/storage"
+          ln -s ../lakasir_app/storage/app/public "$HOST/public_html/storage"
+
+          cat > "$RUNNER_TEMP/router.php" <<'PHP'
+          <?php
+
+          $docroot = rtrim(__DIR__.'/host/public_html', '/');
+          $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+
+          if (is_file($docroot.$path)) {
+              return false;
+          }
+
+          if (preg_match('#^/(storage|tmp)/#', $path, $matches) === 1) {
+              require $docroot.'/'.$matches[1].'/index.php';
+
+              return true;
+          }
+
+          require $docroot.'/index.php';
+
+          return true;
+          PHP
+
+          php -S 127.0.0.1:8080 -t "$HOST/public_html" "$RUNNER_TEMP/router.php" > "$RUNNER_TEMP/server.log" 2>&1 &
+          echo "SERVER_PID=$!" >> "$GITHUB_ENV"
+
+          for _ in $(seq 1 30); do
+              if curl -fsS -o /dev/null http://127.0.0.1:8080/member/login; then
+                  break
+              fi
+              sleep 1
+          done
+
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/build/manifest.json)" = "200"
+          root_status="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)"
+          test "$root_status" = "200" -o "$root_status" = "302"
+          curl -fsS -o "$RUNNER_TEMP/login.html" http://127.0.0.1:8080/member/login
+          grep -qi lakasir "$RUNNER_TEMP/login.html"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/storage/smoke/hello.txt)" = "200"
+          test "$(curl -s http://127.0.0.1:8080/storage/smoke/hello.txt)" = "shared-hosting-smoke"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/install.php)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/install.php?token=wrong')" = "404"
+          test ! -s "$HOST/lakasir_app/storage/logs/laravel.log"
+
+      - name: Serve through the PHP passthrough
         run: |
-          VERSION=${GITHUB_REF#refs/tags/}
-          mkdir release
-          rsync -av --progress ./ ./release \
-            --exclude .git \
-            --exclude .github \
-            --exclude node_modules \
-            --exclude tests \
-            --exclude storage/logs \
-            --exclude storage/framework/cache \
-            --exclude vendor/bin
-          cp version.txt release/version.txt
-          cp .env.example release/.env.example
+          set -euo pipefail
 
-          cd release
-          zip -r ../lakasir-${VERSION}.zip ./*
-        shell: bash
+          HOST="$RUNNER_TEMP/host"
+          rm -f "$HOST/public_html/storage"
+          cp -r "$RUNNER_TEMP/passthrough-storage" "$HOST/public_html/storage"
 
-      - name: 🚀 Create GitHub Pre-release with ZIP
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/storage/smoke/hello.txt)" = "200"
+          test "$(curl -s http://127.0.0.1:8080/storage/smoke/hello.txt)" = "shared-hosting-smoke"
+          test "$(curl --path-as-is -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/storage/../lakasir_app/.env)" != "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/storage/missing.png)" = "404"
+          test ! -s "$HOST/lakasir_app/storage/logs/laravel.log"
+
+      - name: Update the install in place
+        run: |
+          set -euo pipefail
+
+          NEW_VERSION=99.0.0
+          HOST="$RUNNER_TEMP/host"
+          SERVE="$RUNNER_TEMP/serve"
+          CURRENT_VERSION="$(basename "$(ls dist/lakasir-*-shared-hosting.zip | head -n1)" | sed -e 's/^lakasir-//' -e 's/-shared-hosting\.zip$//')"
+
+          rm -rf "$SERVE"
+          mkdir -p "$SERVE"
+
+          bump() {
+              local archive="$1"
+              local version_file="$2"
+              local marker="$3"
+              local output="$4"
+              local work
+              work="$(mktemp -d)"
+
+              unzip -q "$archive" -d "$work"
+              printf '%s\n' "$NEW_VERSION" > "$work/$version_file"
+              mkdir -p "$(dirname "$work/$marker")"
+              printf '%s\n' "$NEW_VERSION" > "$work/$marker"
+              (cd "$work" && find . | sort | zip -qX "$output" -@)
+              rm -rf "$work"
+          }
+
+          bump "dist/lakasir-$CURRENT_VERSION.zip" 'version.txt' 'public/build/smoke-marker.txt' "$SERVE/lakasir-$NEW_VERSION.zip"
+          bump "dist/lakasir-$CURRENT_VERSION-shared-hosting.zip" 'lakasir_app/version.txt' 'public_html/build/smoke-marker.txt' "$SERVE/lakasir-$NEW_VERSION-shared-hosting.zip"
+
+          standard_size="$(stat -c%s "$SERVE/lakasir-$NEW_VERSION.zip")"
+          shared_size="$(stat -c%s "$SERVE/lakasir-$NEW_VERSION-shared-hosting.zip")"
+          standard_digest="$(sha256sum "$SERVE/lakasir-$NEW_VERSION.zip" | cut -d' ' -f1)"
+          shared_digest="$(sha256sum "$SERVE/lakasir-$NEW_VERSION-shared-hosting.zip" | cut -d' ' -f1)"
+
+          cat > "$SERVE/release.json" <<JSON
+          {
+            "tag_name": "v$NEW_VERSION",
+            "name": "v$NEW_VERSION",
+            "body": "smoke",
+            "assets": [
+              {
+                "name": "lakasir-$NEW_VERSION.zip",
+                "browser_download_url": "http://127.0.0.1:8099/lakasir-$NEW_VERSION.zip",
+                "size": $standard_size,
+                "digest": "sha256:$standard_digest"
+              },
+              {
+                "name": "lakasir-$NEW_VERSION-shared-hosting.zip",
+                "browser_download_url": "http://127.0.0.1:8099/lakasir-$NEW_VERSION-shared-hosting.zip",
+                "size": $shared_size,
+                "digest": "sha256:$shared_digest"
+              }
+            ]
+          }
+          JSON
+
+          php -S 127.0.0.1:8099 -t "$SERVE" > "$RUNNER_TEMP/release-server.log" 2>&1 &
+
+          env_hash="$(sha256sum "$HOST/lakasir_app/.env" | cut -d' ' -f1)"
+
+          cd "$HOST/lakasir_app"
+          UPDATER_URL=http://127.0.0.1:8099/release.json php artisan app:update --no-interaction
+
+          test "$(cat "$HOST/lakasir_app/version.txt")" = "$NEW_VERSION"
+          test "$(sha256sum "$HOST/lakasir_app/.env" | cut -d' ' -f1)" = "$env_hash"
+          test -f "$HOST/public_html/build/smoke-marker.txt"
+          test "$(cat "$HOST/lakasir_app/storage/app/public/smoke/hello.txt")" = "shared-hosting-smoke"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/member/login)" = "200"
+          test ! -s "$HOST/lakasir_app/storage/logs/laravel.log"
+
+      - name: Report failure logs
+        if: failure()
+        run: |
+          echo "=== laravel.log ==="
+          cat "$RUNNER_TEMP/host/lakasir_app/storage/logs/laravel.log" 2>/dev/null || true
+          echo "=== server.log ==="
+          cat "$RUNNER_TEMP/server.log" 2>/dev/null || true
+
+  release:
+    name: Publish release
+    needs: [build, smoke-shared]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download archives
+        uses: actions/download-artifact@v4
+        with:
+          name: release-archives
+          path: dist
+
+      - name: Publish
         uses: softprops/action-gh-release@v2
         with:
           name: ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
-          body: ${{ steps.generate_notes.outputs.result }}
-          prerelease: true
-          files: lakasir-${{ github.ref_name }}.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          files: dist/lakasir-*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

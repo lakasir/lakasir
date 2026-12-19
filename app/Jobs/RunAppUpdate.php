@@ -26,17 +26,29 @@ class RunAppUpdate implements ShouldQueue
 
     public function handle(): void
     {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+
         $appendLog = function (string $line) {
             $logKey = $this->logKey;
             Cache::put($logKey, Cache::get($logKey, '').$line."\n", 3600);
         };
 
+        $stage = 'starting';
+
         try {
             $appUpdateService = new AppUpdateService($appendLog);
+
+            $stage = 'backup';
+            $appendLog('📦 Stage: '.$stage);
             $appUpdateService->backupApp();
+
+            $stage = 'download and install';
+            $appendLog('⬇️ Stage: '.$stage);
             $appUpdateService->update();
         } catch (\Throwable $e) {
-            $appendLog('❌ Update failed: '.$e->getMessage());
+            $appendLog('❌ Update failed during '.$stage.': '.$e->getMessage());
         }
     }
 }
