@@ -45,6 +45,11 @@ class CashDrawer extends Model
         return $this->hasMany(Selling::class);
     }
 
+    public function movements(): HasMany
+    {
+        return $this->hasMany(CashMovement::class);
+    }
+
     public function scopeToday()
     {
         return $this->whereDate('created_at', now());

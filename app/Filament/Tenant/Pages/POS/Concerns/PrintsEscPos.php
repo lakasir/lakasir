@@ -157,6 +157,8 @@ trait PrintsEscPos
 
         $rows[] = $this->escposPair(__('Starting cash'), price_format((float) $report['opening_cash']));
         $rows[] = $this->escposPair(__('Cash sales'), price_format((float) $report['cash_sales']));
+        $rows[] = $this->escposPair(__('Cash in'), price_format((float) $report['cash_in']));
+        $rows[] = $this->escposPair(__('Cash out'), '-'.price_format((float) $report['cash_out']));
         $rows[] = $this->escposPair(__('Expected cash'), price_format((float) $report['expected_cash']));
         $rows[] = $this->escposPair(
             __('Counted cash'),
@@ -166,6 +168,17 @@ trait PrintsEscPos
             $rows[] = $this->escposPair(__('Difference'), $this->shiftSignedMoney((float) $report['difference']));
         }
         $rows[] = ['t' => 'rule'];
+
+        if (count($report['movements'])) {
+            $rows[] = ['t' => 'text', 'text' => __('Cash in / out')];
+            foreach ($report['movements'] as $movement) {
+                $rows[] = $this->escposPair(
+                    (string) $movement['reason'],
+                    ($movement['type'] === 'out' ? '-' : '+').price_format((float) $movement['amount']),
+                );
+            }
+            $rows[] = ['t' => 'rule'];
+        }
 
         $rows[] = $this->escposPair(__('Number of sales'), (string) $report['sales_count']);
         $rows[] = $this->escposPair(__('Sales total'), price_format((float) $report['sales_total']));

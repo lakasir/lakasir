@@ -141,6 +141,14 @@ class CashDrawerResource extends Resource
                 ->label(__('Cash sales'))
                 ->state(fn (CashDrawer $record): float => app(CashDrawerService::class)->summary($record)['cash_sales'])
                 ->money(fn (): string => Setting::get('currency', 'IDR')),
+            TextEntry::make('cash_in')
+                ->label(__('Cash in'))
+                ->state(fn (CashDrawer $record): float => app(CashDrawerService::class)->summary($record)['cash_in'])
+                ->money(fn (): string => Setting::get('currency', 'IDR')),
+            TextEntry::make('cash_out')
+                ->label(__('Cash out'))
+                ->state(fn (CashDrawer $record): float => app(CashDrawerService::class)->summary($record)['cash_out'])
+                ->money(fn (): string => Setting::get('currency', 'IDR')),
             TextEntry::make('expected_cash')
                 ->label(__('Expected cash'))
                 ->state(fn (CashDrawer $record): float => app(CashDrawerService::class)->summary($record)['expected_cash'])

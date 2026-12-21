@@ -734,5 +734,13 @@
     "Opened at :time, open for :hours hours.": "Opened at :time, open for :hours hours.",
     "Keep open": "Keep open",
     "Need a moment longer?": "Need a moment longer?",
-    ":count minute|:count minutes": ":count minute|:count minutes"
+    ":count minute|:count minutes": ":count minute|:count minutes",
+    "Cash in": "Cash in",
+    "Cash out": "Cash out",
+    "Cash in / out": "Cash in / out",
+    "Cash movement recorded": "Cash movement recorded",
+    "Cash can only be moved while the shift is open.": "Cash can only be moved while the shift is open.",
+    "e.g. parking, drinking water": "e.g. parking, drinking water",
+    "Time": "Time",
+    "Recorded by": "Recorded by"
 }
