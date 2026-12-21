@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Tenant\Resources\CashDrawerResource\Pages\ViewCashDrawer;
+use App\Filament\Tenant\Resources\CashDrawerResource\RelationManagers\MovementsRelationManager;
 use App\Filament\Tenant\Resources\CashDrawerResource\RelationManagers\SellingsRelationManager;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\Selling;
@@ -49,8 +50,9 @@ test('the cash drawer view page offers the transaction history tab', function ()
         ->instance()
         ->getRelationManagers();
 
-    expect($managers)->toHaveCount(1)
-        ->and($managers[0]->relationManager)->toBe(SellingsRelationManager::class)
+    expect($managers)->toHaveCount(2)
+        ->and($managers[0]->relationManager)->toBe(MovementsRelationManager::class)
+        ->and($managers[1]->relationManager)->toBe(SellingsRelationManager::class)
         ->and(SellingsRelationManager::getTitle($drawer, ViewCashDrawer::class))->toBe('Transaction History');
 });
 

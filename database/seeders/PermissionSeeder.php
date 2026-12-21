@@ -73,7 +73,7 @@ class PermissionSeeder extends Seeder
                     ],
                     'cash drawer' => [
                         'permission' => [
-                            'open', 'enable', 'close',
+                            'open', 'enable', 'close', 'movement',
                         ],
                         'guard' => ['web', 'sanctum'],
                     ],

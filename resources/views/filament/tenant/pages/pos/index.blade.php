@@ -5,7 +5,8 @@
     cart/pane, cart/screen, cart/total-bar,  EditsOrder
     cart/sheets
     payment/flow                              TakesPayment
-    shift/gate, shift/close, shift/report    ManagesShift
+    shift/gate, shift/close, shift/report,   ManagesShift
+    shift/movement
     history/index, receipt/print             BrowsesHistory
 
   UI state lives in the root x-data and is visible to every partial:
@@ -104,6 +105,12 @@
           @click="open = false; screen = 'history'; $wire.openHistory()">
           {{ __('Sales history') }}
         </button>
+        @if ($this->canMoveCash())
+          <button type="button" class="block w-full px-4 py-2 text-left hover:bg-pos-fill"
+            @click="open = false; sheet = 'cash-movement'" data-test="pos-cash-movement">
+            {{ __('Cash in / out') }}
+          </button>
+        @endif
         @if ($this->canCloseShift())
           <button type="button" class="block w-full px-4 py-2 text-left hover:bg-pos-fill"
             @click="open = false; screen = 'close-shift'; $wire.startCloseShift()">
@@ -152,6 +159,9 @@
     </div>
 
     @include('filament.tenant.pages.pos.catalog.sheets')
+    @if ($this->canMoveCash())
+      @include('filament.tenant.pages.pos.shift.movement')
+    @endif
     @include('filament.tenant.pages.pos.cart.sheets')
     @include('filament.tenant.pages.pos.payment.flow')
   @endif

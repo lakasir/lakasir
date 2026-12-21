@@ -2,11 +2,17 @@
 
 namespace App\Services\Tenants;
 
+use App\Enums\CashMovementType;
 use App\Enums\SalesChannel;
 use App\Models\Tenants\CashDrawer;
+use App\Models\Tenants\CashMovement;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Selling;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CashDrawerService
 {
@@ -18,6 +24,9 @@ class CashDrawerService
      * A delivery channel's money never reaches the till — the platform settles
      * to the bank days later — so those sales are left out of the expected cash
      * whatever payment method was picked, and listed per channel instead.
+     *
+     * Cash put in or taken out of the till during the shift (movements) moves
+     * the expected cash too, so a paid-out parking fee does not read as short.
      */
     public function summary(CashDrawer $cashDrawer): array
     {
@@ -62,9 +71,13 @@ class CashDrawerService
             })
             ->values();
 
+        $movements = $cashDrawer->movements()->with('createdBy')->oldest()->get();
+        $cashIn = (float) $movements->where('type', CashMovementType::In)->sum('amount');
+        $cashOut = (float) $movements->where('type', CashMovementType::Out)->sum('amount');
+
         $openingCash = (float) $cashDrawer->cash;
         $cashSales = (float) $paymentMethods->where('is_cash', true)->sum('total');
-        $expectedCash = $openingCash + $cashSales;
+        $expectedCash = $openingCash + $cashSales + $cashIn - $cashOut;
         $countedCash = $cashDrawer->counted_cash !== null ? (float) $cashDrawer->counted_cash : null;
 
         return [
@@ -75,6 +88,8 @@ class CashDrawerService
             'closed_by' => $cashDrawer->closedBy?->only(['id', 'name']),
             'opening_cash' => $openingCash,
             'cash_sales' => $cashSales,
+            'cash_in' => $cashIn,
+            'cash_out' => $cashOut,
             'expected_cash' => $expectedCash,
             'counted_cash' => $countedCash,
             'difference' => $countedCash !== null ? $countedCash - $expectedCash : null,
@@ -82,7 +97,53 @@ class CashDrawerService
             'sales_total' => (float) $paymentMethods->sum('total') + (float) $channels->sum('total'),
             'payment_methods' => $paymentMethods->all(),
             'channels' => $channels->all(),
+            'movements' => $movements->map(fn (CashMovement $movement): array => [
+                'id' => $movement->id,
+                'type' => $movement->type->value,
+                'amount' => $movement->amount,
+                'reason' => $movement->reason,
+                'created_by' => $movement->createdBy?->only(['id', 'name']),
+                'created_at' => $movement->created_at,
+            ])->all(),
         ];
+    }
+
+    /**
+     * Record cash put in or taken out of the till. The drawer is re-read under
+     * a lock through the company scope, so a shift closed meanwhile, or another
+     * company's drawer, is refused instead of receiving the movement.
+     *
+     * @param  array{type?: mixed, amount?: mixed, reason?: mixed}  $data
+     *
+     * @throws ValidationException
+     */
+    public function recordMovement(CashDrawer $cashDrawer, array $data): CashMovement
+    {
+        $data = Validator::make($data, [
+            'type' => ['required', Rule::enum(CashMovementType::class)],
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'reason' => ['required', 'string', 'max:255'],
+        ])->validate();
+
+        return DB::transaction(function () use ($cashDrawer, $data): CashMovement {
+            $drawer = CashDrawer::lockForUpdate()->find($cashDrawer->id);
+
+            if ($drawer === null || $drawer->closed_at !== null || $drawer->closed_by !== null) {
+                throw ValidationException::withMessages([
+                    'cash_drawer' => __('Cash can only be moved while the shift is open.'),
+                ]);
+            }
+
+            /** @var CashMovement $movement */
+            $movement = $drawer->movements()->create([
+                'type' => $data['type'],
+                'amount' => (float) $data['amount'],
+                'reason' => trim($data['reason']),
+                'created_by' => auth()->id(),
+            ]);
+
+            return $movement;
+        });
     }
 
     private function isDelivery(Selling $selling): bool

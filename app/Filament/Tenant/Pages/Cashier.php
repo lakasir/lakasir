@@ -34,6 +34,7 @@ use Filament\Support\RawJs;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as CollectionSupport;
+use Illuminate\Validation\ValidationException;
 
 class Cashier extends Page implements HasForms, HasTable
 {
@@ -80,6 +81,8 @@ class Cashier extends Page implements HasForms, HasTable
     public float $cashDrawerCash = 0;
 
     public ?float $countedCash = null;
+
+    public array $cashMovement = ['type' => 'out', 'amount' => null, 'reason' => ''];
 
     public string $channel = 'direct';
 
@@ -241,6 +244,45 @@ class Cashier extends Page implements HasForms, HasTable
             ->title(__('Cash drawer closed'))
             ->success()
             ->send();
+    }
+
+    public function recordCashMovement(CashDrawerService $cashDrawerService): void
+    {
+        abort_unless(can('movement cash drawer'), 403);
+
+        $cashDrawer = CashDrawer::lastOpened()->first();
+        if (! $cashDrawer) {
+            Notification::make()
+                ->title(__('Cash drawer is already closed'))
+                ->danger()
+                ->send();
+
+            $this->refreshCashDrawer();
+
+            return;
+        }
+
+        try {
+            $cashDrawerService->recordMovement($cashDrawer, $this->cashMovement);
+        } catch (ValidationException $e) {
+            Notification::make()
+                ->title(collect($e->errors())->flatten()->first())
+                ->danger()
+                ->send();
+
+            $this->refreshCashDrawer();
+
+            return;
+        }
+
+        $this->cashMovement = ['type' => 'out', 'amount' => null, 'reason' => ''];
+
+        Notification::make()
+            ->title(__('Cash movement recorded'))
+            ->success()
+            ->send();
+
+        $this->refreshCashDrawer();
     }
 
     protected function getForms(): array

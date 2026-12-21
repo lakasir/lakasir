@@ -62,6 +62,24 @@ class CashDrawerController extends Controller
             ->present();
     }
 
+    public function movement(Request $request, CashDrawerService $cashDrawerService): JsonResponse
+    {
+        $cashDrawer = CashDrawer::lastOpened()->first();
+        if (! $cashDrawer) {
+            return $this->buildResponse()
+                ->setMessage('cash drawer already closed or not opened yet')
+                ->setCode(422)
+                ->present();
+        }
+
+        $movement = $cashDrawerService->recordMovement($cashDrawer, $request->only(['type', 'amount', 'reason']));
+
+        return $this->buildResponse()
+            ->setData($movement)
+            ->setMessage('success record cash movement')
+            ->present();
+    }
+
     public function show(): JsonResponse
     {
         $lastOpenedCashDrawer = CashDrawer::lastOpened()->first();

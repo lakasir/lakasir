@@ -726,5 +726,13 @@
     "The import has no user, so its company is unknown.": "The import has no user, so its company is unknown.",
     "The importing user belongs to no company.": "The importing user belongs to no company.",
     "Purchasing History": "Purchasing History",
-    "Purchasing amount": "Purchasing amount"
+    "Purchasing amount": "Purchasing amount",
+    "Cash in": "Cash in",
+    "Cash out": "Cash out",
+    "Cash in / out": "Cash in / out",
+    "Cash movement recorded": "Cash movement recorded",
+    "Cash can only be moved while the shift is open.": "Cash can only be moved while the shift is open.",
+    "e.g. parking, drinking water": "e.g. parking, drinking water",
+    "Time": "Time",
+    "Recorded by": "Recorded by"
 }
