@@ -726,5 +726,13 @@
     "The import has no user, so its company is unknown.": "The import has no user, so its company is unknown.",
     "The importing user belongs to no company.": "The importing user belongs to no company.",
     "Purchasing History": "Purchasing History",
-    "Purchasing amount": "Purchasing amount"
+    "Purchasing amount": "Purchasing amount",
+    "Shift reminder": "Shift reminder",
+    "hours": "hours",
+    "Remind the cashier to close a shift open this long. 0 turns it off.": "Remind the cashier to close a shift open this long. 0 turns it off.",
+    "This shift is still open": "This shift is still open",
+    "Opened at :time, open for :hours hours.": "Opened at :time, open for :hours hours.",
+    "Keep open": "Keep open",
+    "Need a moment longer?": "Need a moment longer?",
+    ":count minute|:count minutes": ":count minute|:count minutes"
 }

@@ -26,6 +26,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\PrinterController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ShiftReminderController;
 use App\Http\Middleware\IdentifyCompany;
 use App\Http\Middleware\SetApiCompany;
 use App\Http\Middleware\SetCurrentCompany;
@@ -53,6 +54,9 @@ Route::middleware([
                     ->can("generate {$report} report")
                     ->name("{$report}-report.generate");
             }
+            Route::get('/member/pos/shift-reminder', ShiftReminderController::class)
+                ->can('create selling')
+                ->name('pos.shift-reminder');
         });
         Route::get('/reset-password/{token}', ResetPassword::class)
             ->middleware('guest')

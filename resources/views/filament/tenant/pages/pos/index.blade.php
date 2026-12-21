@@ -5,7 +5,8 @@
     cart/pane, cart/screen, cart/total-bar,  EditsOrder
     cart/sheets
     payment/flow                              TakesPayment
-    shift/gate, shift/close, shift/report    ManagesShift
+    shift/gate, shift/close, shift/report,   ManagesShift
+    shift/reminder
     history/index, receipt/print             BrowsesHistory
 
   UI state lives in the root x-data and is visible to every partial:
@@ -154,6 +155,9 @@
     @include('filament.tenant.pages.pos.catalog.sheets')
     @include('filament.tenant.pages.pos.cart.sheets')
     @include('filament.tenant.pages.pos.payment.flow')
+    @if ($this->shiftReminderEnabled())
+      @include('filament.tenant.pages.pos.shift.reminder')
+    @endif
   @endif
 
   {{-- Full-screen areas (phone and tablet) --}}

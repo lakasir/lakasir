@@ -19,7 +19,16 @@ class CashDrawer extends Model
 
     protected $casts = [
         'closed_at' => 'datetime',
+        'reminder_snoozed_until' => 'datetime',
     ];
+
+    /** Hours a shift may stay open before the POS reminds the cashier to close it, 0 when off. */
+    public static function reminderHours(): int
+    {
+        $hours = Setting::get('shift_reminder_hours');
+
+        return is_numeric($hours) ? max(0, (int) $hours) : 8;
+    }
 
     public function openedBy(): BelongsTo
     {

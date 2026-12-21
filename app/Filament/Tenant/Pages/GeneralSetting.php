@@ -81,6 +81,8 @@ class GeneralSetting extends Page implements HasActions, HasForms
             foreach (config('setting.key') as $key) {
                 $this->setting[$key] = Setting::get($key);
             }
+            // Not in setting.key: that list is also writable through the API under a weaker permission.
+            $this->setting['shift_reminder_hours'] = Setting::get('shift_reminder_hours');
             $this->about = $about;
         }
 
@@ -154,6 +156,14 @@ class GeneralSetting extends Page implements HasActions, HasForms
                                     true => __('Active'),
                                 ])
                                 ->translateLabel(),
+                            TextInput::make('shift_reminder_hours')
+                                ->label(__('Shift reminder'))
+                                ->visible(can('enable cash drawer'))
+                                ->integer()
+                                ->minValue(0)
+                                ->placeholder('8')
+                                ->suffix(__('hours'))
+                                ->helperText(__('Remind the cashier to close a shift open this long. 0 turns it off.')),
                             Actions::make([
                                 Action::make('Save')
                                     ->translateLabel()
@@ -241,7 +251,7 @@ class GeneralSetting extends Page implements HasActions, HasForms
     public function saveApp(): void
     {
         foreach ($this->setting as $key => $value) {
-            if ($key === 'cash_drawer_enabled' && ! can('enable cash drawer')) {
+            if (in_array($key, ['cash_drawer_enabled', 'shift_reminder_hours'], true) && ! can('enable cash drawer')) {
                 continue;
             }
 
