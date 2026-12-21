@@ -1,7 +1,8 @@
 {{--
   Long-shift reminder: asks the cashier to close a shift open longer than shift_reminder_hours.
   Polls the JSON endpoint (ShiftReminderController), never wire:poll: a re-render ships ~100 KB per tick.
-  A reminder only: nothing in the checkout path waits on it. Owner: shift area.
+  A reminder only: nothing in the checkout path waits on it, and it stays hidden while a sheet is open so it
+  can never cover the payment sheet. Owner: shift area.
 --}}
 <div x-data="{
     due: false,
@@ -43,7 +44,7 @@
         this.$wire.snoozeShiftReminder(minutes);
     },
 }" @visibilitychange.document="check()">
-  <div x-cloak x-show="due && screen !== 'close-shift'" x-transition.opacity.duration.150ms
+  <div x-cloak x-show="due && screen !== 'close-shift' && sheet === null" x-transition.opacity.duration.150ms
     class="fixed inset-0 z-50 flex items-center justify-center px-4" role="dialog" aria-modal="true"
     aria-label="{{ __('This shift is still open') }}" data-test="pos-shift-reminder">
     <div class="absolute inset-0 bg-black/40"></div>

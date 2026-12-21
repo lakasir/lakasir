@@ -175,3 +175,15 @@ test('checkout still works while the reminder is due', function () {
     expect(Selling::sole()->cash_drawer_id)->toBe(CashDrawer::sole()->id)
         ->and(reminderDue())->toBeTrue();
 });
+
+test('the reminder never covers a sheet, and comes back once the sheet closes', function () {
+    reminderSetup(8);
+    posProduct();
+    travel(9)->hours();
+
+    $page = posPage();
+
+    expect($page->html())->toContain('sheet === null');
+
+    $page->call('startPayment')->assertSet('paymentStep', 'choose');
+});
