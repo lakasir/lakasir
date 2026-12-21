@@ -204,3 +204,16 @@ test('the payment sheet renders each method type', function () {
         ->assertSee(__('Choose a member first'))
         ->assertSee(__('Quick amount'));
 });
+
+test('the cash received takes keyboard input and Enter pays', function () {
+    [$page] = payPage();
+    cashMethod();
+
+    $html = $page->call('startPayment')
+        ->assertSeeHtml('@keydown.window.capture="keyboard($event)"')
+        ->assertSeeHtml('x-on:pos-keypad-enter="$refs.paySubmit.click()"')
+        ->assertSeeHtml('x-ref="paySubmit"')
+        ->html();
+
+    expect($html)->toMatch('/<div tabindex="0"[^>]*>\s*<span class="text-pos-muted">'.preg_quote(__('Cash received'), '/').'/');
+});
