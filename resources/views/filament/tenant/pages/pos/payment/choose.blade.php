@@ -53,7 +53,7 @@
 
     {{-- Cash: amount received, change, quick amounts, keypad --}}
     <div x-cloak x-show="kind === 'cash'" class="flex flex-col gap-3" data-test="payment-cash">
-      <div class="flex items-center gap-3 border border-pos-border bg-pos-fill px-4 py-3">
+      <div tabindex="0" class="flex items-center gap-3 border border-pos-border bg-pos-fill px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-pos-primary">
         <span class="text-pos-muted">{{ __('Cash received') }}</span>
         <span class="pos-num flex-1 text-right text-2xl" :class="paid === '' ? 'text-pos-muted' : ''"
           x-text="posMoney(paidAmount)" data-test="payment-paid"></span>
@@ -80,7 +80,7 @@
         </div>
       @endif
 
-      <x-pos.keypad model="paid" />
+      <x-pos.keypad model="paid" x-on:pos-keypad-enter="$refs.paySubmit.click()" />
     </div>
 
     {{-- QR: the method's QRIS image --}}
