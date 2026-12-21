@@ -6,6 +6,7 @@
     cart/sheets
     payment/flow                              TakesPayment
     shift/gate, shift/close, shift/report,   ManagesShift
+    shift/reminder
     shift/movement
     history/index, receipt/print             BrowsesHistory
 
@@ -164,6 +165,9 @@
     @endif
     @include('filament.tenant.pages.pos.cart.sheets')
     @include('filament.tenant.pages.pos.payment.flow')
+    @if ($this->shiftReminderEnabled())
+      @include('filament.tenant.pages.pos.shift.reminder')
+    @endif
   @endif
 
   {{-- Full-screen areas (phone and tablet) --}}
