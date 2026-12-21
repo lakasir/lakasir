@@ -213,6 +213,14 @@
           <p class="font-bold">{{ price_format($cashDrawerSummary['cash_sales']) }}</p>
         </div>
         <div class="flex justify-between">
+          <p>{{ __('Cash in') }}</p>
+          <p class="font-bold">{{ price_format($cashDrawerSummary['cash_in']) }}</p>
+        </div>
+        <div class="flex justify-between">
+          <p>{{ __('Cash out') }}</p>
+          <p class="font-bold">-{{ price_format($cashDrawerSummary['cash_out']) }}</p>
+        </div>
+        <div class="flex justify-between">
           <p>{{ __('Expected cash') }}</p>
           <p class="font-bold text-lakasir-primary">{{ price_format($cashDrawerSummary['expected_cash']) }}</p>
         </div>
@@ -235,6 +243,31 @@
                 <p class="font-bold">{{ price_format($channel['total'] - $channel['fee']) }}</p>
               </div>
             @endforeach
+          </div>
+        @endif
+        @if ($cashDrawerOpen && can('movement cash drawer'))
+          <div class="space-y-2 border-t pt-2">
+            <p class="font-semibold">{{ __('Cash in / out') }}</p>
+            <x-filament::input.wrapper>
+              <x-filament::input.select wire:model="cashMovement.type">
+                @foreach (\App\Enums\CashMovementType::cases() as $case)
+                  <option value="{{ $case->value }}">{{ $case->label() }}</option>
+                @endforeach
+              </x-filament::input.select>
+            </x-filament::input.wrapper>
+            <x-filament::input.wrapper>
+              <x-slot name="prefix">
+                {{ __('Amount') }}
+              </x-slot>
+              <x-filament::input type="number" wire:model="cashMovement.amount" inputMode="numeric" />
+            </x-filament::input.wrapper>
+            <x-filament::input.wrapper>
+              <x-slot name="prefix">
+                {{ __('Reason') }}
+              </x-slot>
+              <x-filament::input type="text" wire:model="cashMovement.reason" maxlength="255" />
+            </x-filament::input.wrapper>
+            <x-filament::button color="gray" wire:click="recordCashMovement">{{ __('Save') }}</x-filament::button>
           </div>
         @endif
         @if ($cashDrawerOpen)

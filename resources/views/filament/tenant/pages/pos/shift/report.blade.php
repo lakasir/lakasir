@@ -1,7 +1,7 @@
 {{--
   Printable shift report, $cashDrawerId. Owner: shift area.
   Black on white, fluid to the print area (width var(--pos-paper-width): 58 or 80 mm), same layout as the mobile app's
-  ShiftReportBuilder: shift, cash, sales, per payment method.
+  ShiftReportBuilder: shift, cash, cash in / out, sales, per payment method.
 --}}
 @php
   $report = $this->shiftReport((int) $cashDrawerId);
@@ -35,12 +35,25 @@
     <hr style="{{ $rule }}">
     <div style="{{ $line }}"><span>{{ __('Starting cash') }}</span><span>{{ price_format($report['opening_cash']) }}</span></div>
     <div style="{{ $line }}"><span>{{ __('Cash sales') }}</span><span>{{ price_format($report['cash_sales']) }}</span></div>
+    <div style="{{ $line }}"><span>{{ __('Cash in') }}</span><span>{{ price_format($report['cash_in']) }}</span></div>
+    <div style="{{ $line }}"><span>{{ __('Cash out') }}</span><span>-{{ price_format($report['cash_out']) }}</span></div>
     <div style="{{ $line }}"><span>{{ __('Expected cash') }}</span><span>{{ price_format($report['expected_cash']) }}</span></div>
     <div style="{{ $line }}"><span>{{ __('Counted cash') }}</span>
       <span>{{ $report['counted_cash'] === null ? '-' : price_format($report['counted_cash']) }}</span></div>
     @if ($report['difference'] !== null)
       <div style="{{ $line }}font-weight:700;font-size:12px;" data-test="pos-shift-report-difference">
         <span>{{ __('Difference') }}</span><span>{{ $this->shiftSignedMoney($report['difference']) }}</span></div>
+    @endif
+
+    @if (count($report['movements']))
+      <hr style="{{ $rule }}">
+      <p style="font-weight:700;margin:0 0 1mm;">{{ __('Cash in / out') }}</p>
+      @foreach ($report['movements'] as $movement)
+        <div style="{{ $line }}" data-test="pos-shift-report-movement">
+          <span style="word-break:break-word;">{{ $movement['reason'] }}</span>
+          <span style="white-space:nowrap;">{{ $movement['type'] === 'out' ? '-' : '+' }}{{ price_format($movement['amount']) }}</span>
+        </div>
+      @endforeach
     @endif
 
     <hr style="{{ $rule }}">

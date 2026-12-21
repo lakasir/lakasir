@@ -10,6 +10,7 @@ use Carbon\CarbonInterface;
 use Exception;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Shift (cash drawer): open-shift gate, close shift with summary, shift report.
@@ -58,6 +59,12 @@ trait ManagesShift
     public function canCloseShift(): bool
     {
         return $this->shiftEnabled && $this->shiftDrawerId !== null && can('close cash drawer');
+    }
+
+    /** The menu offers "Cash in / out": a drawer is open and the user may record movements. */
+    public function canMoveCash(): bool
+    {
+        return $this->shiftEnabled && $this->shiftDrawerId !== null && can('movement cash drawer');
     }
 
     /** "Shift opened 08:15" (date added when it was not opened today), null when no shift is open. */
@@ -119,6 +126,37 @@ trait ManagesShift
 
         $this->refreshShift();
         $this->toast($alreadyOpen ? __('Someone already opened the shift') : __('Shift opened'), $alreadyOpen ? 'info' : 'success');
+    }
+
+    /** Cash in / out sheet → Save: record cash put in or taken out of the open drawer. */
+    public function recordCashMovement(string $type, float|string $amount, string $reason): bool
+    {
+        abort_unless(can('movement cash drawer'), 403);
+
+        $drawer = $this->shiftDrawerId ? CashDrawer::find($this->shiftDrawerId) : null;
+        if ($drawer === null) {
+            $this->refreshShift();
+            $this->toast(__('No shift is open.'), 'info');
+
+            return false;
+        }
+
+        try {
+            app(CashDrawerService::class)->recordMovement($drawer, [
+                'type' => $type,
+                'amount' => $this->money($amount),
+                'reason' => $reason,
+            ]);
+        } catch (ValidationException $e) {
+            $this->refreshShift();
+            $this->toast((string) collect($e->errors())->flatten()->first(), 'danger');
+
+            return false;
+        }
+
+        $this->toast(__('Cash movement recorded'));
+
+        return true;
     }
 
     /**
@@ -228,6 +266,10 @@ trait ManagesShift
 
         $summary['opened_at'] = $format($summary['opened_at']);
         $summary['closed_at'] = $format($summary['closed_at']);
+        $summary['movements'] = array_map(
+            fn (array $movement): array => [...$movement, 'created_at' => $format($movement['created_at'])],
+            $summary['movements'],
+        );
 
         return $summary;
     }

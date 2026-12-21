@@ -737,5 +737,13 @@
     "The import has no user, so its company is unknown.": "Impor ini tidak punya pengguna, jadi tokonya tidak diketahui.",
     "The importing user belongs to no company.": "Pengguna yang mengimpor tidak tergabung di toko mana pun.",
     "Purchasing History": "Riwayat Pembelian",
-    "Purchasing amount": "Jumlah Pembelian"
+    "Purchasing amount": "Jumlah Pembelian",
+    "Cash in": "Kas masuk",
+    "Cash out": "Kas keluar",
+    "Cash in / out": "Kas masuk / keluar",
+    "Cash movement recorded": "Kas masuk/keluar dicatat",
+    "Cash can only be moved while the shift is open.": "Kas masuk/keluar hanya bisa dicatat selama shift masih buka.",
+    "e.g. parking, drinking water": "mis. parkir, air galon",
+    "Time": "Waktu",
+    "Recorded by": "Dicatat oleh"
 }

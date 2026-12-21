@@ -179,6 +179,7 @@ Route::middleware([
                         ->name('transaction.cash-drawer.summary');
                     Route::post('/', [CashDrawerController::class, 'store'])->can('open cash drawer');
                     Route::post('/close', [CashDrawerController::class, 'close'])->can('close cash drawer');
+                    Route::post('/movement', [CashDrawerController::class, 'movement'])->can('movement cash drawer');
                 });
             });
 
