@@ -11,6 +11,7 @@ use Exception;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Renderless;
 
 /**
  * Shift (cash drawer): open-shift gate, close shift with summary, shift report.
@@ -87,6 +88,28 @@ trait ManagesShift
         $this->shiftSummary = null;
         $this->shiftClosedElsewhere = false;
         $this->shiftCloseRun++;
+    }
+
+    /** Polling is skipped entirely when the reminder is off (shift_reminder_hours = 0). */
+    public function shiftReminderEnabled(): bool
+    {
+        return $this->shiftEnabled && CashDrawer::reminderHours() > 0;
+    }
+
+    /**
+     * Reminder → the cashier needs more time: quiet for the minutes they asked
+     * for, counted from now. Not from the shift's own threshold: a shift that
+     * already ran past it would otherwise be snoozed into the past and pop
+     * straight back up.
+     */
+    #[Renderless]
+    public function snoozeShiftReminder(int $minutes = 30): void
+    {
+        $minutes = max(5, min(240, $minutes));
+
+        CashDrawer::lastOpened()->first()?->update([
+            'reminder_snoozed_until' => now()->addMinutes($minutes),
+        ]);
     }
 
     /** Re-read the drawer state (after a checkout refused for a closed drawer, etc.). */
@@ -252,7 +275,7 @@ trait ManagesShift
         return ($value > 0.004 ? '+' : '').price_format($value);
     }
 
-    protected function shiftTimezone(): string
+    public function shiftTimezone(): string
     {
         return Profile::get()->timezone ?: (string) config('app.timezone');
     }
