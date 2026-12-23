@@ -10,6 +10,15 @@
   $hasImage = $image && $image !== \App\Models\Tenants\Product::PLACEHOLDER_IMAGE;
   $initial = mb_strtoupper(mb_substr(trim((string) $product->name), 0, 1)) ?: '?';
   $price = price_format((float) $product->selling_price);
+  $units = $product->priceUnits
+      ->map(fn ($unit) => [
+          'id' => $unit->id,
+          'unit' => $unit->unit,
+          'price' => (float) $unit->selling_price,
+          'priceLabel' => price_format((float) $unit->selling_price),
+      ])
+      ->values()
+      ->all();
 
   if ($qtyInCart > 0) {
       [$badge, $badgeClass] = [__(':count Selected', ['count' => $this->catalogQty($qtyInCart)]), 'bg-pos-primary'];
@@ -26,6 +35,9 @@
       'name' => $product->name,
       'category' => $product->category?->name,
       'price' => $price,
+      'baseUnit' => $product->unit,
+      'basePrice' => (float) $product->selling_price,
+      'units' => $units,
       'image' => $hasImage ? $image : null,
       'initial' => $initial,
       'tracks' => $tracks,

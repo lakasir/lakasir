@@ -156,11 +156,18 @@ trait InteractsWithCart
      * Add qty of a product (one line per product; adding again adds qty).
      * A non-empty note replaces the line note; a given discount replaces the line discount.
      */
-    public function addProduct(int $productId, float $qty = 1, ?string $note = null, ?float $discount = null): bool
+    public function addProduct(int $productId, float $qty = 1, ?string $note = null, ?float $discount = null, ?int $priceUnitId = null): bool
     {
-        $product = Product::query()->withAvailableStock()->find($productId);
+        $product = Product::query()->withAvailableStock()->with('priceUnits')->find($productId);
         if (! $product) {
             $this->toast(__('Product not found'), 'danger');
+
+            return false;
+        }
+
+        $priceUnit = $priceUnitId !== null ? $product->priceUnits->firstWhere('id', $priceUnitId) : null;
+        if ($priceUnitId !== null && ! $priceUnit) {
+            $this->toast(__('Price unit not found'), 'danger');
 
             return false;
         }
@@ -168,7 +175,7 @@ trait InteractsWithCart
         $line = CartItem::query()->cashier()->with('priceUnit')->where('product_id', $productId)->first();
         $newQty = (float) ($line?->qty ?? 0) + $qty;
 
-        if (! $this->isSellableQty($newQty) || ! $this->hasStockFor($product, $newQty, $line?->priceUnit)) {
+        if (! $this->isSellableQty($newQty) || ! $this->hasStockFor($product, $newQty, $priceUnit ?? $line?->priceUnit)) {
             return false;
         }
 
@@ -177,7 +184,10 @@ trait InteractsWithCart
             'user_id' => Filament::auth()->id(),
         ]);
         $line->qty = $newQty;
-        $line->price = (float) $product->selling_price * $newQty;
+        if ($priceUnit) {
+            $line->price_unit_id = $priceUnit->getKey();
+        }
+        $line->price = (float) ($priceUnit?->selling_price ?? $product->selling_price) * $newQty;
         if ($note !== null && trim($note) !== '') {
             $line->note = trim($note);
         }

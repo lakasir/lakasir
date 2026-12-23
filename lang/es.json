@@ -546,5 +546,7 @@
     "Commission (%)": "Comisión (%)",
     "Fixed fee per order": "Tarifa fija por pedido",
     "The fee cannot be more than the total.": "La comisión no puede ser mayor que el total.",
-    "Channel Setting": "Configuración de canales"
+    "Channel Setting": "Configuración de canales",
+    "Other price": "Otro precio",
+    "Price unit not found": "Unidad de precio no encontrada"
 }

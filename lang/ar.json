@@ -570,5 +570,7 @@
     "Commission (%)": "العمولة (%)",
     "Fixed fee per order": "رسوم ثابتة لكل طلب",
     "The fee cannot be more than the total.": "لا يمكن أن تكون العمولة أكبر من الإجمالي.",
-    "Channel Setting": "إعدادات القناة"
+    "Channel Setting": "إعدادات القناة",
+    "Other price": "سعر آخر",
+    "Price unit not found": "وحدة السعر غير موجودة"
 }

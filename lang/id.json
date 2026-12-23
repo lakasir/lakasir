@@ -753,5 +753,7 @@
     "Cash can only be moved while the shift is open.": "Kas masuk/keluar hanya bisa dicatat selama shift masih buka.",
     "e.g. parking, drinking water": "mis. parkir, air galon",
     "Time": "Waktu",
-    "Recorded by": "Dicatat oleh"
+    "Recorded by": "Dicatat oleh",
+    "Other price": "Harga lainnya",
+    "Price unit not found": "Satuan harga tidak ditemukan"
 }

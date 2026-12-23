@@ -742,5 +742,7 @@
     "Cash can only be moved while the shift is open.": "Cash can only be moved while the shift is open.",
     "e.g. parking, drinking water": "e.g. parking, drinking water",
     "Time": "Time",
-    "Recorded by": "Recorded by"
+    "Recorded by": "Recorded by",
+    "Other price": "Other price",
+    "Price unit not found": "Price unit not found"
 }

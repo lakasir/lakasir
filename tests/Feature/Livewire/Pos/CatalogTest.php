@@ -106,6 +106,34 @@ test('the details sheet adds qty, note and the discount when the feature is on',
         ->and((float) $line->discount_price)->toBe(1000.0);
 });
 
+test('the details sheet adds a product in one of its other prices', function () {
+    $user = posActingAs();
+    $product = posProduct(['name' => 'Kardus']);
+    $unit = $product->priceUnits()->create(['unit' => 'dus', 'stock' => 6, 'selling_price' => 110000]);
+
+    posPage()
+        ->call('catalogAdd', $product->id, 1, null, null, $unit->id)
+        ->assertReturned(true);
+
+    $line = CartItem::where('user_id', $user->id)->sole();
+    expect($line->price_unit_id)->toBe($unit->id)
+        ->and((float) $line->price)->toBe(110000.0);
+});
+
+test('a price unit of another product is refused', function () {
+    $user = posActingAs();
+    $product = posProduct(['name' => 'Kardus']);
+    $other = posProduct(['name' => 'Lain', 'stock' => 5]);
+    $unit = $other->priceUnits()->create(['unit' => 'dus', 'stock' => 6, 'selling_price' => 110000]);
+
+    posPage()
+        ->call('catalogAdd', $product->id, 1, null, null, $unit->id)
+        ->assertDispatched('pos-toast', type: 'danger')
+        ->assertReturned(false);
+
+    expect(CartItem::where('user_id', $user->id)->count())->toBe(0);
+});
+
 test('scanning a known barcode adds one, scanning again adds another', function () {
     $user = posActingAs();
     $product = posProduct(['name' => 'Soda']);
