@@ -546,5 +546,10 @@
     "Commission (%)": "Comisión (%)",
     "Fixed fee per order": "Tarifa fija por pedido",
     "The fee cannot be more than the total.": "La comisión no puede ser mayor que el total.",
-    "Channel Setting": "Configuración de canales"
+    "Channel Setting": "Configuración de canales",
+    "Cash in the till": "Efectivo en el cajón",
+    "Non-cash": "No efectivo",
+    "Not in the till — the provider settles it to your bank account.": "No está en el cajón: el proveedor lo liquida a su cuenta bancaria.",
+    "Fee": "Comisión",
+    "Net": "Neto"
 }

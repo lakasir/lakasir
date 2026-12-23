@@ -52,10 +52,10 @@ test('a delivery-channel sale is listed per channel with its fee', function () {
 
     $summary = app(CashDrawerService::class)->summary(CashDrawer::lastOpened()->first());
 
-    expect($summary['channels'])->toHaveCount(2)
-        ->and(collect($summary['channels'])->keyBy('channel')->get('grabfood')['name'])->toBe('GrabFood')
-        ->and(collect($summary['channels'])->keyBy('channel')->get('grabfood')['total'])->toEqual(50000.0)
-        ->and(collect($summary['channels'])->keyBy('channel')->get('grabfood')['fee'])->toEqual(10000.0)
+    expect($summary['non_cash'])->toHaveCount(2)
+        ->and(collect($summary['non_cash'])->keyBy('channel')->get('grabfood')['name'])->toBe('GrabFood')
+        ->and(collect($summary['non_cash'])->keyBy('channel')->get('grabfood')['gross'])->toEqual(50000.0)
+        ->and(collect($summary['non_cash'])->keyBy('channel')->get('grabfood')['fee'])->toEqual(10000.0)
         ->and($summary['cash_sales'])->toBe(0.0);
 });
 
@@ -68,5 +68,5 @@ test('a direct sale on a cash method still counts as cash', function () {
     $summary = app(CashDrawerService::class)->summary(CashDrawer::lastOpened()->first());
 
     expect($summary['cash_sales'])->toBe(50000.0)
-        ->and($summary['channels'])->toBe([]);
+        ->and($summary['non_cash'])->toBe([]);
 });

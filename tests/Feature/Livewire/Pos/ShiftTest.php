@@ -3,6 +3,7 @@
 use App\Models\Company;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
+use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
 use App\Services\Tenants\SellingService;
@@ -225,4 +226,35 @@ test('the shift report prints the shop name and the difference', function () {
         ->assertSee(__('Shift report'))
         ->assertSee($page->instance()->shopName())
         ->assertSee('+'.price_format(2000));
+});
+
+test('the shift report separates non-cash money from the till and says where it goes', function () {
+    shiftEnable();
+    $user = posActingAs();
+    $drawer = CashDrawer::create([
+        'cash' => 50000,
+        'opened_by' => $user->id,
+        'closed_by' => $user->id,
+        'closed_at' => now(),
+        'counted_cash' => 50000,
+    ]);
+
+    $qris = PaymentMethod::create(['name' => 'QRIS', 'is_qris' => true]);
+
+    $selling = Selling::factory()->create([
+        'date' => now(),
+        'payment_method_id' => $qris->id,
+        'payed_money' => 30000,
+        'money_changes' => 0,
+        'total_price' => 30000,
+        'total_qty' => 1,
+        'total_discount_per_item' => 0,
+        'discount_price' => 0,
+    ]);
+    $selling->forceFill(['cash_drawer_id' => $drawer->id, 'is_paid' => true])->save();
+
+    posPage()->call('printShiftReport', $drawer->id)
+        ->assertSee(__('Non-cash'))
+        ->assertSee(__('Not in the till — the provider settles it to your bank account.'))
+        ->assertSee('QRIS (1)');
 });

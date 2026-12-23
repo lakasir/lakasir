@@ -742,5 +742,10 @@
     "Cash can only be moved while the shift is open.": "Cash can only be moved while the shift is open.",
     "e.g. parking, drinking water": "e.g. parking, drinking water",
     "Time": "Time",
-    "Recorded by": "Recorded by"
+    "Recorded by": "Recorded by",
+    "Cash in the till": "Cash in the till",
+    "Non-cash": "Non-cash",
+    "Not in the till — the provider settles it to your bank account.": "Not in the till — the provider settles it to your bank account.",
+    "Fee": "Fee",
+    "Net": "Net"
 }

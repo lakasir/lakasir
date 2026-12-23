@@ -163,9 +163,9 @@ class CashDrawerResource extends Resource
                 ->state(fn (CashDrawer $record): ?float => app(CashDrawerService::class)->summary($record)['difference'])
                 ->money(fn (): string => Setting::get('currency', 'IDR'))
                 ->placeholder('-'),
-            RepeatableEntry::make('payment_methods')
-                ->label(__('Sales per payment method'))
-                ->state(fn (CashDrawer $record): array => app(CashDrawerService::class)->summary($record)['payment_methods'])
+            RepeatableEntry::make('cash_methods')
+                ->label(__('Cash in the till'))
+                ->state(fn (CashDrawer $record): array => app(CashDrawerService::class)->summary($record)['cash_methods'])
                 ->schema([
                     TextEntry::make('name')
                         ->label(__('Payment method')),
@@ -176,6 +176,25 @@ class CashDrawerResource extends Resource
                         ->money(fn (): string => Setting::get('currency', 'IDR')),
                 ])
                 ->columns(3),
+            RepeatableEntry::make('non_cash')
+                ->label(__('Non-cash'))
+                ->state(fn (CashDrawer $record): array => app(CashDrawerService::class)->summary($record)['non_cash'])
+                ->schema([
+                    TextEntry::make('name')
+                        ->label(__('Payment method')),
+                    TextEntry::make('count')
+                        ->label(__('Sales')),
+                    TextEntry::make('gross')
+                        ->label(__('Gross'))
+                        ->money(fn (): string => Setting::get('currency', 'IDR')),
+                    TextEntry::make('fee')
+                        ->label(__('Fee'))
+                        ->money(fn (): string => Setting::get('currency', 'IDR')),
+                    TextEntry::make('net')
+                        ->label(__('Net'))
+                        ->money(fn (): string => Setting::get('currency', 'IDR')),
+                ])
+                ->columns(5),
         ]);
     }
 

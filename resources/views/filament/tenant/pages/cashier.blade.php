@@ -234,13 +234,14 @@
             <p class="font-bold">{{ price_format($cashDrawerSummary['difference']) }}</p>
           </div>
         @endif
-        @if (! empty($cashDrawerSummary['channels']))
+        @if (! empty($cashDrawerSummary['non_cash']))
           <div class="space-y-1 border-t pt-2">
-            <p class="font-semibold">{{ __('Awaiting platform settlement') }}</p>
-            @foreach ($cashDrawerSummary['channels'] as $channel)
+            <p class="font-semibold">{{ __('Non-cash') }}</p>
+            <p class="text-xs text-gray-500">{{ __('Not in the till — the provider settles it to your bank account.') }}</p>
+            @foreach ($cashDrawerSummary['non_cash'] as $row)
               <div class="flex justify-between">
-                <p>{{ $channel['name'] }}</p>
-                <p class="font-bold">{{ price_format($channel['total'] - $channel['fee']) }}</p>
+                <p>{{ $row['name'] }}</p>
+                <p class="font-bold">{{ price_format($row['net']) }}</p>
               </div>
             @endforeach
           </div>

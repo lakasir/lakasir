@@ -36,26 +36,20 @@
   <div class="{{ $row }} border-b-0 font-semibold"><span>{{ __('Sales total') }}</span>
     <span class="pos-num">{{ price_format($summary['sales_total']) }}</span></div>
 
-  @if (count($summary['payment_methods']))
-    <h4 class="{{ $heading }}">{{ __('By payment method') }}</h4>
-    @foreach ($summary['payment_methods'] as $method)
+  @if (count($summary['non_cash']))
+    <h4 class="{{ $heading }}">{{ __('Non-cash') }}</h4>
+    <p class="pb-2 text-xs text-pos-muted">{{ __('Not in the till — the provider settles it to your bank account.') }}</p>
+    @foreach ($summary['non_cash'] as $entry)
       <div class="{{ $row }} {{ $loop->last ? 'border-b-0' : '' }}"
-        wire:key="pos-shift-method-{{ $method['payment_method_id'] ?? 'none' }}">
-        <span class="text-pos-muted">{{ $method['name'] ?? __('Other') }} ({{ $method['count'] }})</span>
-        <span class="pos-num">{{ price_format($method['total']) }}</span>
+        wire:key="pos-shift-non-cash-{{ $entry['channel'] ?? $entry['payment_method_id'] ?? 'none' }}"
+        data-test="pos-shift-non-cash">
+        <span class="text-pos-muted">{{ $entry['name'] ?? __('Other') }} ({{ $entry['count'] }})</span>
+        <span class="pos-num">{{ price_format($entry['gross']) }}</span>
       </div>
-    @endforeach
-  @endif
-
-  @if (count($summary['channels']))
-    <h4 class="{{ $heading }}">{{ __('By channel') }}</h4>
-    @foreach ($summary['channels'] as $channel)
-      <div class="{{ $row }} {{ $loop->last ? 'border-b-0' : '' }}"
-        wire:key="pos-shift-channel-{{ $channel['channel'] }}" data-test="pos-shift-channel-{{ $channel['channel'] }}">
-        <span class="text-pos-muted">{{ $channel['name'] }} ({{ $channel['count'] }})</span>
-        <span class="pos-num">{{ price_format($channel['total']) }}</span>
-      </div>
-      <p class="pb-2 text-xs text-pos-muted">{{ __('Platform fee') }}: {{ price_format($channel['fee']) }}</p>
+      @if (! empty($entry['fee']))
+        <p class="pb-2 text-xs text-pos-muted">{{ __('Platform fee') }}: {{ price_format($entry['fee']) }} ·
+          {{ __('Net') }}: {{ price_format($entry['net']) }}</p>
+      @endif
     @endforeach
   @endif
 
