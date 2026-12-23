@@ -6,6 +6,7 @@ use App\Models\Tenants\Product;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
+use App\Services\Tenants\ChannelFeeSettings;
 use Illuminate\Support\Facades\Cache;
 use Tests\RefreshDatabaseWithTenant;
 
@@ -34,8 +35,10 @@ function channelSell(array $payload)
     ], $payload));
 }
 
-test('a delivery channel stores the channel and the fee without touching the total', function () {
-    channelSell(['channel' => 'grabfood', 'fee_percent' => 10])->assertOk();
+test('a delivery channel stores the channel and the shop fee without touching the total', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GrabFood), 10);
+
+    channelSell(['channel' => 'grabfood', 'payment_method_id' => PaymentMethod::forChannel(SalesChannel::GrabFood)->id])->assertOk();
 
     $selling = Selling::sole();
     expect($selling->channel)->toBe(SalesChannel::GrabFood)
@@ -48,6 +51,8 @@ test('a delivery channel stores the channel and the fee without touching the tot
 });
 
 test('a sale without a channel is a direct sale and carries no fee', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 10);
+
     channelSell(['fee_percent' => 10])->assertOk();
 
     $selling = Selling::sole();
@@ -62,22 +67,37 @@ test('an unknown channel is rejected', function () {
     expect(Selling::count())->toBe(0);
 });
 
-test('a fee percentage above 100 is rejected', function () {
-    channelSell(['channel' => 'shopeefood', 'fee_percent' => 120])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors('fee_percent');
+test('a client-sent fee is ignored: the shop setting decides', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::ShopeeFood), 10);
+
+    channelSell([
+        'channel' => 'shopeefood',
+        'payment_method_id' => PaymentMethod::forChannel(SalesChannel::ShopeeFood)->id,
+        'fee' => 999,
+        'fee_percent' => 90,
+    ])->assertOk();
+
+    $selling = Selling::sole();
+    expect((float) $selling->fee)->toBe(5000.0)
+        ->and((float) $selling->fee_percent)->toBe(10.0);
+});
+
+test('a delivery sale recorded with another channel method is refused', function () {
+    channelSell([
+        'channel' => 'gofood',
+        'payment_method_id' => PaymentMethod::forChannel(SalesChannel::GrabFood)->id,
+    ])->assertStatus(422)->assertJsonValidationErrors('payment_method_id');
 
     expect(Selling::count())->toBe(0);
 });
 
-test('a negative fee percentage is rejected', function () {
-    channelSell(['channel' => 'shopeefood', 'fee_percent' => -1])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors('fee_percent');
-});
-
 test('the selling resource exposes channel, fee and the net total', function () {
-    channelSell(['channel' => 'tiktokshop', 'fee_percent' => 10])->assertOk();
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::TikTokShop), 10);
+
+    channelSell([
+        'channel' => 'tiktokshop',
+        'payment_method_id' => PaymentMethod::forChannel(SalesChannel::TikTokShop)->id,
+    ])->assertOk();
 
     actingAs($this->user)->getJson('/api/transaction/selling')
         ->assertOk()
@@ -88,5 +108,10 @@ test('the selling resource exposes channel, fee and the net total', function () 
 });
 
 test('every channel case is accepted', function (string $channel) {
-    channelSell(['channel' => $channel])->assertOk();
+    $case = SalesChannel::from($channel);
+    $method = $case->isDelivery()
+        ? PaymentMethod::forChannel($case)->id
+        : PaymentMethod::first()->id;
+
+    channelSell(['channel' => $channel, 'payment_method_id' => $method])->assertOk();
 })->with(array_column(SalesChannel::cases(), 'value'));

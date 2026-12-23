@@ -16,6 +16,7 @@ use App\Models\Tenants\Setting;
 use App\Rules\CheckProductStock;
 use App\Services\Tenants\Traits\HasNumber;
 use App\Services\VoucherService;
+use Closure;
 use Exception;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Support\Arr;
@@ -172,27 +173,14 @@ class SellingService
         $channel = $channel === null || $channel === '' ? SalesChannel::Direct->value : $channel;
         $channelCase = SalesChannel::tryFrom((string) $channel);
         $delivery = $channelCase?->isDelivery() ?? false;
-        $feePercent = $delivery ? max(0.0, min(100.0, (float) ($data['fee_percent'] ?? 0))) : 0.0;
         $feeSettings = app(ChannelFeeSettings::class);
 
         if (! $delivery || ! $channelCase) {
             $fee = 0.0;
             $feePercent = 0.0;
-        } elseif (isset($data['fee']) && is_numeric($data['fee'])) {
-            $fee = round(max(0.0, (float) $data['fee']), 2);
-            $feePercent = $normalAmountDue > 0 ? round($fee / $normalAmountDue * 100, 2) : 0.0;
         } else {
-            $providedPercent = $data['fee_percent'] ?? null;
-            $providedFixed = $data['fee_fixed'] ?? null;
-            $feePercent = $providedPercent === null || $providedPercent === ''
-                ? $feeSettings->percent($channelCase)
-                : $feePercent;
-            $fee = $feeSettings->feeFor(
-                $channelCase,
-                $normalAmountDue,
-                $feePercent,
-                $providedFixed === null || $providedFixed === '' ? null : max(0.0, (float) $providedFixed),
-            );
+            $feePercent = $feeSettings->percent($channelCase);
+            $fee = $feeSettings->feeFor($channelCase, $normalAmountDue);
         }
         $paymentMethod = $paymentMethodId ? PaymentMethod::find($paymentMethodId) : null;
 
@@ -270,10 +258,21 @@ class SellingService
 
         return [
             'channel' => ['nullable', Rule::in(array_column(SalesChannel::cases(), 'value'))],
-            'fee' => ['nullable', 'numeric', 'min:0'],
-            'fee_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'fee_fixed' => ['nullable', 'numeric', 'min:0'],
-            'payment_method_id' => ['required', 'exists:payment_methods,id'],
+            'payment_method_id' => [
+                'required',
+                'exists:payment_methods,id',
+                function (string $attribute, mixed $value, Closure $fail) use ($input): void {
+                    $channel = SalesChannel::tryFrom((string) ($input['channel'] ?? '')) ?? SalesChannel::Direct;
+                    if (! $channel->isDelivery()) {
+                        return;
+                    }
+
+                    $method = $this->paymentMethod($value);
+                    if ($method?->channel !== null && $method->channel !== $channel) {
+                        $fail(__('This payment method belongs to another sales channel.'));
+                    }
+                },
+            ],
             'member_id' => [Rule::requiredIf($isCredit), 'nullable', 'exists:members,id'],
             'due_date' => [Rule::requiredIf($isCredit), 'nullable', 'date'],
             'payed_money' => ['nullable', 'numeric', 'min:0'],
@@ -333,10 +332,6 @@ class SellingService
                 'attribute' => 'payed money',
                 'value' => $totals['amount_due'],
             ]));
-        }
-
-        if (isset($input['fee']) && is_numeric($input['fee']) && (float) $input['fee'] > $totals['normal_amount_due']) {
-            $validator->errors()->add('fee', __('The fee cannot be more than the total.'));
         }
 
         $expectedTotal = $input['expected_total'] ?? null;

@@ -2,7 +2,9 @@
 
 namespace App\Models\Tenants;
 
+use App\Enums\SalesChannel;
 use App\Traits\BelongsToCompany;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
  *
  * @property-read string $type qr | cash | other (appended accessor)
  * @property-read ?string $qris_image_url
+ * @property ?SalesChannel $channel the delivery channel this method settles, null for every sale
  */
 class PaymentMethod extends Model
 {
@@ -28,6 +31,7 @@ class PaymentMethod extends Model
         'is_credit' => 'boolean',
         'is_wallet' => 'boolean',
         'is_qris' => 'boolean',
+        'channel' => SalesChannel::class,
     ];
 
     protected $appends = ['type', 'qris_image_url'];
@@ -37,6 +41,44 @@ class PaymentMethod extends Model
     public const TYPE_QR = 'qr';
 
     public const TYPE_OTHER = 'other';
+
+    /**
+     * The methods a sale on $channel may use: every method without a channel,
+     * plus the channel's own. A delivery sale never offers cash, because that
+     * money never reaches the till.
+     */
+    public function scopeAvailableToChannel(Builder $query, ?SalesChannel $channel): Builder
+    {
+        $delivery = $channel?->isDelivery() ?? false;
+
+        return $query
+            ->where(function (Builder $query) use ($channel, $delivery): void {
+                $query->whereNull('channel');
+                if ($delivery) {
+                    $query->orWhere('channel', $channel->value);
+                }
+            })
+            ->when($delivery, fn (Builder $query): Builder => $query->where('is_cash', false));
+    }
+
+    /**
+     * The channel's own method, created on first use. Idempotent: the unique
+     * pair of name and channel keeps a second save from adding a duplicate.
+     */
+    public static function forChannel(SalesChannel $channel): self
+    {
+        return static::query()->firstOrCreate(
+            ['channel' => $channel->value],
+            [
+                'name' => $channel->label(),
+                'is_cash' => false,
+                'is_debit' => false,
+                'is_credit' => false,
+                'is_wallet' => false,
+                'is_qris' => false,
+            ],
+        );
+    }
 
     public function paidSellings(): HasMany
     {

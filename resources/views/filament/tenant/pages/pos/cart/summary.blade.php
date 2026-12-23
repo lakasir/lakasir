@@ -96,21 +96,26 @@
   @endif
 
   <div>
-    <button type="button" class="{{ $rowClass }}" @click="sheet = 'channel'" data-test="pos-row-channel">
+    <div class="flex w-full items-center gap-3 py-2.5 text-sm -mx-1 px-1" data-test="pos-row-channel">
       <x-filament::icon icon="heroicon-m-truck" class="h-5 w-5 text-pos-muted" />
       <span class="flex-1 text-pos-muted">{{ __('Sales channel') }}</span>
       <span class="truncate font-medium">{{ $channel->label() }}</span>
-      <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 text-pos-muted" />
-    </button>
+    </div>
     @if ($delivery)
-      <button type="button" class="{{ $rowClass }}" @click="sheet = 'fee'" data-test="pos-row-fee">
+      <div class="flex w-full items-center gap-3 py-2.5 text-sm -mx-1 px-1" data-test="pos-row-fee">
         <x-filament::icon icon="heroicon-m-scissors" class="h-5 w-5 text-pos-muted" />
         <span class="flex-1 text-pos-muted">{{ __('Platform fee') }}</span>
-        <span class="pos-num {{ $fee > 0 ? 'font-medium' : 'text-pos-primary' }}">
-          {{ $fee > 0 ? rtrim(rtrim(number_format($feePercent, 2, '.', ''), '0'), '.') . '% · -' . price_format($fee) : __('Add fee') }}
-        </span>
-        <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 text-pos-muted" />
-      </button>
+        @if ($feePercent > 0 || $fee > 0)
+          <span class="pos-num font-medium">
+            {{ rtrim(rtrim(number_format($feePercent, 2, '.', ''), '0'), '.') }}% · -{{ price_format($fee) }}
+          </span>
+        @elseif (can('access channel setting'))
+          <a href="{{ \App\Filament\Tenant\Pages\ChannelSetting::getUrl() }}"
+            class="text-pos-primary underline">{{ __('Not set') }}</a>
+        @else
+          <span class="text-pos-muted">{{ __('Not set') }}</span>
+        @endif
+      </div>
     @endif
   </div>
 

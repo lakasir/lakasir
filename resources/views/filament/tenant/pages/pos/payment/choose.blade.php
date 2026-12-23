@@ -13,6 +13,41 @@
   ];
 @endphp
 <div class="flex flex-col gap-4">
+  {{-- Where the order came from: it decides which methods are offered --}}
+  <div>
+    <p class="mb-2 text-sm text-pos-muted">{{ __('Sales channel') }}</p>
+    <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="{{ __('Sales channel') }}">
+      @foreach (\App\Enums\SalesChannel::cases() as $case)
+        <button type="button" wire:key="payment-channel-{{ $case->value }}" role="radio"
+          data-test="payment-channel-{{ $case->value }}" :aria-checked="channel === @js($case->value)"
+          class="h-10 border px-2 text-sm font-semibold"
+          :class="channel === @js($case->value) ? 'border-pos-primary bg-pos-primary text-white' : 'border-pos-border bg-pos-fill'"
+          @click="pickChannel(@js($case->value))">
+          {{ $case->label() }}
+        </button>
+      @endforeach
+    </div>
+  </div>
+
+  {{-- Gross → fee → net of a delivery order, as the shop's settings decide it --}}
+  <div x-cloak x-show="feeVisible" class="flex flex-col gap-1 border border-pos-border bg-pos-fill px-4 py-3 text-sm"
+    data-test="payment-fee">
+    <div class="flex justify-between gap-3">
+      <span class="text-pos-muted">{{ __('Gross') }}</span>
+      <span class="pos-num" x-text="posMoney(due)" data-test="payment-fee-gross"></span>
+    </div>
+    <div class="flex justify-between gap-3">
+      <span class="text-pos-muted">
+        {{ __('Platform fee') }} <span class="pos-num" x-text="feePercent + '%'"></span>
+      </span>
+      <span class="pos-num" x-text="'-' + posMoney(fee)" data-test="payment-fee-amount"></span>
+    </div>
+    <div class="flex justify-between gap-3 border-t border-pos-border pt-1 font-semibold">
+      <span>{{ __('Net received') }}</span>
+      <span class="pos-num" x-text="posMoney(due - fee)" data-test="payment-fee-net"></span>
+    </div>
+  </div>
+
   {{-- Amount due --}}
   <div class="flex items-baseline justify-between gap-3 border-b border-pos-border pb-3">
     <span class="text-pos-muted">{{ __('Amount due') }}</span>

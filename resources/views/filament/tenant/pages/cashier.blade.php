@@ -320,18 +320,6 @@
                 </button>
               @endforeach
             </div>
-            @if ($this->salesChannel()->isDelivery())
-              <x-filament::input.wrapper :valid="!$errors->has('fee_percent')" class="mb-2">
-                <x-slot name="prefix">
-                  {{ __('Platform fee (%)') }}
-                </x-slot>
-                <x-filament::input type="number" wire:model="feePercent" inputMode="decimal" min="0" max="100"
-                  placeholder="0" data-test="cashier-fee-percent" />
-              </x-filament::input.wrapper>
-              @error('fee_percent')
-                <span class="error text-danger-500">{{ $message }}</span>
-              @enderror
-            @endif
             <div class="mb-4 grid grid-cols-4 gap-1">
               <template x-for="paymentMethod in paymentMethods">
                 <div

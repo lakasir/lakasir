@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Pages\POS\Concerns;
 
+use App\Enums\SalesChannel;
 use App\Models\Tenants\CartItem;
 use App\Models\Tenants\Member;
 use App\Models\Tenants\PaymentMethod;
@@ -33,7 +34,7 @@ trait TakesPayment
     /**
      * Every payment method, loaded when the sheet opens.
      *
-     * @var array<int, array{id: int, name: string, type: string, is_credit: bool, qris_image_url: ?string}>
+     * @var array<int, array{id: int, name: string, type: string, is_credit: bool, qris_image_url: ?string, channel: ?string}>
      */
     public array $paymentMethodList = [];
 
@@ -43,7 +44,7 @@ trait TakesPayment
     /**
      * The totals the cashier saw when the sheet opened.
      *
-     * @var array{subtotal: float, total_discount_per_item: float, discount_price: float, tax: float, tax_price: float, amount_due: float}|array{}
+     * @var array{subtotal: float, total_discount_per_item: float, discount_price: float, tax: float, tax_price: float, amount_due: float, fee: float, fee_percent: float, channel: string}|array{}
      */
     public array $paymentSeen = [];
 
@@ -93,17 +94,7 @@ trait TakesPayment
 
         $this->resetPayment();
 
-        $this->paymentMethodList = PaymentMethod::query()
-            ->orderBy('id')
-            ->get()
-            ->map(fn (PaymentMethod $method): array => [
-                'id' => $method->id,
-                'name' => (string) $method->name,
-                'type' => $method->type,
-                'is_credit' => (bool) $method->is_credit,
-                'qris_image_url' => $method->qris_image_url,
-            ])
-            ->all();
+        $this->paymentMethodList = $this->paymentMethodsFor($this->channel);
 
         $methods = collect($this->paymentMethodList);
         $preferred = $methods->firstWhere('id', $methodId) ?? ($methods->count() === 1
@@ -119,9 +110,43 @@ trait TakesPayment
             'tax' => (float) $totals['tax'],
             'tax_price' => (float) $totals['tax_price'],
             'amount_due' => (float) $totals['amount_due'],
+            'fee' => (float) $totals['fee'],
+            'fee_percent' => (float) $totals['fee_percent'],
+            'channel' => (string) $totals['channel'],
         ];
 
         $this->dispatch('pos-open-sheet', name: 'payment');
+    }
+
+    /**
+     * Pick where the order came from, inside the payment sheet: the channel
+     * decides which methods are offered, so it is one decision, not two.
+     * A delivery channel preselects its own method.
+     */
+    public function paymentSelectChannel(string $channel): void
+    {
+        $case = SalesChannel::tryFrom($channel);
+        if (! $case) {
+            $this->toast(__('Unknown sales channel'), 'danger');
+
+            return;
+        }
+
+        $this->order['channel'] = $case->value;
+        unset($this->channel);
+        $this->cartChanged();
+
+        $this->paymentMethodList = $this->paymentMethodsFor($case);
+
+        $own = collect($this->paymentMethodList)->firstWhere('channel', $case->value);
+        $this->paymentMethodId = $own['id']
+            ?? collect($this->paymentMethodList)->firstWhere('type', PaymentMethod::TYPE_CASH)['id']
+            ?? collect($this->paymentMethodList)->first()['id']
+            ?? null;
+
+        $this->paymentSeen['fee'] = (float) $this->totals['fee'];
+        $this->paymentSeen['fee_percent'] = (float) $this->totals['fee_percent'];
+        $this->paymentSeen['channel'] = $case->value;
     }
 
     /**
@@ -247,6 +272,28 @@ trait TakesPayment
     public function paymentMember(): ?Member
     {
         return empty($this->order['member_id']) ? null : Member::find($this->order['member_id']);
+    }
+
+    /**
+     * The methods a sale on $channel may use, as the sheet's list.
+     *
+     * @return array<int, array{id: int, name: string, type: string, is_credit: bool, qris_image_url: ?string, channel: ?string}>
+     */
+    private function paymentMethodsFor(?SalesChannel $channel): array
+    {
+        return PaymentMethod::query()
+            ->availableToChannel($channel)
+            ->orderBy('id')
+            ->get()
+            ->map(fn (PaymentMethod $method): array => [
+                'id' => $method->id,
+                'name' => (string) $method->name,
+                'type' => $method->type,
+                'is_credit' => (bool) $method->is_credit,
+                'qris_image_url' => $method->qris_image_url,
+                'channel' => $method->channel?->value,
+            ])
+            ->all();
     }
 
     private function resetPayment(): void

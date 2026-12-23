@@ -4,6 +4,8 @@ use App\Enums\SalesChannel;
 use App\Models\Tenants\CartItem;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Selling;
+use App\Models\Tenants\Setting;
+use App\Services\Tenants\ChannelFeeSettings;
 use Tests\RefreshDatabaseWithTenant;
 
 require_once __DIR__.'/helpers.php';
@@ -22,20 +24,20 @@ function posChannelMethod(): PaymentMethod
     ]);
 }
 
-test('the POS stores the channel and the fee of a delivery order', function () {
+test('the POS stores the channel and the shop fee of a delivery order', function () {
     $user = posActingAs();
     $product = posProduct();
-    $method = posChannelMethod();
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GrabFood), 10);
 
     $page = posPage()->call('addProduct', $product->id, 1)
-        ->call('selectChannel', SalesChannel::GrabFood->value)
-        ->call('applyFeePercent', 10);
+        ->call('startPayment')
+        ->call('paymentSelectChannel', SalesChannel::GrabFood->value);
 
-    expect($page->get('order.fee_percent'))->toBe(10.0)
-        ->and($page->get('totals.fee'))->toBe(2000.0);
+    expect($page->get('totals.fee'))->toBe(2000.0);
 
-    $page->call('startPayment')
-        ->call('pay', $method->id, 20000, null, 20000)
+    $method = PaymentMethod::forChannel(SalesChannel::GrabFood);
+
+    $page->call('pay', $method->id, 20000, null, 20000)
         ->assertSet('paymentStep', 'success');
 
     $selling = Selling::sole();
@@ -49,23 +51,30 @@ test('the POS stores the channel and the fee of a delivery order', function () {
 test('switching back to a direct sale clears the fee', function () {
     posActingAs();
     $product = posProduct();
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::ShopeeFood), 10);
 
     posPage()->call('addProduct', $product->id, 1)
-        ->call('selectChannel', SalesChannel::ShopeeFood->value)
-        ->call('applyFeePercent', 10)
-        ->assertSet('order.fee_percent', 10.0)
-        ->call('selectChannel', SalesChannel::Direct->value)
-        ->assertSet('order.fee_percent', 0.0);
+        ->call('startPayment')
+        ->call('paymentSelectChannel', SalesChannel::ShopeeFood->value)
+        ->assertSet('paymentSeen.fee', 2000.0)
+        ->assertSet('paymentSeen.channel', SalesChannel::ShopeeFood->value)
+        ->call('paymentSelectChannel', SalesChannel::Direct->value)
+        ->assertSet('totals.fee', 0.0)
+        ->assertSet('paymentSeen.fee', 0.0);
 });
 
-test('a fee percentage above 100 is capped', function () {
+test('a client-sent fee percentage cannot beat the shop setting', function () {
     posActingAs();
     $product = posProduct();
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GrabFood), 10);
 
-    posPage()->call('addProduct', $product->id, 1)
-        ->call('selectChannel', SalesChannel::GrabFood->value)
-        ->call('applyFeePercent', 150)
-        ->assertSet('order.fee_percent', 100.0);
+    $page = posPage()->call('addProduct', $product->id, 1)
+        ->call('startPayment')
+        ->call('paymentSelectChannel', SalesChannel::GrabFood->value);
+
+    $page->set('order.fee_percent', 100);
+
+    expect($page->get('totals.fee'))->toBe(2000.0);
 });
 
 test('an unknown channel is refused instead of stored', function () {
@@ -73,7 +82,25 @@ test('an unknown channel is refused instead of stored', function () {
     $product = posProduct();
 
     posPage()->call('addProduct', $product->id, 1)
-        ->call('selectChannel', 'foodpanda')
+        ->call('startPayment')
+        ->call('paymentSelectChannel', 'foodpanda')
         ->assertDispatched('pos-toast', type: 'danger')
         ->assertSet('order.channel', SalesChannel::Direct->value);
+});
+
+test('the payment sheet shows the gross, fee and net of the chosen channel', function () {
+    posActingAs();
+    $product = posProduct();
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 10);
+
+    $page = posPage()->call('addProduct', $product->id, 1)
+        ->call('startPayment')
+        ->call('paymentSelectChannel', SalesChannel::GoFood->value);
+
+    expect($page->get('paymentSeen.fee'))->toBe(2000.0)
+        ->and($page->get('paymentSeen.fee_percent'))->toBe(10.0)
+        ->and($page->get('paymentSeen.channel'))->toBe(SalesChannel::GoFood->value);
+
+    $page->assertSee(__('Net received'))
+        ->assertSee(__('Gross'));
 });

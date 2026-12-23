@@ -548,5 +548,9 @@
     "The fee cannot be more than the total.": "La comisión no puede ser mayor que el total.",
     "Channel Setting": "Configuración de canales",
     "Other price": "Otro precio",
-    "Price unit not found": "Unidad de precio no encontrada"
+    "Price unit not found": "Unidad de precio no encontrada",
+    "Not set": "Sin configurar",
+    "Every sale": "Todas las ventas",
+    "This payment method belongs to another sales channel.": "Este método de pago pertenece a otro canal de venta.",
+    "A method with a channel is only offered on sales from that channel.": "Un método con canal solo se ofrece en las ventas de ese canal."
 }

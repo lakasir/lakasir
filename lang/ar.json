@@ -572,5 +572,9 @@
     "The fee cannot be more than the total.": "لا يمكن أن تكون العمولة أكبر من الإجمالي.",
     "Channel Setting": "إعدادات القناة",
     "Other price": "سعر آخر",
-    "Price unit not found": "وحدة السعر غير موجودة"
+    "Price unit not found": "وحدة السعر غير موجودة",
+    "Not set": "غير محدد",
+    "Every sale": "كل عمليات البيع",
+    "This payment method belongs to another sales channel.": "طريقة الدفع هذه تخص قناة بيع أخرى.",
+    "A method with a channel is only offered on sales from that channel.": "الطريقة المرتبطة بقناة تُعرض فقط لعمليات البيع من تلك القناة."
 }
