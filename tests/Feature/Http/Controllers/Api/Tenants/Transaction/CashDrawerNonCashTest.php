@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\SalesChannel;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Selling;
@@ -85,4 +86,29 @@ test('the sales total includes both groups while the expected cash includes only
 
     expect($summary['sales_total'])->toBe(80000.0)
         ->and($summary['expected_cash'])->toBe(150000.0);
+});
+
+test('the old payment_methods and channels keys stay, so the mobile POS still lists the breakdown', function () {
+    $cash = PaymentMethod::where('name', 'Cash')->first();
+    $qris = PaymentMethod::create(['name' => 'QRIS', 'is_qris' => true]);
+
+    nonCashSelling($cash);
+    nonCashSelling($qris, ['payed_money' => 30000, 'total_price' => 30000]);
+    nonCashSelling($qris, [
+        'payed_money' => 50000,
+        'total_price' => 50000,
+        'channel' => SalesChannel::GoFood->value,
+        'fee' => 10000,
+    ]);
+
+    $summary = app(CashDrawerService::class)->summary(CashDrawer::lastOpened()->first());
+
+    expect($summary['payment_methods'])->toHaveCount(2)
+        ->and($summary['channels'])->toHaveCount(1);
+
+    $methods = collect($summary['payment_methods'])->keyBy('name');
+
+    expect($methods['Cash']['total'])->toEqual(50000.0)
+        ->and($methods['QRIS']['total'])->toEqual(30000.0)
+        ->and($summary['channels'][0]['channel'])->toBe(SalesChannel::GoFood->value);
 });

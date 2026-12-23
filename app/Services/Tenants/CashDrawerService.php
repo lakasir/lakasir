@@ -33,6 +33,11 @@ class CashDrawerService
      *
      * Cash put in or taken out of the till during the shift (movements) moves
      * the expected cash too, so a paid-out parking fee does not read as short.
+     *
+     * `payment_methods` and `channels` are kept as aliases of the two groups
+     * above: the mobile POS reads `payment_methods` to list the per-method
+     * breakdown, and dropping it silently emptied that part of its shift
+     * summary. The route is not versioned, so the old keys stay.
      */
     public function summary(CashDrawer $cashDrawer): array
     {
@@ -114,6 +119,8 @@ class CashDrawerService
             'sales_total' => (float) $methods->sum('total') + (float) $channels->sum('total'),
             'cash_methods' => $cashMethods->all(),
             'non_cash' => $nonCash->all(),
+            'payment_methods' => $methods->all(),
+            'channels' => $channels->all(),
             'movements' => $movements->map(fn (CashMovement $movement): array => [
                 'id' => $movement->id,
                 'type' => $movement->type->value,
