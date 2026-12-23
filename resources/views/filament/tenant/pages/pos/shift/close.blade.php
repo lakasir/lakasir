@@ -51,12 +51,12 @@
           </div>
 
           <label class="mb-2 block text-sm text-pos-muted">{{ __('Counted cash') }}</label>
-          <div class="mb-3 border border-pos-input-border bg-pos-fill px-4 py-3 text-right text-2xl font-semibold pos-num"
+          <div tabindex="0" class="mb-3 border border-pos-input-border bg-pos-fill px-4 py-3 text-right text-2xl font-semibold pos-num outline-none focus-visible:ring-2 focus-visible:ring-pos-primary"
             :class="counted === '' && 'text-pos-muted'" x-text="(window.posMoney || String)(Number(counted || 0))"
             data-test="pos-counted-cash">0</div>
 
           <div x-show="step === 'count'">
-            <x-pos.keypad model="counted" />
+            <x-pos.keypad model="counted" x-on:pos-keypad-enter="$refs.closeShiftSubmit.click()" />
           </div>
 
           {{-- Confirm --}}
@@ -88,7 +88,7 @@
         </button>
       @elseif ($shiftDrawerId !== null)
         <button type="button" x-show="step === 'count'" class="h-11 bg-pos-primary px-4 font-semibold text-white"
-          @click="step = 'confirm'" data-test="pos-close-shift-submit">
+          @click="step = 'confirm'" x-ref="closeShiftSubmit" data-test="pos-close-shift-submit">
           {{ __('Close shift') }}
         </button>
         <div x-cloak x-show="step === 'confirm'" class="grid grid-cols-2 gap-2" wire:loading.remove wire:target="closeShift">

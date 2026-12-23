@@ -66,6 +66,19 @@ test('no gate when a drawer is open, and the menu offers close shift', function 
         ->and($page->instance()->shiftOpenedLabel())->toStartWith(__('Shift opened :time', ['time' => '']));
 });
 
+test('the opening cash takes keyboard input and Enter opens the shift', function () {
+    shiftEnable();
+    posActingAs();
+
+    $html = posPage()
+        ->assertSeeHtml('@keydown.window.capture="keyboard($event)"')
+        ->assertSeeHtml('x-on:pos-keypad-enter="$refs.openShiftSubmit.click()"')
+        ->assertSeeHtml('x-ref="openShiftSubmit"')
+        ->html();
+
+    expect($html)->toMatch('/<div tabindex="0"[^>]*data-test="pos-opening-cash"/');
+});
+
 test('opening a shift creates the drawer and lifts the gate', function () {
     shiftEnable();
     $user = posActingAs();
@@ -153,6 +166,19 @@ test('closing the shift stores the count and summarises the sales', function () 
 
     $page->call('finishCloseShift')->assertSee(__('Start a shift'));
     expect($page->instance()->needsShift())->toBeTrue();
+});
+
+test('the counted cash takes keyboard input and Enter moves to the confirm step', function () {
+    shiftEnable();
+    $user = posActingAs();
+    CashDrawer::create(['cash' => 50000, 'opened_by' => $user->id]);
+
+    $html = posPage()->call('startCloseShift')
+        ->assertSeeHtml('x-on:pos-keypad-enter="$refs.closeShiftSubmit.click()"')
+        ->assertSeeHtml('x-ref="closeShiftSubmit"')
+        ->html();
+
+    expect($html)->toMatch('/<div tabindex="0"[^>]*data-test="pos-counted-cash"/');
 });
 
 test('closing a shift someone else closed shows their summary with a note', function () {
