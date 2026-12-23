@@ -753,5 +753,10 @@
     "Cash can only be moved while the shift is open.": "Kas masuk/keluar hanya bisa dicatat selama shift masih buka.",
     "e.g. parking, drinking water": "mis. parkir, air galon",
     "Time": "Waktu",
-    "Recorded by": "Dicatat oleh"
+    "Recorded by": "Dicatat oleh",
+    "Cash in the till": "Kas di laci",
+    "Non-cash": "Non-tunai",
+    "Not in the till — the provider settles it to your bank account.": "Tidak masuk laci, dicairkan ke rekening oleh penyedia.",
+    "Fee": "Biaya",
+    "Net": "Neto"
 }

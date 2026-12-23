@@ -570,5 +570,10 @@
     "Commission (%)": "العمولة (%)",
     "Fixed fee per order": "رسوم ثابتة لكل طلب",
     "The fee cannot be more than the total.": "لا يمكن أن تكون العمولة أكبر من الإجمالي.",
-    "Channel Setting": "إعدادات القناة"
+    "Channel Setting": "إعدادات القناة",
+    "Cash in the till": "النقد في الدرج",
+    "Non-cash": "غير نقدي",
+    "Not in the till — the provider settles it to your bank account.": "ليس في الدرج، يقوم المزود بتسويته إلى حسابك البنكي.",
+    "Fee": "العمولة",
+    "Net": "الصافي"
 }

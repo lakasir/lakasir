@@ -11,6 +11,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
+use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
@@ -33,14 +34,26 @@ class PaymentMethodResource extends Resource
                     ->translateLabel()
                     ->columnSpanFull(),
                 Card::make([
-                    Checkbox::make('is_cash')->inline(),
+                    Checkbox::make('is_cash')
+                        ->inline()
+                        ->live()
+                        ->afterStateUpdated(function (?bool $state, Set $set): void {
+                            if ($state) {
+                                $set('is_qris', false);
+                            }
+                        }),
                     Checkbox::make('is_debit')->inline(),
                     Checkbox::make('is_credit')->inline(),
                     Checkbox::make('is_wallet')->inline(),
                     Checkbox::make('is_qris')
                         ->label('Is QRIS')
                         ->inline()
-                        ->live(),
+                        ->live()
+                        ->afterStateUpdated(function (?bool $state, Set $set): void {
+                            if ($state) {
+                                $set('is_cash', false);
+                            }
+                        }),
                 ]),
                 FileUpload::make('qris_image')
                     ->label(__('QRIS image'))

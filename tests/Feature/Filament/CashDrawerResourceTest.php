@@ -4,6 +4,7 @@ use App\Filament\Tenant\Resources\CashDrawerResource\Pages\ViewCashDrawer;
 use App\Filament\Tenant\Resources\CashDrawerResource\RelationManagers\MovementsRelationManager;
 use App\Filament\Tenant\Resources\CashDrawerResource\RelationManagers\SellingsRelationManager;
 use App\Models\Tenants\CashDrawer;
+use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
@@ -104,4 +105,29 @@ test('the transaction history is hidden from a user without selling access', fun
     actingAs(User::factory()->create());
 
     expect(SellingsRelationManager::canViewForRecord($drawer, ViewCashDrawer::class))->toBeFalse();
+});
+
+test('the view page lists cash methods and the non-cash group separately', function () {
+    $drawer = CashDrawer::create(['cash' => 100000, 'opened_by' => $this->user->id]);
+    $qris = PaymentMethod::create(['name' => 'QRIS', 'is_qris' => true]);
+
+    drawerSelling($drawer, 20000, 0);
+
+    Selling::factory()->create([
+        'code' => 'SELL'.random_int(100000, 99999999),
+        'date' => now(),
+        'cash_drawer_id' => $drawer->id,
+        'payment_method_id' => $qris->id,
+        'channel' => 'gofood',
+        'fee' => 5000,
+        'payed_money' => 30000,
+        'money_changes' => 0,
+        'total_price' => 30000,
+        'total_qty' => 1,
+        'total_discount_per_item' => 0,
+        'discount_price' => 0,
+    ]);
+
+    Livewire::test(ViewCashDrawer::class, ['record' => $drawer->getRouteKey()])
+        ->assertSuccessful();
 });

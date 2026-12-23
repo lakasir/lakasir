@@ -33,6 +33,7 @@
     @endif
 
     <hr style="{{ $rule }}">
+    <p style="font-weight:700;margin:0 0 1mm;">{{ __('Cash in the till') }}</p>
     <div style="{{ $line }}"><span>{{ __('Starting cash') }}</span><span>{{ price_format($report['opening_cash']) }}</span></div>
     <div style="{{ $line }}"><span>{{ __('Cash sales') }}</span><span>{{ price_format($report['cash_sales']) }}</span></div>
     <div style="{{ $line }}"><span>{{ __('Cash in') }}</span><span>{{ price_format($report['cash_in']) }}</span></div>
@@ -61,13 +62,18 @@
     <div style="{{ $line }}font-weight:700;font-size:12px;"><span>{{ __('Sales total') }}</span>
       <span>{{ price_format($report['sales_total']) }}</span></div>
 
-    @if (count($report['payment_methods']))
+    @if (count($report['non_cash']))
       <hr style="{{ $rule }}">
-      <p style="font-weight:700;margin:0 0 1mm;">{{ __('By payment method') }}</p>
-      @foreach ($report['payment_methods'] as $method)
-        <div style="{{ $line }}">
-          <span>{{ $method['name'] ?? __('Other') }} ({{ $method['count'] }})</span><span>{{ price_format($method['total']) }}</span>
+      <p style="font-weight:700;margin:0 0 0.5mm;">{{ __('Non-cash') }}</p>
+      <p style="margin:0 0 1mm;text-transform:none;">{{ __('Not in the till — the provider settles it to your bank account.') }}</p>
+      @foreach ($report['non_cash'] as $row)
+        <div style="{{ $line }}" data-test="pos-shift-report-non-cash">
+          <span>{{ $row['name'] ?? __('Other') }} ({{ $row['count'] }})</span><span>{{ price_format($row['gross']) }}</span>
         </div>
+        @if (! empty($row['fee']))
+          <div style="{{ $line }}padding-left:2mm;"><span>fee</span><span>{{ price_format($row['fee']) }}</span></div>
+          <div style="{{ $line }}padding-left:2mm;"><span>net</span><span>{{ price_format($row['net']) }}</span></div>
+        @endif
       @endforeach
     @endif
 

@@ -154,7 +154,7 @@ trait PrintsEscPos
             $rows[] = $this->escposPair(__('Closed by'), $who($report['closed_by']));
         }
         $rows[] = ['t' => 'rule'];
-
+        $rows[] = ['t' => 'text', 'text' => __('Cash in the till')];
         $rows[] = $this->escposPair(__('Starting cash'), price_format((float) $report['opening_cash']));
         $rows[] = $this->escposPair(__('Cash sales'), price_format((float) $report['cash_sales']));
         $rows[] = $this->escposPair(__('Cash in'), price_format((float) $report['cash_in']));
@@ -183,14 +183,19 @@ trait PrintsEscPos
         $rows[] = $this->escposPair(__('Number of sales'), (string) $report['sales_count']);
         $rows[] = $this->escposPair(__('Sales total'), price_format((float) $report['sales_total']));
 
-        if (count($report['payment_methods'])) {
+        if (count($report['non_cash'])) {
             $rows[] = ['t' => 'rule'];
-            $rows[] = ['t' => 'text', 'text' => __('By payment method')];
-            foreach ($report['payment_methods'] as $method) {
+            $rows[] = ['t' => 'text', 'text' => __('Non-cash')];
+            $rows[] = ['t' => 'text', 'text' => __('Not in the till — the provider settles it to your bank account.')];
+            foreach ($report['non_cash'] as $row) {
                 $rows[] = $this->escposPair(
-                    ($method['name'] ?? __('Other')).' ('.$method['count'].')',
-                    price_format((float) $method['total']),
+                    ($row['name'] ?? __('Other')).' ('.$row['count'].')',
+                    price_format((float) $row['gross']),
                 );
+                if ((float) $row['fee'] !== 0.0) {
+                    $rows[] = $this->escposPair('  '.__('Fee'), price_format((float) $row['fee']));
+                    $rows[] = $this->escposPair('  '.__('Net'), price_format((float) $row['net']));
+                }
             }
         }
 
