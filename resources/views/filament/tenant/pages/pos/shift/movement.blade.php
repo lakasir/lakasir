@@ -17,11 +17,14 @@
         @endforeach
       </div>
 
-      <label class="block">
+      <div>
         <span class="mb-1 block text-sm text-pos-muted">{{ __('Amount') }}</span>
-        <input type="number" inputmode="decimal" min="0" step="any" x-model="amount" class="{{ $inputClass }} pos-num"
-          data-test="pos-cash-movement-amount">
-      </label>
+        <div
+          class="mb-3 border border-pos-input-border bg-pos-fill px-4 py-3 text-right text-2xl font-semibold pos-num"
+          :class="amount === '' && 'text-pos-muted'" x-text="(window.posMoney || String)(Number(amount || 0))"
+          data-test="pos-cash-movement-amount">0</div>
+        <x-pos.keypad model="amount" />
+      </div>
 
       <label class="block">
         <span class="mb-1 block text-sm text-pos-muted">{{ __('Reason') }}</span>
