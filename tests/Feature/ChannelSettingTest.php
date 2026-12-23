@@ -166,8 +166,8 @@ test('a gofood sale is a delivery sale: kept out of the expected cash and listed
     $summary = app(CashDrawerService::class)->summary(CashDrawer::lastOpened()->first());
 
     expect($summary['cash_sales'])->toBe(0.0)
-        ->and(collect($summary['channels'])->keyBy('channel')->get('gofood')['name'])->toBe('GoFood')
-        ->and(collect($summary['channels'])->keyBy('channel')->get('gofood')['fee'])->toEqual(5000.0);
+        ->and(collect($summary['non_cash'])->keyBy('channel')->get('gofood')['name'])->toBe('GoFood')
+        ->and(collect($summary['non_cash'])->keyBy('channel')->get('gofood')['fee'])->toEqual(5000.0);
 });
 
 test('enabling a delivery channel creates its payment method once', function () {

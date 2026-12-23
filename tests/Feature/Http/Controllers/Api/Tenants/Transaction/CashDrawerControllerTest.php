@@ -65,11 +65,12 @@ test('the shift summary reports expected cash and sales per payment method', fun
         ->assertJsonPath('data.sales_count', 3)
         ->assertJsonPath('data.sales_total', 80000);
 
-    $methods = collect($response->json('data.payment_methods'))->keyBy('name');
-    expect($methods['Cash']['count'])->toBe(2)
-        ->and($methods['Cash']['total'])->toEqual(60000)
-        ->and($methods['QRIS']['count'])->toBe(1)
-        ->and($methods['QRIS']['total'])->toEqual(20000);
+    $cash = collect($response->json('data.cash_methods'))->keyBy('name');
+    $nonCash = collect($response->json('data.non_cash'))->keyBy('name');
+    expect($cash['Cash']['count'])->toBe(2)
+        ->and($cash['Cash']['total'])->toEqual(60000)
+        ->and($nonCash['QRIS']['count'])->toBe(1)
+        ->and($nonCash['QRIS']['total'])->toEqual(20000);
 });
 
 test('closing a shift stores the counted cash and the summary shows the difference', function () {

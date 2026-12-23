@@ -49,7 +49,7 @@ test('the printer receipt is null for a sale that does not exist', function () {
     expect(posPage()->instance()->escposReceipt(999999))->toBeNull();
 });
 
-test('the printer shift report has the cash count and the sales by payment method', function () {
+test('the printer shift report has the cash count and the cash sales', function () {
     Setting::set('cash_drawer_enabled', true);
     Cache::clear();
     posActingAs();
@@ -75,7 +75,7 @@ test('the printer shift report has the cash count and the sales by payment metho
         ->and($pairs[__('Counted cash')])->toBe(price_format(115000))
         ->and($pairs[__('Difference')])->toBe(price_format(-5000))
         ->and($pairs[__('Number of sales')])->toBe('1')
-        ->and($pairs[$cash->name.' (1)'])->toBe(price_format(20000));
+        ->and($pairs[__('Cash sales')])->toBe(price_format(20000));
 });
 
 test('the print buttons go through posPrint so a USB or Bluetooth printer is used when set', function () {

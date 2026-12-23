@@ -18,15 +18,26 @@ class CashDrawerService
 {
     /**
      * Totals for one shift. Money is what was actually received for each paid
-     * sale (payed money minus change), grouped by payment method; the cash
-     * methods are what should be in the drawer on top of the opening cash.
+     * sale (payed money minus change), split into two groups:
      *
-     * A delivery channel's money never reaches the till — the platform settles
-     * to the bank days later — so those sales are left out of the expected cash
-     * whatever payment method was picked, and listed per channel instead.
+     * - `cash_methods` — `PaymentMethod::type() === 'cash'`. These are what
+     *   should be in the drawer on top of the opening cash.
+     * - `non_cash` — every other method plus delivery channels. Shown so the
+     *   turnover is complete, never reconciled: QRIS settles H+1 at the
+     *   earliest, delivery platforms pay out weekly, and the bank feed is not
+     *   read here, so any per-shift difference would just be a timing artefact.
+     *
+     * One source of truth for "is this till money": the accessor, not the
+     * `is_cash` flag. A method ticked both `is_cash` and `is_qris` reports `qr`
+     * and is therefore non-cash.
      *
      * Cash put in or taken out of the till during the shift (movements) moves
      * the expected cash too, so a paid-out parking fee does not read as short.
+     *
+     * `payment_methods` and `channels` are kept as aliases of the two groups
+     * above: the mobile POS reads `payment_methods` to list the per-method
+     * breakdown, and dropping it silently emptied that part of its shift
+     * summary. The route is not versioned, so the old keys stay.
      */
     public function summary(CashDrawer $cashDrawer): array
     {
@@ -40,18 +51,22 @@ class CashDrawerService
         $payments = $sellings->reject(fn (Selling $selling): bool => $this->isDelivery($selling));
         $delivery = $sellings->filter(fn (Selling $selling): bool => $this->isDelivery($selling));
 
-        $paymentMethods = $payments
+        $methods = $payments
             ->groupBy('payment_method_id')
             ->map(function (Collection $group): array {
                 /** @var ?PaymentMethod $method */
                 $method = $group->first()->paymentMethod;
+                $total = $group->sum(fn (Selling $selling): float => $this->received($selling));
 
                 return [
                     'payment_method_id' => $method?->id,
                     'name' => $method?->name,
                     'is_cash' => $this->isCash($method),
                     'count' => $group->count(),
-                    'total' => $group->sum(fn (Selling $selling): float => $this->received($selling)),
+                    'total' => $total,
+                    'gross' => $total,
+                    'fee' => 0.0,
+                    'net' => $total,
                 ];
             })
             ->values();
@@ -60,23 +75,30 @@ class CashDrawerService
             ->groupBy(fn (Selling $selling): string => $selling->channel?->value ?? SalesChannel::Direct->value)
             ->map(function (Collection $group, string $channel): array {
                 $case = SalesChannel::tryFrom($channel);
+                $gross = $group->sum(fn (Selling $selling): float => $this->received($selling));
+                $fee = $group->sum(fn (Selling $selling): float => (float) ($selling->fee ?? 0));
 
                 return [
                     'channel' => $channel,
                     'name' => $case?->label() ?? $channel,
                     'count' => $group->count(),
-                    'total' => $group->sum(fn (Selling $selling): float => $this->received($selling)),
-                    'fee' => $group->sum(fn (Selling $selling): float => (float) ($selling->fee ?? 0)),
+                    'total' => $gross,
+                    'gross' => $gross,
+                    'fee' => $fee,
+                    'net' => $gross - $fee,
                 ];
             })
             ->values();
+
+        $cashMethods = $methods->where('is_cash', true)->values();
+        $nonCash = $methods->where('is_cash', false)->values()->concat($channels)->values();
 
         $movements = $cashDrawer->movements()->with('createdBy')->oldest()->get();
         $cashIn = (float) $movements->where('type', CashMovementType::In)->sum('amount');
         $cashOut = (float) $movements->where('type', CashMovementType::Out)->sum('amount');
 
         $openingCash = (float) $cashDrawer->cash;
-        $cashSales = (float) $paymentMethods->where('is_cash', true)->sum('total');
+        $cashSales = (float) $cashMethods->sum('total');
         $expectedCash = $openingCash + $cashSales + $cashIn - $cashOut;
         $countedCash = $cashDrawer->counted_cash !== null ? (float) $cashDrawer->counted_cash : null;
 
@@ -94,8 +116,10 @@ class CashDrawerService
             'counted_cash' => $countedCash,
             'difference' => $countedCash !== null ? $countedCash - $expectedCash : null,
             'sales_count' => $sellings->count(),
-            'sales_total' => (float) $paymentMethods->sum('total') + (float) $channels->sum('total'),
-            'payment_methods' => $paymentMethods->all(),
+            'sales_total' => (float) $methods->sum('total') + (float) $channels->sum('total'),
+            'cash_methods' => $cashMethods->all(),
+            'non_cash' => $nonCash->all(),
+            'payment_methods' => $methods->all(),
             'channels' => $channels->all(),
             'movements' => $movements->map(fn (CashMovement $movement): array => [
                 'id' => $movement->id,
@@ -158,10 +182,6 @@ class CashDrawerService
 
     private function isCash(?PaymentMethod $method): bool
     {
-        return $method !== null
-            && $method->is_cash
-            && ! $method->is_credit
-            && ! $method->is_debit
-            && ! $method->is_wallet;
+        return $method?->type === PaymentMethod::TYPE_CASH;
     }
 }

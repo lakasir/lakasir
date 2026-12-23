@@ -759,5 +759,10 @@
     "Not set": "Belum diatur",
     "Every sale": "Semua penjualan",
     "This payment method belongs to another sales channel.": "Metode pembayaran ini milik channel penjualan lain.",
-    "A method with a channel is only offered on sales from that channel.": "Metode dengan channel hanya ditawarkan pada penjualan dari channel tersebut."
+    "A method with a channel is only offered on sales from that channel.": "Metode dengan channel hanya ditawarkan pada penjualan dari channel tersebut.",
+    "Cash in the till": "Kas di laci",
+    "Non-cash": "Non-tunai",
+    "Not in the till — the provider settles it to your bank account.": "Tidak masuk laci, dicairkan ke rekening oleh penyedia.",
+    "Fee": "Biaya",
+    "Net": "Neto"
 }

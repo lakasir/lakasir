@@ -14,15 +14,15 @@
         </div>
 
         <label class="mb-2 block text-sm text-pos-muted">{{ __('Starting cash') }}</label>
-        <div class="mb-3 border border-pos-input-border bg-pos-fill px-4 py-3 text-right text-2xl font-semibold pos-num"
+        <div tabindex="0" class="mb-3 border border-pos-input-border bg-pos-fill px-4 py-3 text-right text-2xl font-semibold pos-num outline-none focus-visible:ring-2 focus-visible:ring-pos-primary"
           :class="cash === '' && 'text-pos-muted'" x-text="(window.posMoney || String)(Number(cash || 0))"
           data-test="pos-opening-cash">0</div>
 
-        <x-pos.keypad model="cash" />
+        <x-pos.keypad model="cash" x-on:pos-keypad-enter="$refs.openShiftSubmit.click()" />
 
         <button type="button" class="mt-4 flex h-11 w-full items-center justify-center gap-2 bg-pos-primary px-4 font-semibold text-white disabled:opacity-50"
           wire:loading.attr="disabled" wire:target="openShift" @click="$wire.openShift(cash || '0')"
-          data-test="pos-open-shift-submit">
+          x-ref="openShiftSubmit" data-test="pos-open-shift-submit">
           <x-filament::loading-indicator class="h-5 w-5" wire:loading wire:target="openShift" />
           {{ __('Open shift') }}
         </button>

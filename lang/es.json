@@ -552,5 +552,10 @@
     "Not set": "Sin configurar",
     "Every sale": "Todas las ventas",
     "This payment method belongs to another sales channel.": "Este método de pago pertenece a otro canal de venta.",
-    "A method with a channel is only offered on sales from that channel.": "Un método con canal solo se ofrece en las ventas de ese canal."
+    "A method with a channel is only offered on sales from that channel.": "Un método con canal solo se ofrece en las ventas de ese canal.",
+    "Cash in the till": "Efectivo en el cajón",
+    "Non-cash": "No efectivo",
+    "Not in the till — the provider settles it to your bank account.": "No está en el cajón: el proveedor lo liquida a su cuenta bancaria.",
+    "Fee": "Comisión",
+    "Net": "Neto"
 }

@@ -2,11 +2,11 @@
   POS v2 amount keypad (mobile app: payment keypad). Whole amounts only.
 
   <div x-data="{ amount: '' }">
-    <x-pos.keypad model="amount" />
+    <x-pos.keypad model="amount" x-on:pos-keypad-enter="$refs.submit.click()" />
   </div>
 
   `model` names an Alpine variable (a digit string, '' = 0) in the surrounding scope.
-  Keys: 1-9, 000, 0, ⌫ (long-press ⌫ clears). Max 12 digits.
+  Keys: 1-9, 000, 0, ⌫ (long-press ⌫ clears). Max 12 digits. Enter dispatches `pos-keypad-enter`.
 --}}
 @props(['model'])
 
@@ -18,7 +18,18 @@
         {{ $model }} = v === '0' || v === '000' ? '' : v;
     },
     timer: null,
-}" {{ $attributes }}>
+    keyboard(e) {
+        const el = e.target;
+        const typing = el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+        if (this.$el.offsetParent === null || typing || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        if (/^[0-9]$/.test(e.key)) this.press(e.key);
+        else if (e.key === 'Backspace') this.press('back');
+        else if (e.key === 'Enter') { if (!e.repeat) this.$dispatch('pos-keypad-enter'); }
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+    },
+}" @keydown.window.capture="keyboard($event)" {{ $attributes }}>
   @foreach (['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'] as $key)
     <button type="button" class="h-12 border border-pos-border bg-pos-surface text-lg font-semibold pos-num active:bg-pos-fill"
       @click="press(@js($key))" data-key="{{ $key }}">{{ $key }}</button>

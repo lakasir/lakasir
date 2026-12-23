@@ -3,6 +3,7 @@
 use App\Models\Company;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
+use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
 use App\Services\Tenants\SellingService;
@@ -63,6 +64,19 @@ test('no gate when a drawer is open, and the menu offers close shift', function 
     expect($page->instance()->needsShift())->toBeFalse()
         ->and($page->instance()->canCloseShift())->toBeTrue()
         ->and($page->instance()->shiftOpenedLabel())->toStartWith(__('Shift opened :time', ['time' => '']));
+});
+
+test('the opening cash takes keyboard input and Enter opens the shift', function () {
+    shiftEnable();
+    posActingAs();
+
+    $html = posPage()
+        ->assertSeeHtml('@keydown.window.capture="keyboard($event)"')
+        ->assertSeeHtml('x-on:pos-keypad-enter="$refs.openShiftSubmit.click()"')
+        ->assertSeeHtml('x-ref="openShiftSubmit"')
+        ->html();
+
+    expect($html)->toMatch('/<div tabindex="0"[^>]*data-test="pos-opening-cash"/');
 });
 
 test('opening a shift creates the drawer and lifts the gate', function () {
@@ -154,6 +168,19 @@ test('closing the shift stores the count and summarises the sales', function () 
     expect($page->instance()->needsShift())->toBeTrue();
 });
 
+test('the counted cash takes keyboard input and Enter moves to the confirm step', function () {
+    shiftEnable();
+    $user = posActingAs();
+    CashDrawer::create(['cash' => 50000, 'opened_by' => $user->id]);
+
+    $html = posPage()->call('startCloseShift')
+        ->assertSeeHtml('x-on:pos-keypad-enter="$refs.closeShiftSubmit.click()"')
+        ->assertSeeHtml('x-ref="closeShiftSubmit"')
+        ->html();
+
+    expect($html)->toMatch('/<div tabindex="0"[^>]*data-test="pos-counted-cash"/');
+});
+
 test('closing a shift someone else closed shows their summary with a note', function () {
     shiftEnable();
     $user = posActingAs();
@@ -199,4 +226,35 @@ test('the shift report prints the shop name and the difference', function () {
         ->assertSee(__('Shift report'))
         ->assertSee($page->instance()->shopName())
         ->assertSee('+'.price_format(2000));
+});
+
+test('the shift report separates non-cash money from the till and says where it goes', function () {
+    shiftEnable();
+    $user = posActingAs();
+    $drawer = CashDrawer::create([
+        'cash' => 50000,
+        'opened_by' => $user->id,
+        'closed_by' => $user->id,
+        'closed_at' => now(),
+        'counted_cash' => 50000,
+    ]);
+
+    $qris = PaymentMethod::create(['name' => 'QRIS', 'is_qris' => true]);
+
+    $selling = Selling::factory()->create([
+        'date' => now(),
+        'payment_method_id' => $qris->id,
+        'payed_money' => 30000,
+        'money_changes' => 0,
+        'total_price' => 30000,
+        'total_qty' => 1,
+        'total_discount_per_item' => 0,
+        'discount_price' => 0,
+    ]);
+    $selling->forceFill(['cash_drawer_id' => $drawer->id, 'is_paid' => true])->save();
+
+    posPage()->call('printShiftReport', $drawer->id)
+        ->assertSee(__('Non-cash'))
+        ->assertSee(__('Not in the till — the provider settles it to your bank account.'))
+        ->assertSee('QRIS (1)');
 });

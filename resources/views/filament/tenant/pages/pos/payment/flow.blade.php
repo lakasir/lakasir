@@ -153,7 +153,7 @@
           @if (count($this->paymentMethodList) > 0)
             <button type="button" data-test="payment-pay"
               class="h-11 w-full bg-pos-primary px-4 font-semibold text-white disabled:opacity-50"
-              :disabled="!canPay" @click="submit()" wire:loading.attr="disabled" wire:target="pay">
+              :disabled="!canPay" @click="submit()" x-ref="paySubmit" wire:loading.attr="disabled" wire:target="pay">
               <span x-show="kind === 'cash' || !kind">{{ __('Pay') }}</span>
               <span x-cloak x-show="kind === 'qr'">{{ __('Payment received') }}</span>
               <span x-cloak x-show="kind === 'other'">{{ __('Confirm payment') }}</span>
