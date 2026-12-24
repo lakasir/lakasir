@@ -26,6 +26,10 @@
     get current() { return this.methods.find(m => m.id === this.method) ?? null },
     get kind() { return this.current ? (this.current.is_credit ? 'credit' : this.current.type) : null },
     get due() { return Number($wire.paymentSeen?.amount_due ?? 0) },
+    get channel() { return $wire.paymentSeen?.channel ?? 'direct' },
+    get fee() { return Number($wire.paymentSeen?.fee ?? 0) },
+    get feePercent() { return Number($wire.paymentSeen?.fee_percent ?? 0) },
+    get feeVisible() { return this.channel !== 'direct' },
     get paidAmount() { return Number(this.paid || 0) },
     get enough() { return this.paidAmount + 0.0001 >= this.due },
     get hasMember() { return !!$wire.order?.member_id },
@@ -47,6 +51,10 @@
         if (this.method === id) return;
         this.method = id;
         this.img = 'loading';
+    },
+    pickChannel(channel) {
+        if (this.channel === channel) return;
+        $wire.paymentSelectChannel(channel).then(() => this.reset());
     },
     setAmount(amount) { this.paid = amount > 0 ? String(Math.ceil(amount)) : '' },
     async submit() {

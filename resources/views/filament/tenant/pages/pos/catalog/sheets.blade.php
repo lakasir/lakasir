@@ -15,13 +15,21 @@
     qty: 1,
     note: '',
     discount: '',
+    unitId: '',
     busy: false,
     open(detail) {
         this.p = detail;
         this.qty = 1;
         this.note = detail.note || '';
         this.discount = '';
+        this.unitId = '';
         this.busy = false;
+    },
+    get unit() {
+        return this.p && this.p.units.find(u => String(u.id) === String(this.unitId)) || null;
+    },
+    get unitPrice() {
+        return this.unit ? posMoney(this.unit.price) : this.p?.price;
     },
     get room() {
         return this.p && this.p.tracks ? Math.max(0, this.p.stock - this.p.inCart) : null;
@@ -40,7 +48,8 @@
         this.busy = true;
         try {
             const ok = await this.$wire.catalogAdd(this.p.id, Number(this.qty), this.note,
-                this.discount === '' ? null : String(this.discount));
+                this.discount === '' ? null : String(this.discount),
+                this.unitId === '' ? null : Number(this.unitId));
             if (ok) this.sheet = null;
         } finally {
             this.busy = false;
@@ -72,7 +81,7 @@
               <span class="h-5 w-px bg-pos-input-border"></span>
             </span>
           </template>
-          <span class="pos-num text-lg font-semibold text-pos-primary" x-text="p.price"></span>
+          <span class="pos-num text-lg font-semibold text-pos-primary" x-text="unitPrice"></span>
 
           <div class="ml-auto flex items-center border border-pos-input-border" data-test="catalog-details-qty">
             <button type="button" class="flex h-10 w-10 items-center justify-center disabled:opacity-40"
@@ -92,6 +101,28 @@
         <p class="text-sm text-pos-danger" x-show="room !== null && room <= 0">
           {{ __('Stock is out') }}
         </p>
+
+        <template x-if="p.units.length">
+          <div data-test="catalog-details-units">
+            <span class="mb-2 block text-sm font-medium">{{ __('Other price') }}</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="h-11 border px-3 text-left text-sm font-semibold"
+                :class="unitId === '' ? 'border-pos-primary bg-pos-primary-soft text-pos-primary' : 'border-pos-border bg-pos-fill'"
+                @click="unitId = ''" data-test="catalog-details-unit-base">
+                <span class="block truncate" x-text="p.baseUnit || @js(__('Base unit'))"></span>
+                <span class="pos-num block text-xs font-normal" x-text="p.price"></span>
+              </button>
+              <template x-for="u in p.units" :key="u.id">
+                <button type="button" class="h-11 border px-3 text-left text-sm font-semibold"
+                  :class="String(unitId) === String(u.id) ? 'border-pos-primary bg-pos-primary-soft text-pos-primary' : 'border-pos-border bg-pos-fill'"
+                  @click="unitId = u.id" :data-test="'catalog-details-unit-' + u.id">
+                  <span class="block truncate" x-text="u.unit"></span>
+                  <span class="pos-num block text-xs font-normal" x-text="u.priceLabel"></span>
+                </button>
+              </template>
+            </div>
+          </div>
+        </template>
 
         <label class="block">
           <span class="sr-only">{{ __('Note') }}</span>

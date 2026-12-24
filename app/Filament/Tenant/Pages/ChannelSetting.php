@@ -3,6 +3,7 @@
 namespace App\Filament\Tenant\Pages;
 
 use App\Enums\SalesChannel;
+use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Setting;
 use App\Services\Tenants\ChannelFeeSettings;
 use App\Traits\HasTranslatableResource;
@@ -111,8 +112,15 @@ class ChannelSetting extends Page implements HasActions, HasForms
                 continue;
             }
 
-            Setting::set(ChannelFeeSettings::percentKey($case), (float) ($channel['percent'] ?? 0));
-            Setting::set(ChannelFeeSettings::fixedKey($case), (float) ($channel['fixed'] ?? 0));
+            $percent = (float) ($channel['percent'] ?? 0);
+            $fixed = (float) ($channel['fixed'] ?? 0);
+
+            Setting::set(ChannelFeeSettings::percentKey($case), $percent);
+            Setting::set(ChannelFeeSettings::fixedKey($case), $fixed);
+
+            if ($percent > 0 || $fixed > 0) {
+                PaymentMethod::forChannel($case);
+            }
         }
 
         Setting::set(ChannelFeeSettings::PPN_KEY, (float) ($data['ppn'] ?? 0));

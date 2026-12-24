@@ -125,26 +125,18 @@ test('the settings feed the sale and the nominal fee is stored', function () {
         ->and($totals['fee_percent'])->toBe(20.0);
 });
 
-test('a cashier-supplied nominal wins over the formula', function () {
+test('a client-sent fee or fee percentage is ignored: the settings decide', function () {
     Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
 
-    $totals = channelFeeSale(['channel' => SalesChannel::GoFood->value, 'fee' => 7777]);
-
-    expect($totals['fee'])->toBe(7777.0);
-});
-
-test('a fee above the normal total is refused', function () {
-    $validator = validator(['fee' => 60000], []);
-    app(SellingService::class)->validateTotals($validator, [
-        'friend_price' => false,
-        'payment_method_id' => PaymentMethod::first()->id,
-        'payed_money' => 50000,
+    $totals = channelFeeSale([
         'channel' => SalesChannel::GoFood->value,
-        'fee' => 60000,
-        'products' => [['product_id' => $this->product->id, 'qty' => 1]],
+        'fee' => 7777,
+        'fee_percent' => 1,
+        'fee_fixed' => 1,
     ]);
 
-    expect($validator->errors()->has('fee'))->toBeTrue();
+    expect($totals['fee'])->toBe(10000.0)
+        ->and($totals['fee_percent'])->toBe(20.0);
 });
 
 test('a friend price sale still computes the fee from the normal total', function () {
@@ -178,11 +170,28 @@ test('a gofood sale is a delivery sale: kept out of the expected cash and listed
         ->and(collect($summary['non_cash'])->keyBy('channel')->get('gofood')['fee'])->toEqual(5000.0);
 });
 
-test('gofood is selectable at the till and prefills the shop rate', function () {
-    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
-    Setting::set(ChannelFeeSettings::fixedKey(SalesChannel::GoFood), 1000);
+test('enabling a delivery channel creates its payment method once', function () {
+    PaymentMethod::withTrashed()->forceDelete();
 
+    $save = fn () => Livewire::test(ChannelSetting::class)
+        ->fillForm(['channels.gofood.percent' => 20])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $save();
+    $save();
+
+    $method = PaymentMethod::query()->where('channel', SalesChannel::GoFood->value)->sole();
+    expect($method->name)->toBe(SalesChannel::GoFood->label());
+});
+
+test('a channel sale offers only its own method and the channel-less methods', function () {
     require_once __DIR__.'/Livewire/Pos/helpers.php';
+
+    $cash = PaymentMethod::create(['name' => 'Cash', 'is_cash' => true]);
+    $qris = PaymentMethod::create(['name' => 'QRIS', 'is_cash' => false, 'is_qris' => true]);
+    $gofood = PaymentMethod::forChannel(SalesChannel::GoFood);
+    $grabfood = PaymentMethod::forChannel(SalesChannel::GrabFood);
 
     CartItem::factory()->create([
         'user_id' => $this->user->id,
@@ -192,9 +201,76 @@ test('gofood is selectable at the till and prefills the shop rate', function () 
         'discount_price' => 0,
     ]);
 
-    $page = posPage()->call('selectChannel', SalesChannel::GoFood->value);
+    $page = posPage()->call('startPayment')
+        ->call('paymentSelectChannel', SalesChannel::GoFood->value);
 
-    expect($page->get('order.fee_percent'))->toBe(20.0)
-        ->and($page->get('order.fee_fixed'))->toBe(1000.0)
-        ->and($page->get('totals.fee'))->toBe(11000.0);
+    $offered = collect($page->get('paymentMethodList'))->pluck('id');
+
+    expect($offered)->toContain($qris->id)
+        ->and($offered)->toContain($gofood->id)
+        ->and($offered)->not->toContain($cash->id)
+        ->and($offered)->not->toContain($grabfood->id)
+        ->and($page->get('paymentMethodId'))->toBe($gofood->id)
+        ->and($page->get('totals.channel'))->toBe(SalesChannel::GoFood->value);
 });
+
+test('a direct sale still offers every channel-less method including cash', function () {
+    require_once __DIR__.'/Livewire/Pos/helpers.php';
+
+    $cash = PaymentMethod::create(['name' => 'Cash', 'is_cash' => true]);
+    $qris = PaymentMethod::create(['name' => 'QRIS', 'is_cash' => false, 'is_qris' => true]);
+    $gofood = PaymentMethod::forChannel(SalesChannel::GoFood);
+
+    CartItem::factory()->create([
+        'user_id' => $this->user->id,
+        'product_id' => $this->product->id,
+        'qty' => 1,
+        'price' => 50000,
+        'discount_price' => 0,
+    ]);
+
+    $page = posPage()->call('startPayment');
+
+    $offered = collect($page->get('paymentMethodList'))->pluck('id');
+
+    expect($offered)->toContain($cash->id)
+        ->and($offered)->toContain($qris->id)
+        ->and($offered)->not->toContain($gofood->id);
+});
+
+test('a delivery sale recorded with another channel method is refused', function () {
+    $grabfood = PaymentMethod::forChannel(SalesChannel::GrabFood);
+
+    $errors = validator(
+        ['payment_method_id' => $grabfood->id, 'channel' => SalesChannel::GoFood->value],
+        app(SellingService::class)->rules(['payment_method_id' => $grabfood->id, 'channel' => SalesChannel::GoFood->value]),
+    )->errors();
+
+    expect($errors->has('payment_method_id'))->toBeTrue();
+});
+
+test('a channel sale accepts its own method and a channel-less method', function (string $method) {
+    $gofood = PaymentMethod::forChannel(SalesChannel::GoFood);
+    $qris = PaymentMethod::create(['name' => 'QRIS', 'is_cash' => false, 'is_qris' => true]);
+    $id = $method === 'own' ? $gofood->id : $qris->id;
+
+    $errors = validator(
+        ['payment_method_id' => $id, 'channel' => SalesChannel::GoFood->value],
+        app(SellingService::class)->rules(['payment_method_id' => $id, 'channel' => SalesChannel::GoFood->value]),
+    )->errors();
+
+    expect($errors->has('payment_method_id'))->toBeFalse();
+})->with(['own', 'shared']);
+
+test('a delivery sale cannot be paid with cash, and a direct sale cannot use another channel method', function (string $channel) {
+    $cash = PaymentMethod::create(['name' => 'Cash', 'is_cash' => true]);
+    $gofood = PaymentMethod::forChannel(SalesChannel::GoFood);
+    $id = $channel === SalesChannel::GoFood->value ? $cash->id : $gofood->id;
+
+    $errors = validator(
+        ['payment_method_id' => $id],
+        app(SellingService::class)->rules(['payment_method_id' => $id, 'channel' => $channel]),
+    )->errors();
+
+    expect($errors->has('payment_method_id'))->toBeTrue();
+})->with([SalesChannel::GoFood->value, SalesChannel::Direct->value]);

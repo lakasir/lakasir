@@ -11,7 +11,6 @@ use App\Models\Tenants\Member;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Table;
 use App\Models\Tenants\Voucher;
-use App\Services\Tenants\ChannelFeeSettings;
 use App\Services\VoucherService;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
@@ -173,70 +172,9 @@ trait EditsOrder
     }
 
     /**
-     * Where the order came from. Switching to a direct sale clears the platform
-     * fee: only a delivery channel has money kept by the platform.
+     * Where the order came from (direct when never picked). Picked in the payment
+     * sheet, where it decides which payment methods are offered.
      */
-    public function selectChannel(string $channel): void
-    {
-        $case = SalesChannel::tryFrom($channel);
-        if (! $case) {
-            $this->toast(__('Unknown sales channel'), 'danger');
-
-            return;
-        }
-
-        $this->order['channel'] = $case->value;
-        if (! $case->isDelivery()) {
-            $this->order['fee_percent'] = 0;
-            $this->order['fee_fixed'] = null;
-        } else {
-            $settings = app(ChannelFeeSettings::class);
-            $this->order['fee_percent'] = $settings->percent($case);
-            $this->order['fee_fixed'] = $settings->fixed($case);
-        }
-        unset($this->channel);
-        $this->cartChanged();
-    }
-
-    /**
-     * The percentage and fixed fee the platform keeps on this order, as the
-     * cashier sees them in the sheet. Only a delivery channel carries a fee;
-     * the nominal is derived in SellingService::calculate().
-     */
-    public function applyFeePercent(float|int|string|null $percent, float|int|string|null $fixed = null): bool
-    {
-        if (! ($this->channel?->isDelivery() ?? false)) {
-            $this->order['fee_percent'] = 0;
-            $this->order['fee_fixed'] = null;
-            $this->cartChanged();
-
-            return false;
-        }
-
-        $this->order['fee_percent'] = max(0.0, min(100.0, $this->money($percent)));
-        $this->order['fee_fixed'] = $fixed === null || $fixed === '' ? null : max(0.0, $this->money($fixed));
-        $this->cartChanged();
-        $this->dispatch('pos-close-sheet');
-
-        return true;
-    }
-
-    /** The fee the order would carry right now, for the sheet's preview. */
-    public function feePreview(float|int|string|null $percent, float|int|string|null $fixed = null): float
-    {
-        if (! ($this->channel?->isDelivery() ?? false)) {
-            return 0.0;
-        }
-
-        return app(ChannelFeeSettings::class)->feeFor(
-            $this->channel,
-            (float) ($this->totals['normal_amount_due'] ?? 0),
-            max(0.0, min(100.0, $this->money($percent))),
-            $fixed === null || $fixed === '' ? null : max(0.0, $this->money($fixed)),
-        );
-    }
-
-    /** The channel of the current order (direct when never picked). */
     #[Computed]
     public function channel(): SalesChannel
     {

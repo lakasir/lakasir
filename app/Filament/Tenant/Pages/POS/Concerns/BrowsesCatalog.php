@@ -82,7 +82,7 @@ trait BrowsesCatalog
     {
         return $this->catalogQuery()
             ->withAvailableStock()
-            ->with('category:id,name')
+            ->with(['category:id,name', 'priceUnits'])
             ->orderBy('name')
             ->orderBy('id')
             ->limit($this->catalogLimit + 1)
@@ -118,6 +118,7 @@ trait BrowsesCatalog
         float|int|string $qty = 1,
         ?string $note = null,
         float|int|string|null $discount = null,
+        ?int $priceUnitId = null,
     ): bool {
         $qty = (float) $qty;
         if ($qty <= 0) {
@@ -129,7 +130,7 @@ trait BrowsesCatalog
             ? $this->money($discount)
             : null;
 
-        if (! $this->addProduct($productId, $qty, $note, $discount)) {
+        if (! $this->addProduct($productId, $qty, $note, $discount, $priceUnitId)) {
             return false;
         }
 
