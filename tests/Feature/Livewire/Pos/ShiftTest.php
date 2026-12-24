@@ -181,6 +181,17 @@ test('the counted cash takes keyboard input and Enter moves to the confirm step'
     expect($html)->toMatch('/<div tabindex="0"[^>]*data-test="pos-counted-cash"/');
 });
 
+test('the cash movement amount takes the keypad, Enter saves, and cents can be typed', function () {
+    shiftEnable();
+    $user = posActingAs();
+    CashDrawer::create(['cash' => 50000, 'opened_by' => $user->id]);
+
+    posPage()
+        ->assertSeeHtml('x-on:pos-keypad-enter="$refs.movementSubmit.click()"')
+        ->assertSeeHtml('x-ref="movementSubmit"')
+        ->assertSeeHtml('data-key="."');
+});
+
 test('closing a shift someone else closed shows their summary with a note', function () {
     shiftEnable();
     $user = posActingAs();
