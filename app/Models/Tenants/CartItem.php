@@ -92,6 +92,7 @@ class CartItem extends Model
         );
     }
 
+    /** @return BelongsTo<PriceUnit, $this> */
     public function priceUnit(): BelongsTo
     {
         return $this->belongsTo(PriceUnit::class);

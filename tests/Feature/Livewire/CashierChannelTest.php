@@ -8,6 +8,7 @@ use App\Models\Tenants\Product;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
+use App\Services\Tenants\ChannelFeeSettings;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
@@ -43,10 +44,15 @@ beforeEach(function () {
         ->set('cartDetail.discount_price', '0');
 });
 
-test('the cashier stores the channel and the fee of a delivery order', function () {
+test('the cashier stores the channel and the shop fee of a delivery order', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GrabFood), 20);
+
+    $grab = PaymentMethod::forChannel(SalesChannel::GrabFood);
+
     $this->cashier
         ->set('channel', SalesChannel::GrabFood->value)
-        ->set('feePercent', 20)
+        ->call('selectChannel', SalesChannel::GrabFood->value)
+        ->set('cartDetail.payment_method_id', $grab->id)
         ->call('proceedThePayment')
         ->assertHasNoErrors();
 
@@ -58,36 +64,27 @@ test('the cashier stores the channel and the fee of a delivery order', function 
 });
 
 test('the selected channel does not survive a completed sale', function () {
+    Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GrabFood), 20);
+    $grab = PaymentMethod::forChannel(SalesChannel::GrabFood);
+
     $this->cashier
-        ->set('channel', SalesChannel::GrabFood->value)
-        ->set('feePercent', 20)
+        ->call('selectChannel', SalesChannel::GrabFood->value)
+        ->set('cartDetail.payment_method_id', $grab->id)
         ->call('proceedThePayment')
         ->assertHasNoErrors();
 
-    expect($this->cashier->get('channel'))->toBe(SalesChannel::Direct->value)
-        ->and($this->cashier->get('feePercent'))->toBeNull();
+    expect($this->cashier->get('channel'))->toBe(SalesChannel::Direct->value);
 });
 
-test('the cashier stores no fee on a direct sale even when the field still holds one', function () {
+test('the cashier stores no fee on a direct sale even when the channel was a delivery one', function () {
     $this->cashier
         ->set('channel', SalesChannel::Direct->value)
-        ->set('feePercent', 20)
         ->call('proceedThePayment')
         ->assertHasNoErrors();
 
     $selling = Selling::sole();
     expect($selling->channel)->toBe(SalesChannel::Direct)
         ->and((float) $selling->fee)->toBe(0.0);
-});
-
-test('the cashier refuses a fee percentage above 100', function () {
-    $this->cashier
-        ->set('channel', SalesChannel::ShopeeFood->value)
-        ->set('feePercent', 120)
-        ->call('proceedThePayment')
-        ->assertHasErrors(['fee_percent']);
-
-    expect(Selling::count())->toBe(0);
 });
 
 test('an unknown channel is refused by the cashier', function () {

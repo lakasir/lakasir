@@ -2,12 +2,14 @@
 
 namespace App\Filament\Tenant\Resources;
 
+use App\Enums\SalesChannel;
 use App\Filament\Tenant\Resources\PaymentMethodResource\Pages;
 use App\Models\Tenants\PaymentMethod;
 use App\Traits\HasTranslatableResource;
 use Filament\Forms\Components\Card;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -32,6 +34,15 @@ class PaymentMethodResource extends Resource
             ->schema([
                 TextInput::make('name')
                     ->translateLabel()
+                    ->columnSpanFull(),
+                Select::make('channel')
+                    ->label(__('Sales channel'))
+                    ->options(fn (): array => collect(SalesChannel::cases())
+                        ->filter(fn (SalesChannel $case): bool => $case->isDelivery())
+                        ->mapWithKeys(fn (SalesChannel $case): array => [$case->value => $case->label()])
+                        ->all())
+                    ->placeholder(__('Every sale'))
+                    ->helperText(__('A method with a channel is only offered on sales from that channel.'))
                     ->columnSpanFull(),
                 Card::make([
                     Checkbox::make('is_cash')
@@ -82,6 +93,11 @@ class PaymentMethodResource extends Resource
                 TextColumn::make('name')
                     ->translateLabel()
                     ->searchable(),
+                TextColumn::make('channel')
+                    ->label(__('Sales channel'))
+                    ->badge()
+                    ->getStateUsing(fn (PaymentMethod $record): string => $record->channel?->label() ?? __('Every sale'))
+                    ->color(fn (string $state): string => $state === __('Every sale') ? 'gray' : 'info'),
                 TextColumn::make('transaction_usage')
                     ->label(__('Used in transactions'))
                     ->badge()

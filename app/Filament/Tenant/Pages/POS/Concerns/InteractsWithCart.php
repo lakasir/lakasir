@@ -27,7 +27,7 @@ trait InteractsWithCart
      * Order-level input. EditsOrder changes it; TakesPayment adds the payment
      * fields on top in checkoutInput().
      *
-     * @var array{member_id: ?int, table_id: ?int, discount_price: float|int|string|null, voucher: ?string, note: ?string, friend_price: bool, custom_total: float|int|string|null, friend_reason: ?string, channel: string, fee_percent: float|int|string|null, fee_fixed: float|int|string|null}
+     * @var array{member_id: ?int, table_id: ?int, discount_price: float|int|string|null, voucher: ?string, note: ?string, friend_price: bool, custom_total: float|int|string|null, friend_reason: ?string, channel: string}
      */
     public array $order = [
         'member_id' => null,
@@ -39,8 +39,6 @@ trait InteractsWithCart
         'custom_total' => null,
         'friend_reason' => null,
         'channel' => SalesChannel::Direct->value,
-        'fee_percent' => 0,
-        'fee_fixed' => null,
     ];
 
     /**
@@ -136,14 +134,8 @@ trait InteractsWithCart
             'note' => $note !== '' ? $note : null,
             'friend_price' => $friend,
             'channel' => $order['channel'] ?? SalesChannel::Direct->value,
-            'fee_percent' => $this->money($order['fee_percent'] ?? 0),
-            'fee_fixed' => filled($order['fee_fixed'] ?? null) ? $this->money($order['fee_fixed']) : null,
             'payment_method_id' => null,
         ];
-
-        if ($input['fee_fixed'] === null) {
-            unset($input['fee_fixed']);
-        }
 
         if ($friend) {
             $input['total_price'] = $this->money($order['custom_total'] ?? 0);
@@ -156,19 +148,33 @@ trait InteractsWithCart
      * Add qty of a product (one line per product; adding again adds qty).
      * A non-empty note replaces the line note; a given discount replaces the line discount.
      */
-    public function addProduct(int $productId, float $qty = 1, ?string $note = null, ?float $discount = null): bool
+    public function addProduct(int $productId, float $qty = 1, ?string $note = null, ?float $discount = null, ?int $priceUnitId = null): bool
     {
-        $product = Product::query()->withAvailableStock()->find($productId);
+        $product = Product::query()->withAvailableStock()->with('priceUnits')->find($productId);
         if (! $product) {
             $this->toast(__('Product not found'), 'danger');
 
             return false;
         }
 
-        $line = CartItem::query()->cashier()->with('priceUnit')->where('product_id', $productId)->first();
+        $priceUnit = $priceUnitId !== null
+            ? $product->priceUnits()->whereKey($priceUnitId)->first()
+            : null;
+        if ($priceUnitId !== null && ! $priceUnit) {
+            $this->toast(__('Price unit not found'), 'danger');
+
+            return false;
+        }
+
+        $line = CartItem::query()
+            ->cashier()
+            ->with('priceUnit')
+            ->where('product_id', $productId)
+            ->where('price_unit_id', $priceUnit?->getKey())
+            ->first();
         $newQty = (float) ($line?->qty ?? 0) + $qty;
 
-        if (! $this->isSellableQty($newQty) || ! $this->hasStockFor($product, $newQty, $line?->priceUnit)) {
+        if (! $this->isSellableQty($newQty) || ! $this->hasStockFor($product, $newQty, $priceUnit)) {
             return false;
         }
 
@@ -177,7 +183,8 @@ trait InteractsWithCart
             'user_id' => Filament::auth()->id(),
         ]);
         $line->qty = $newQty;
-        $line->price = (float) $product->selling_price * $newQty;
+        $line->price_unit_id = $priceUnit?->getKey();
+        $line->price = (float) ($priceUnit?->selling_price ?? $product->selling_price) * $newQty;
         if ($note !== null && trim($note) !== '') {
             $line->note = trim($note);
         }
@@ -310,8 +317,6 @@ trait InteractsWithCart
             'custom_total' => null,
             'friend_reason' => null,
             'channel' => SalesChannel::Direct->value,
-            'fee_percent' => 0,
-            'fee_fixed' => null,
         ];
         $this->resetErrorBag();
         unset($this->channel);
