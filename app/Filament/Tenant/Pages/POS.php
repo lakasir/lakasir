@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Pages;
 
+use App\Enums\SalesChannel;
 use App\Features\PosV2;
 use App\Filament\Tenant\Pages\POS\Concerns\BrowsesCatalog;
 use App\Filament\Tenant\Pages\POS\Concerns\BrowsesHistory;
@@ -52,6 +53,7 @@ use Livewire\Attributes\Locked;
  * @property-read array{items: Collection<int, Model>, hasMore: bool, error: bool} $historyList
  * @property-read ?Selling $historySelected
  * @property-read ?CashDrawer $historyDrawer
+ * @property-read SalesChannel $channel
  */
 class POS extends Page
 {

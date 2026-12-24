@@ -157,17 +157,24 @@ trait InteractsWithCart
             return false;
         }
 
-        $priceUnit = $priceUnitId !== null ? $product->priceUnits->firstWhere('id', $priceUnitId) : null;
+        $priceUnit = $priceUnitId !== null
+            ? $product->priceUnits()->whereKey($priceUnitId)->first()
+            : null;
         if ($priceUnitId !== null && ! $priceUnit) {
             $this->toast(__('Price unit not found'), 'danger');
 
             return false;
         }
 
-        $line = CartItem::query()->cashier()->with('priceUnit')->where('product_id', $productId)->first();
+        $line = CartItem::query()
+            ->cashier()
+            ->with('priceUnit')
+            ->where('product_id', $productId)
+            ->where('price_unit_id', $priceUnit?->getKey())
+            ->first();
         $newQty = (float) ($line?->qty ?? 0) + $qty;
 
-        if (! $this->isSellableQty($newQty) || ! $this->hasStockFor($product, $newQty, $priceUnit ?? $line?->priceUnit)) {
+        if (! $this->isSellableQty($newQty) || ! $this->hasStockFor($product, $newQty, $priceUnit)) {
             return false;
         }
 
@@ -176,9 +183,7 @@ trait InteractsWithCart
             'user_id' => Filament::auth()->id(),
         ]);
         $line->qty = $newQty;
-        if ($priceUnit) {
-            $line->price_unit_id = $priceUnit->getKey();
-        }
+        $line->price_unit_id = $priceUnit?->getKey();
         $line->price = (float) ($priceUnit?->selling_price ?? $product->selling_price) * $newQty;
         if ($note !== null && trim($note) !== '') {
             $line->note = trim($note);

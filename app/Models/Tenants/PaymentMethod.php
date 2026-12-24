@@ -62,6 +62,20 @@ class PaymentMethod extends Model
     }
 
     /**
+     * Whether a sale on $channel may use this method: the same rule the POS
+     * builds its list from, so the checkout cannot record a method the till
+     * never offered.
+     */
+    public function isAvailableToChannel(?SalesChannel $channel): bool
+    {
+        if ($this->channel !== null && $this->channel !== $channel) {
+            return false;
+        }
+
+        return ! ($channel?->isDelivery() ?? false) || ! $this->is_cash;
+    }
+
+    /**
      * The channel's own method, created on first use. Idempotent: the unique
      * pair of name and channel keeps a second save from adding a duplicate.
      */

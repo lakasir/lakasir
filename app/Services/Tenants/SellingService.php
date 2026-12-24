@@ -263,13 +263,10 @@ class SellingService
                 'exists:payment_methods,id',
                 function (string $attribute, mixed $value, Closure $fail) use ($input): void {
                     $channel = SalesChannel::tryFrom((string) ($input['channel'] ?? '')) ?? SalesChannel::Direct;
-                    if (! $channel->isDelivery()) {
-                        return;
-                    }
-
                     $method = $this->paymentMethod($value);
-                    if ($method?->channel !== null && $method->channel !== $channel) {
-                        $fail(__('This payment method belongs to another sales channel.'));
+
+                    if ($method && ! $method->isAvailableToChannel($channel)) {
+                        $fail(__('This payment method is not available for this sales channel.'));
                     }
                 },
             ],

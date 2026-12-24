@@ -69,13 +69,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$selling_price\.$#'
 			identifier: property.notFound
-			count: 3
-			path: app/Filament/Tenant/Pages/Cashier.php
-
-		-
-			message: '#^Binary operation "\+\=" between float and 0\|''''\|''0''\|array\{\}\|float\|false\|null results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
+			count: 2
 			path: app/Filament/Tenant/Pages/Cashier.php
 
 		-
@@ -1220,12 +1214,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$hero_images\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Tenants/CartItem.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$selling_price\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Models/Tenants/CartItem.php

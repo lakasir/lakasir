@@ -316,6 +316,7 @@ class Product extends Model
         return $builder->where('show', false);
     }
 
+    /** @return HasMany<PriceUnit, $this> */
     public function priceUnits(): HasMany
     {
         return $this->hasMany(PriceUnit::class);

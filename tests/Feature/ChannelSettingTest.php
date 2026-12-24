@@ -261,3 +261,16 @@ test('a channel sale accepts its own method and a channel-less method', function
 
     expect($errors->has('payment_method_id'))->toBeFalse();
 })->with(['own', 'shared']);
+
+test('a delivery sale cannot be paid with cash, and a direct sale cannot use another channel method', function (string $channel) {
+    $cash = PaymentMethod::create(['name' => 'Cash', 'is_cash' => true]);
+    $gofood = PaymentMethod::forChannel(SalesChannel::GoFood);
+    $id = $channel === SalesChannel::GoFood->value ? $cash->id : $gofood->id;
+
+    $errors = validator(
+        ['payment_method_id' => $id],
+        app(SellingService::class)->rules(['payment_method_id' => $id, 'channel' => $channel]),
+    )->errors();
+
+    expect($errors->has('payment_method_id'))->toBeTrue();
+})->with([SalesChannel::GoFood->value, SalesChannel::Direct->value]);

@@ -120,6 +120,27 @@ test('the details sheet adds a product in one of its other prices', function () 
         ->and((float) $line->price)->toBe(110000.0);
 });
 
+test('adding the same product in another price unit makes a separate line', function () {
+    $user = posActingAs();
+    $product = posProduct(['name' => 'Kardus', 'selling_price' => 20000, 'stock' => 20]);
+    $unit = $product->priceUnits()->create(['unit' => 'dus', 'stock' => 1, 'selling_price' => 110000]);
+
+    posPage()
+        ->call('catalogAdd', $product->id, 1, null, null, $unit->id)
+        ->call('catalogAdd', $product->id, 1)
+        ->call('catalogAdd', $product->id, 1, null, null, $unit->id);
+
+    $lines = CartItem::where('user_id', $user->id)->orderBy('id')->get();
+
+    expect($lines)->toHaveCount(2)
+        ->and($lines[0]->price_unit_id)->toBe($unit->id)
+        ->and((float) $lines[0]->qty)->toBe(2.0)
+        ->and((float) $lines[0]->price)->toBe(220000.0)
+        ->and($lines[1]->price_unit_id)->toBeNull()
+        ->and((float) $lines[1]->qty)->toBe(1.0)
+        ->and((float) $lines[1]->price)->toBe(20000.0);
+});
+
 test('a price unit of another product is refused', function () {
     $user = posActingAs();
     $product = posProduct(['name' => 'Kardus']);
