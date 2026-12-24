@@ -747,7 +747,7 @@
     "Price unit not found": "Price unit not found",
     "Not set": "Not set",
     "Every sale": "Every sale",
-    "This payment method belongs to another sales channel.": "This payment method belongs to another sales channel.",
+    "This payment method is not available for this sales channel.": "This payment method is not available for this sales channel.",
     "A method with a channel is only offered on sales from that channel.": "A method with a channel is only offered on sales from that channel.",
     "Cash in the till": "Cash in the till",
     "Non-cash": "Non-cash",

@@ -575,7 +575,7 @@
     "Price unit not found": "وحدة السعر غير موجودة",
     "Not set": "غير محدد",
     "Every sale": "كل عمليات البيع",
-    "This payment method belongs to another sales channel.": "طريقة الدفع هذه تخص قناة بيع أخرى.",
+    "This payment method is not available for this sales channel.": "طريقة الدفع هذه غير متاحة لقناة البيع هذه.",
     "A method with a channel is only offered on sales from that channel.": "الطريقة المرتبطة بقناة تُعرض فقط لعمليات البيع من تلك القناة.",
     "Cash in the till": "النقد في الدرج",
     "Non-cash": "غير نقدي",

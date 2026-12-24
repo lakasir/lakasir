@@ -551,7 +551,7 @@
     "Price unit not found": "Unidad de precio no encontrada",
     "Not set": "Sin configurar",
     "Every sale": "Todas las ventas",
-    "This payment method belongs to another sales channel.": "Este método de pago pertenece a otro canal de venta.",
+    "This payment method is not available for this sales channel.": "Este método de pago no está disponible para este canal de venta.",
     "A method with a channel is only offered on sales from that channel.": "Un método con canal solo se ofrece en las ventas de ese canal.",
     "Cash in the till": "Efectivo en el cajón",
     "Non-cash": "No efectivo",

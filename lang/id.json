@@ -758,7 +758,7 @@
     "Price unit not found": "Satuan harga tidak ditemukan",
     "Not set": "Belum diatur",
     "Every sale": "Semua penjualan",
-    "This payment method belongs to another sales channel.": "Metode pembayaran ini milik channel penjualan lain.",
+    "This payment method is not available for this sales channel.": "Metode pembayaran ini tidak tersedia untuk channel penjualan ini.",
     "A method with a channel is only offered on sales from that channel.": "Metode dengan channel hanya ditawarkan pada penjualan dari channel tersebut.",
     "Cash in the till": "Kas di laci",
     "Non-cash": "Non-tunai",
