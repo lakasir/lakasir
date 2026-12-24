@@ -392,6 +392,11 @@ hasown@^2.0.0:
   dependencies:
     function-bind "^1.1.2"
 
+html5-qrcode@^2.3.9:
+  version "2.3.9"
+  resolved "https://registry.npmjs.org/html5-qrcode/-/html5-qrcode-2.3.9.tgz"
+  integrity sha512-ZzaXRSeaFpdjzaqMpGPEsBLe3eQx+1hpjyFQMhzLcQ/vgdZ1TqAxrtr9tftcRTeAmi7ajfIR1gqups+NN0Kf9w==
+
 idb@^8.0.0:
   version "8.0.0"
   resolved "https://registry.npmjs.org/idb/-/idb-8.0.0.tgz"

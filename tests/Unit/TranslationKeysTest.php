@@ -42,6 +42,10 @@ function translationKeysInSource(string ...$directories): array
 test('every translation key used in the source exists in lang/en.json', function () {
     $translations = json_decode(file_get_contents(lang_path('en.json')), true, 512, JSON_THROW_ON_ERROR);
 
+    foreach (glob(lang_path('app/*/en.json')) ?: [] as $file) {
+        $translations += json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+    }
+
     $missing = array_values(array_diff(translationKeysInSource('app', 'resources'), array_keys($translations)));
 
     expect($missing)->toBe([]);

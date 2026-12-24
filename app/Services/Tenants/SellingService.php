@@ -34,8 +34,11 @@ class SellingService
      * Persist a sale. $data must already hold the server-computed totals from
      * calculate(); the voucher's quota is only used up here, once the
      * sale is valid and inside the transaction.
+     *
+     * $clientReference is the id an offline till gave the sale (unique on sellings);
+     * it is never read from $data, so no other caller can set it by accident.
      */
-    public function create(array $data): Selling
+    public function create(array $data, ?string $clientReference = null): Selling
     {
         try {
             DB::beginTransaction();
@@ -62,6 +65,9 @@ class SellingService
                 'tax_price',
             ]));
             $selling->friend_price = (bool) ($data['friend_price'] ?? false);
+            if ($clientReference !== null) {
+                $selling->client_reference = $clientReference;
+            }
             $selling->save();
 
             if (! empty($data['voucher'])) {
@@ -212,10 +218,11 @@ class SellingService
      * The one checkout entry point for callers that are not an HTTP request (the web cashier).
      * It runs the same rules and total checks as the API (TransactionSellingStoreRequest)
      * and stores the sale. The cashier is the authenticated user (see SellingObserver).
+     * An offline till passes the sale's $clientReference so a replay is stored once.
      *
      * @throws ValidationException
      */
-    public function checkout(array $input): Selling
+    public function checkout(array $input, ?string $clientReference = null): Selling
     {
         $this->ensureCashDrawerIsOpen();
 
@@ -229,7 +236,7 @@ class SellingService
             throw new ValidationException($validator);
         }
 
-        return $this->create(array_merge($input, $totals ?? $this->calculate($input)));
+        return $this->create(array_merge($input, $totals ?? $this->calculate($input)), $clientReference);
     }
 
     /**

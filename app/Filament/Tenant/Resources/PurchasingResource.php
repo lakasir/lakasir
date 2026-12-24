@@ -79,6 +79,19 @@ class PurchasingResource extends Resource
             ]);
     }
 
+    /**
+     * Statuses a purchasing may be moved to: "approved" only for users who may approve.
+     *
+     * @return array<string, string>
+     */
+    public static function statusOptions(): array
+    {
+        return Arr::where(
+            PurchasingStatus::all()->toArray(),
+            fn (string $label, string $status): bool => $status !== PurchasingStatus::approved || can('approve purchasing'),
+        );
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -144,13 +157,8 @@ class PurchasingResource extends Resource
                         ->form([
                             Select::make('status')
                                 ->required()
-                                ->options(Arr::where(PurchasingStatus::all()->toArray(), function ($key) {
-                                    if ($key == PurchasingStatus::approved) {
-                                        return can('approve purchasing');
-                                    }
-
-                                    return true;
-                                })),
+                                ->options(fn (): array => static::statusOptions())
+                                ->in(fn (): array => array_keys(static::statusOptions())),
                         ])
                         ->action(function ($data, Purchasing $purchasing, PurchasingService $purchasingService) {
                             $purchasingService->updateStatus($purchasing, $data['status']);

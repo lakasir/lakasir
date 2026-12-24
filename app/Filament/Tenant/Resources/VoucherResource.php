@@ -49,11 +49,7 @@ class VoucherResource extends Resource
                     ->required(),
                 TextInput::make('nominal')
                     ->numeric()
-                    ->lte(function (Get $get) {
-                        if ($get('voucher_type') == 'percentage') {
-                            return 100;
-                        }
-                    })
+                    ->maxValue(fn (Get $get): ?int => $get('type') === 'percentage' ? 100 : null)
                     ->label(__('Nominal'))
                     ->required(),
                 TextInput::make('kuota')

@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\EventServiceProvider;
 use App\Providers\Filament\TenantPanelProvider;
+use App\Providers\MobileAppServiceProvider;
 use App\Providers\RouteServiceProvider;
 use App\Providers\VoltServiceProvider;
 use Illuminate\Auth\AuthServiceProvider;
@@ -235,6 +236,7 @@ return [
         RouteServiceProvider::class,
         VoltServiceProvider::class,
         TenantPanelProvider::class,
+        MobileAppServiceProvider::class,
     ],
 
     /*

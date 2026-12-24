@@ -257,3 +257,4 @@ class Printer {
   }
 }
 
+window.Printer = Printer

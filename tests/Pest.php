@@ -2,12 +2,17 @@
 
 use App\Models\Company;
 use App\Models\Tenants\User;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 uses(
     TestCase::class,
 )->in('Feature', 'Unit');
+
+uses()->beforeEach(function () {
+    Filament::setCurrentPanel(Filament::getPanel('tenant'));
+})->in('Feature/MobileApp');
 
 expect()->extend('toBeOne', function () {
     return $this->toBe(1);

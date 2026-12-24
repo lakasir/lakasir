@@ -14,16 +14,16 @@ class PurchasingReportService
     {
         $timezone = $this->timezone();
         $about = About::first();
-        $startDate = Carbon::parse($data['start_date'] ?? now()->toDateString());
-        $endDate = Carbon::parse($data['end_date'] ?? now()->toDateString());
+        $startDate = Carbon::parse($data['start_date'] ?? now($timezone)->toDateString(), $timezone)->toImmutable();
+        $endDate = Carbon::parse($data['end_date'] ?? now($timezone)->toDateString(), $timezone)->toImmutable();
 
         $header = [
             'shop_name' => $about?->shop_name,
             'shop_location' => $about?->shop_location,
             'business_type' => $about?->business_type,
             'owner_name' => $about?->owner_name,
-            'start_date' => $startDate->setTimezone($timezone)->format('d F Y'),
-            'end_date' => $endDate->subDay()->setTimezone($timezone)->format('d F Y'),
+            'start_date' => $startDate->format('d F Y'),
+            'end_date' => $endDate->format('d F Y'),
         ];
 
         $reports = [];

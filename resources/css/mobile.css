@@ -1,0 +1,202 @@
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/500.css';
+@import '@fontsource/figtree/600.css';
+@import '@fontsource/figtree/700.css';
+@import './filament/tenant/pos.css';
+
+@config '../../tailwind.mobile.config.js';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Mobile app (/app). POS v2 tokens come from pos.css (the body carries .pos); the warm
+ * stone neutrals below are the ones the Filament sharp theme defines on :root, so the
+ * two UIs read as one product without loading the Filament theme.
+ */
+:root {
+  --gray-50: 252, 251, 249;
+  --gray-100: 246, 244, 241;
+  --gray-200: 236, 232, 226;
+  --gray-300: 221, 215, 206;
+  --gray-400: 176, 168, 158;
+  --gray-500: 132, 124, 116;
+  --gray-600: 96, 89, 82;
+  --gray-700: 76, 70, 64;
+  --gray-800: 45, 41, 37;
+  --gray-900: 30, 27, 24;
+  --gray-950: 16, 14, 12;
+
+  --app-topbar-height: 3.5rem;
+  --app-nav-height: 4rem;
+  --app-rail-width: 5.5rem;
+}
+
+.pos {
+  --pos-warning: #d97706;
+}
+
+/*
+ * Dark scheme (.dark on <html>, set before first paint by <x-ui.theme-script>). pos.css darkens the surfaces
+ * like the Filament dark theme; muted text and the status colours are lifted here for contrast on gray-900.
+ */
+.dark {
+  color-scheme: dark;
+}
+
+.dark .pos {
+  --pos-text-muted: rgb(var(--gray-400));
+  --pos-danger: #ec5d61;
+  --pos-success: #34a865;
+  --pos-warning: #e08a0b;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
+/* Livewire's navigate progress bar, in the primary colour. */
+#nprogress .bar {
+  background: var(--pos-primary, #ff6600) !important;
+  height: 3px !important;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px var(--pos-primary, #ff6600), 0 0 5px var(--pos-primary, #ff6600) !important;
+}
+
+/* Sharp corners everywhere; circles keep rounded-full. */
+.pos * {
+  border-radius: 0;
+}
+
+.pos .rounded-full {
+  border-radius: 9999px;
+}
+
+.app-scroll-x {
+  scrollbar-width: none;
+}
+
+.app-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Tablet and desktop (pos: 840px+). List screens show their list as a card grid (x-ui.list on a
+ * ListScreen), the cashier gets a fixed right pane (--pos-pane-width, pos.css) and a denser catalog
+ * whose columns follow the catalog column width.
+ */
+@media (min-width: 840px) {
+  .app-list-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-inline: 1.5rem;
+    border-width: 0;
+    background: transparent;
+  }
+
+  .app-list-grid > li {
+    border: 1px solid var(--pos-border) !important;
+    background: var(--pos-surface);
+  }
+
+  #app-main:has([data-pos-layout]) {
+    max-width: none;
+  }
+
+  body:has([data-pos-layout]) [data-app-topbar-inner] {
+    max-width: none;
+  }
+
+  body:has([data-pos-layout]) .app-toasts {
+    top: calc(var(--app-topbar-height) + env(safe-area-inset-top) + 0.75rem);
+    bottom: auto;
+    right: calc(var(--pos-pane-width) + 1.5rem);
+    flex-direction: column;
+    width: min(24rem, calc(100vw - var(--pos-pane-width) - var(--app-rail-width) - 3rem));
+  }
+
+  .app-pos-catalog {
+    container-type: inline-size;
+  }
+
+  .app-pos-catalog .app-pos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @container (min-width: 500px) {
+    .app-pos-catalog .app-pos-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 680px) {
+    .app-pos-catalog .app-pos-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 860px) {
+    .app-pos-catalog .app-pos-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 1080px) {
+    .app-pos-catalog .app-pos-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-list-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/*
+ * Printing: the app chrome (top bar, bottom nav, side rail, toasts, offline banner) never
+ * reaches the paper. pos.css keeps only #pos-print-area when it holds a receipt; any other
+ * page prints its own content.
+ */
+@media print {
+  .dark {
+    color-scheme: light;
+  }
+
+  .dark .pos {
+    --pos-primary-soft: #fff0e6;
+    --pos-text: #000;
+    --pos-text-muted: rgb(var(--gray-600));
+    --pos-input-fill: rgb(var(--gray-100));
+    --pos-input-border: rgb(var(--gray-300));
+    --pos-border: rgb(var(--gray-200));
+    --pos-surface: #fff;
+    --pos-page: #fff;
+    --pos-danger: #e5484d;
+    --pos-success: #2e9e5b;
+    --pos-warning: #d97706;
+  }
+
+  [data-app-chrome],
+  [data-app-offline-badge] {
+    display: none !important;
+  }
+
+  body:not(:has(#pos-print-area > *)) * {
+    visibility: visible !important;
+  }
+}
