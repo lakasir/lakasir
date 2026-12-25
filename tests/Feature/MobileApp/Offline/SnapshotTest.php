@@ -202,7 +202,7 @@ test('the snapshot reports the tax, the open shift and the server cart', functio
     getJson(route('app.offline.snapshot'))->assertJsonPath('shift.open', false)->assertJsonPath('settings.tax_rate', 11);
 
     app(PosShift::class)->open(100000);
-    app(PosCart::class)->add($product->id, 3);
+    offlineLaneCartItem($product, 3);
 
     $body = getJson(route('app.offline.snapshot'))->assertOk()->json();
     expect($body['shift']['open'])->toBeTrue()
@@ -251,10 +251,9 @@ test('the server cart moved into the local cart is deleted once and the order re
     offlineLaneActingAs();
     $product = offlineLaneProduct();
     $other = offlineLaneProduct();
-    $cart = app(PosCart::class);
-    $first = $cart->add($product->id, 2);
-    $second = $cart->add($other->id, 1);
-    $cart->saveNote('keep');
+    $first = offlineLaneCartItem($product, 2);
+    $second = offlineLaneCartItem($other, 1);
+    session()->put(PosCart::sessionKey(), ['note' => 'keep']);
 
     $lines = getJson(route('app.offline.snapshot'))->json('cart.lines');
     expect(collect($lines)->pluck('id')->all())->toBe([

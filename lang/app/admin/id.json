@@ -56,7 +56,6 @@
     "Test print failed.": "Tes cetak gagal.",
     "The printer driver is not loaded on this page.": "Driver printer belum dimuat di halaman ini.",
     "This browser cannot use USB printers.": "Browser ini tidak bisa memakai printer USB.",
-    "This member is still used by transactions and cannot be deleted.": "Member ini masih dipakai transaksi dan tidak bisa dihapus.",
     "This payment method is used by transactions or is the last one, so it cannot be deleted.": "Metode pembayaran ini dipakai transaksi atau satu-satunya yang tersisa, jadi tidak bisa dihapus.",
     "This shop is not available.": "Toko ini tidak tersedia.",
     "Timezone": "Zona waktu",

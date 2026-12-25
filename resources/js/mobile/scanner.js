@@ -22,7 +22,7 @@ const nativeDetector = async () => {
   }
 }
 
-export const barcodeScanner = (sheetName = 'barcode-scanner') => {
+const barcodeScanner = (sheetName = 'barcode-scanner') => {
   let stream = null
   let fallback = null
   let timer = null

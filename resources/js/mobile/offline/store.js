@@ -23,8 +23,8 @@ import { calculate, channelFeeOf, channelOf, issues, unitOf, uuid } from './calc
  * - Till: expected cash of the open shift = the snapshot's till + this device's cash sales and
  *   movements the server does not have yet (matched by client reference).
  */
-export const CONFIG_KEY = 'lakasir.app.offline'
-export const SYNC_TAG = 'app-offline-outbox'
+const CONFIG_KEY = 'lakasir.app.offline'
+const SYNC_TAG = 'app-offline-outbox'
 const REFRESH_EVERY = 5 * 60 * 1000
 const KEEP_SYNCED = 3 * 24 * 60 * 60 * 1000
 const OPEN_STATUSES = ['pending', 'syncing', 'held', 'rejected']
@@ -55,7 +55,6 @@ const emptyOrder = () => ({ member_id: null, table_id: null, discount_price: 0, 
 const emptyCart = () => ({
   lines: [],
   order: emptyOrder(),
-  server_cart_ids: [],
   dropped: [],
 })
 
@@ -74,10 +73,8 @@ export const createStore = (config) => ({
   ready: false,
   online: navigator.onLine,
   active: false,
-  reason: null,
   hasData: false,
   version: null,
-  generatedAt: null,
   settings: { features: {} },
   shop: {},
   cashier: {},
@@ -95,8 +92,6 @@ export const createStore = (config) => ({
   syncing: false,
   refreshing: false,
   authNeeded: false,
-  lastSyncAt: null,
-  lastError: null,
   csrf: config.csrf || null,
   db: null,
 
@@ -104,10 +99,6 @@ export const createStore = (config) => ({
     let text = (this.config.t || {})[key] ?? key
     for (const [name, value] of Object.entries(replace)) text = text.replaceAll(':' + name, value)
     return text
-  },
-
-  get pending () {
-    return this.outbox.filter((sale) => sale.status === 'pending' || sale.status === 'syncing').length
   },
 
   get attention () {
@@ -167,10 +158,10 @@ export const createStore = (config) => ({
     this.ready = true
 
     window.addEventListener('online', () => this.cameOnline())
-    window.addEventListener('offline', () => this.goOffline('network'))
+    window.addEventListener('offline', () => this.goOffline())
 
     if (!navigator.onLine) {
-      this.goOffline('network')
+      this.goOffline()
     } else if (this.config.authenticated) {
       this.refresh().then(() => this.sync())
     } else {
@@ -200,7 +191,6 @@ export const createStore = (config) => ({
     if (!snapshot) return
 
     this.version = snapshot.version
-    this.generatedAt = snapshot.generated_at
     this.settings = snapshot.settings || { features: {} }
     if (this.config.standalone && this.settings.currency) window.lakasirCurrency = this.settings.currency
     this.shop = snapshot.shop || {}
@@ -355,7 +345,7 @@ export const createStore = (config) => ({
       record.status = 'pending'
       await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
       await this.loadOutbox()
-      this.goOffline('request')
+      this.goOffline()
       this.requestBackgroundSync()
       return { record }
     }
@@ -503,15 +493,13 @@ export const createStore = (config) => ({
     return this.online
   },
 
-  goOffline (reason) {
+  goOffline () {
     this.online = false
     if (this.active) return
 
-    this.reason = reason
     this.active = true
     document.documentElement.classList.add('app-offline-mode')
     this.dropOnlineOnly()
-    window.dispatchEvent(new CustomEvent('app-offline-mode', { detail: { active: true, reason } }))
   },
 
   async dropOnlineOnly () {
@@ -541,7 +529,6 @@ export const createStore = (config) => ({
   leaveOfflineMode () {
     this.active = false
     document.documentElement.classList.remove('app-offline-mode')
-    window.dispatchEvent(new CustomEvent('app-offline-mode', { detail: { active: false } }))
   },
 
   async saveCart () {
@@ -630,7 +617,7 @@ export const createStore = (config) => ({
   async removeLine (key) {
     this.cart.lines = this.cart.lines.filter((l) => l.key !== key)
     if (this.cart.lines.length === 0) {
-      this.cart = { ...emptyCart(), server_cart_ids: this.cart.server_cart_ids }
+      this.cart = emptyCart()
     }
     await this.saveCart()
     return null
@@ -769,7 +756,7 @@ export const createStore = (config) => ({
     } catch (error) {
       record.status = 'pending'
       await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
-      this.goOffline('request')
+      this.goOffline()
       await this.finishSale()
       return { record }
     }
@@ -886,7 +873,6 @@ export const createStore = (config) => ({
     }
 
     if (stored > 0) {
-      this.lastSyncAt = new Date().toISOString()
       this.toast(this.t(':count transactions sent', { count: stored }), 'success')
       this.refresh()
     }
@@ -950,7 +936,6 @@ export const createStore = (config) => ({
     record.status = 'pending'
     record.result = { message: 'HTTP ' + response.status }
     await this.db.put('outbox', record)
-    this.lastError = 'HTTP ' + response.status
     return 'stop'
   },
 

@@ -9,7 +9,6 @@ use App\Services\Tenants\CashDrawerService;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 /**
  * The shift (cash drawer) for the mobile POS, the same rules as POS v2 (ManagesShift).
@@ -89,27 +88,6 @@ class PosShift
                 'closed_elsewhere' => $closedElsewhere,
             ];
         });
-    }
-
-    /**
-     * Cash put in or taken out of the open drawer.
-     *
-     * @throws PosException no shift is open
-     * @throws ValidationException
-     */
-    public function recordMovement(string $type, float $amount, string $reason): void
-    {
-        $drawer = $this->openDrawer();
-
-        if ($drawer === null) {
-            throw new PosException(__('No shift is open.'));
-        }
-
-        app(CashDrawerService::class)->recordMovement($drawer, [
-            'type' => $type,
-            'amount' => $amount,
-            'reason' => $reason,
-        ]);
     }
 
     /**

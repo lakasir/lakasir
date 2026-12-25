@@ -1,25 +1,21 @@
 {{--
   Livewire upload for documents (CSV, XLSX, PDF, ...). The component uses WithFileUploads.
   <x-ui.file-input wire:model="file" :label="__('CSV file')" accept=".csv,text/csv" required />
-  Props: label, hint, error (defaults to the wire:model key), required, accept, placeholder,
-  file (default: read from the component property named by wire:model).
+  Props: label, hint, required, accept, placeholder.
   Shows the chosen file name and size, upload progress and a clear button (sets the property to null).
 --}}
 @props([
     'label' => null,
     'hint' => null,
-    'error' => null,
     'required' => false,
     'accept' => null,
     'placeholder' => null,
-    'file' => null,
 ])
 @php
   $model = $attributes->wire('model')->value();
-  $file ??= $model ? data_get($this, $model) : null;
-  $errorKey = $error ?? $model;
+  $file = $model ? data_get($this, $model) : null;
   $id = $attributes->get('id') ?? 'file-' . str_replace('.', '-', (string) $model);
-  $invalid = $errorKey && $errors->has($errorKey);
+  $invalid = $model && $errors->has($model);
   $fileName = null;
   $fileSize = null;
   if ($file instanceof \Illuminate\Http\UploadedFile) {
@@ -31,7 +27,7 @@
       }
   }
 @endphp
-<x-ui.field :label="$label" :for="$id" :error="$errorKey" :hint="$hint" :required="$required">
+<x-ui.field :label="$label" :for="$id" :error="$model" :hint="$hint" :required="$required">
   <div x-data="{ uploading: false, progress: 0 }" x-on:livewire-upload-start="uploading = true; progress = 0"
     x-on:livewire-upload-finish="uploading = false" x-on:livewire-upload-error="uploading = false"
     x-on:livewire-upload-cancel="uploading = false" x-on:livewire-upload-progress="progress = $event.detail.progress">

@@ -7,8 +7,8 @@
  * Stores: kv {key, value} (snapshot parts, offline cart), products {id, ...},
  * outbox {client_reference, status, payload, local, result, ...}.
  */
-export const META_DB = 'lakasir-app-offline-meta'
-export const DB_VERSION = 1
+const META_DB = 'lakasir-app-offline-meta'
+const DB_VERSION = 1
 
 const request = (req) => new Promise((resolve, reject) => {
   req.onsuccess = () => resolve(req.result)
@@ -23,7 +23,7 @@ const openDb = (name, version, upgrade) => new Promise((resolve, reject) => {
   req.onblocked = () => reject(new Error('IndexedDB blocked'))
 })
 
-export const dbName = (scope) => 'lakasir-app-' + String(scope || 'guest').slice(0, 24)
+const dbName = (scope) => 'lakasir-app-' + String(scope || 'guest').slice(0, 24)
 
 export class OfflineDb {
   constructor (scope) {

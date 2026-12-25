@@ -2,6 +2,7 @@
 
 use App\Features\PosV2;
 use App\Models\Company;
+use App\Models\Tenants\CartItem;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Setting;
@@ -51,6 +52,19 @@ function offlineLaneProduct(array $attributes = []): Product
         'selling_price' => 20000,
         'stock' => 10,
     ], $attributes));
+}
+
+/**
+ * A line of the server cart from before the local-first cashier.
+ */
+function offlineLaneCartItem(Product $product, float $qty): CartItem
+{
+    return CartItem::create([
+        'product_id' => $product->id,
+        'user_id' => auth()->id(),
+        'qty' => $qty,
+        'price' => (float) $product->selling_price * $qty,
+    ]);
 }
 
 function offlineLaneMethod(array $flags = []): PaymentMethod

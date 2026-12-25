@@ -77,7 +77,6 @@ class ProductStockHistory
             ->map(fn (Stock $stock) => $this->entry(self::MANUAL, $stock->id, $stock->created_at ?? $stock->date, [
                 'qty' => (float) $stock->init_stock,
                 'stock' => $stock,
-                'date' => $stock->date,
             ]));
     }
 
@@ -155,7 +154,6 @@ class ProductStockHistory
             'qty' => 0.0,
             'pending' => false,
             'stock' => null,
-            'date' => null,
             'reference' => null,
             'reference_id' => null,
             'status' => null,

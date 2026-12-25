@@ -29,20 +29,20 @@ const writeUrls = (urls) => {
 
 const inside = (path, base) => path === base || path.startsWith(base.replace(/\/$/, '') + '/')
 
-export const rememberCurrentUrl = () => {
+const rememberCurrentUrl = () => {
   const urls = readUrls()
   urls[window.location.pathname] = window.location.pathname + window.location.search
   writeUrls(urls)
 }
 
-export const forgetLeftUrls = () => {
+const forgetLeftUrls = () => {
   const path = window.location.pathname
   const urls = readUrls()
   const kept = Object.fromEntries(Object.entries(urls).filter(([base]) => inside(path, base)))
   writeUrls(kept)
 }
 
-export const backUrl = (url) => {
+const backUrl = (url) => {
   if (!url) return url
 
   let target
@@ -61,7 +61,7 @@ export const backUrl = (url) => {
   return target.origin + remembered
 }
 
-export const dialogAnchor = () => {
+const dialogAnchor = () => {
   const panels = [...document.querySelectorAll('[data-app-dialog-panel]')].filter((panel) => panel.getClientRects().length > 0)
   const panel = panels[panels.length - 1]
   if (!panel) return null

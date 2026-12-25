@@ -23,9 +23,6 @@
     "Search": "Search",
     "Scan barcode": "Scan barcode",
     "Load more": "Load more",
-    "Previous": "Previous",
-    "Next": "Next",
-    "Pagination": "Pagination",
     "Decrease": "Decrease",
     "Increase": "Increase",
     "Choose photo": "Choose photo",
@@ -82,6 +79,5 @@
     "Draft": "Draft",
     "Rejected": "Rejected",
     "No payments yet": "No payments yet",
-    "Change product": "Change product",
     "Scan a product barcode or add an item.": "Scan a product barcode or add an item."
 }

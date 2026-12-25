@@ -3,16 +3,14 @@
   <x-ui.button variant="secondary" :href="route('app.products.create')" icon="heroicon-m-plus">New</x-ui.button>
   variant: primary | secondary | danger | ghost | danger-ghost (red text, the danger zone)      size: sm | md | lg      block: full width
   loading: true (uses the wire:click / wire:submit target) or a target string ("save", "delete(5)").
-  href renders an <a wire:navigate>; navigate=false for a full page load.
+  href renders an <a wire:navigate>.
 --}}
 @props([
     'variant' => 'primary',
     'size' => 'md',
     'type' => 'button',
     'href' => null,
-    'navigate' => true,
     'icon' => null,
-    'iconTrailing' => null,
     'block' => false,
     'loading' => false,
     'disabled' => false,
@@ -38,14 +36,11 @@
   $iconClass = $size === 'lg' ? 'h-5 w-5' : 'h-4 w-4';
 @endphp
 @if ($href)
-  <a href="{{ $href }}" @if ($navigate) wire:navigate @endif {{ $attributes->class($classes) }}>
+  <a href="{{ $href }}" wire:navigate {{ $attributes->class($classes) }}>
     @if ($icon)
       <x-ui.icon :name="$icon" :class="$iconClass" />
     @endif
     {{ $slot }}
-    @if ($iconTrailing)
-      <x-ui.icon :name="$iconTrailing" :class="$iconClass" />
-    @endif
   </a>
 @else
   <button type="{{ $type }}" @disabled($disabled)
@@ -59,8 +54,5 @@
       </span>
     @endif
     {{ $slot }}
-    @if ($iconTrailing)
-      <x-ui.icon :name="$iconTrailing" :class="$iconClass" />
-    @endif
   </button>
 @endif

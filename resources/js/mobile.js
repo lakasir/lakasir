@@ -7,7 +7,7 @@
  * - --pos-kb / --pos-vh on <html>: on-screen keyboard height and visible height, so
  *   <x-ui.sheet> sits above the keyboard on phones.
  */
-import './mobile/printer.js'
+import './printer.js'
 import './mobile/scanner.js'
 import './mobile/navigation.js'
 import './mobile/offline/index.js'
@@ -24,8 +24,6 @@ window.appMoney = (number) => {
 
   return new Intl.NumberFormat(locale, options).format(Number(number) || 0)
 }
-
-window.appNumber = (number) => new Intl.NumberFormat(String(window.lakasirLocale || 'en').replace('_', '-')).format(Number(number) || 0)
 
 const syncViewport = () => {
   const viewport = window.visualViewport

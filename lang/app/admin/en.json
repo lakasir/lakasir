@@ -56,7 +56,6 @@
     "Test print failed.": "Test print failed.",
     "The printer driver is not loaded on this page.": "The printer driver is not loaded on this page.",
     "This browser cannot use USB printers.": "This browser cannot use USB printers.",
-    "This member is still used by transactions and cannot be deleted.": "This member is still used by transactions and cannot be deleted.",
     "This payment method is used by transactions or is the last one, so it cannot be deleted.": "This payment method is used by transactions or is the last one, so it cannot be deleted.",
     "This shop is not available.": "This shop is not available.",
     "Timezone": "Timezone",

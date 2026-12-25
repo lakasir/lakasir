@@ -37,11 +37,6 @@ class StatusBadge
         ], '_', trim((string) $status)));
     }
 
-    public static function known(string|bool|null $status): bool
-    {
-        return array_key_exists(self::normalize($status), self::MAP);
-    }
-
     public static function color(string|bool|null $status): string
     {
         return self::MAP[self::normalize($status)][0] ?? 'gray';

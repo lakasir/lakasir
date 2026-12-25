@@ -1,15 +1,13 @@
 {{--
-  <x-ui.stepper wire:model.live="qty" :min="1" :max="99" :step="1" label="Qty" />
+  <x-ui.stepper wire:model.live="qty" :min="1" :max="99" label="Qty" />
   Number input with − / + buttons; the Livewire property stays a number.
   `keypad`: tapping the number opens an inline <x-ui.keypad> instead of the on-screen keyboard.
   model: an assignable Alpine expression instead of wire:model (local-first cashier); bind-max: an Alpine max.
 --}}
 @props([
     'label' => null,
-    'error' => null,
     'min' => null,
     'max' => null,
-    'step' => 1,
     'keypad' => false,
     'model' => null,
     'bindMax' => null,
@@ -20,7 +18,7 @@
   $model = $alpine ? null : $wireModel->value();
   $live = $wireModel->hasModifier('live');
 @endphp
-<x-ui.field :label="$label" :error="$error ?? $model">
+<x-ui.field :label="$label" :error="$model">
   <div x-data="{
       @if ($alpine)
       get value() { return {{ $alpine }} },
@@ -29,7 +27,7 @@
       get value() { return this.$wire.get(@js($model)) },
       set value(v) { this.$wire.set(@js($model), v, @js($live)) },
       @endif
-      min: @js($min), step: @js($step),
+      min: @js($min),
       @if ($bindMax)
       get max() { return {{ $bindMax }} },
       @else
@@ -44,7 +42,7 @@
           if (this.max !== null) v = Math.min(this.max, v);
           return Math.round(v * 1000) / 1000;
       },
-      add(d) { this.value = this.clamp((Number(this.value) || 0) + d * this.step); this.buffer = String(this.value); },
+      add(d) { this.value = this.clamp((Number(this.value) || 0) + d); this.buffer = String(this.value); },
       toggle() {
           if (this.open) return this.close();
           this.open = true;

@@ -70,15 +70,15 @@ test('the server cart the offline cart started from is emptied once the sale is 
         'name' => 'Cash',
         'is_cash' => true,
     ]);
-    $line = app(PosCart::class)->add($product->id, 2);
-    app(PosCart::class)->saveNote('from the server');
+    $line = offlineLaneCartItem($product, 2);
+    session()->put(PosCart::sessionKey(), ['note' => 'from the server']);
 
     postJson(route('app.offline.sync'), offlineLaneSale($product, $cash, [], ['server_cart_ids' => [$line->id]]))->assertCreated();
 
     expect(CartItem::count())->toBe(0)
         ->and(app(PosCart::class)->order()['note'])->toBeNull();
 
-    $kept = app(PosCart::class)->add($other->id, 1);
+    $kept = offlineLaneCartItem($other, 1);
     postJson(route('app.offline.sync'), offlineLaneSale($product, $cash, [], [
         'client_reference' => 'second-sale',
         'server_cart_ids' => [999999],

@@ -8,15 +8,13 @@
     <x-ui.select wire:model="filterDraft.is_cash" :label="__('Cash')" :options="$this->yesNoOptions()" :placeholder="__('All')" />
   </x-ui.filter-sheet>
 
-  Props: name, title (default "Filter"), reset (Livewire method, default resetFilters), apply (default applyFilterDraft).
+  Props: name, reset (Livewire method, default resetFilters).
 --}}
 @props([
     'name',
-    'title' => null,
     'reset' => 'resetFilters',
-    'apply' => 'applyFilterDraft',
 ])
-<x-ui.sheet :name="$name" :title="$title ?? __('Filter')" {{ $attributes }}
+<x-ui.sheet :name="$name" :title="__('Filter')" {{ $attributes }}
   x-init="$watch('sheet', value => { if (value === '{{ $name }}') $wire.filterDraft = { ...JSON.parse(JSON.stringify($wire.filters ?? {})) } })">
   <div class="space-y-4" data-test="filter-sheet-{{ $name }}">
     {{ $slot }}
@@ -26,7 +24,7 @@
       <x-ui.button variant="secondary" class="flex-1" wire:click="{{ $reset }}" @click="sheet = null" data-test="filter-sheet-reset">
         {{ __('Reset') }}
       </x-ui.button>
-      <x-ui.button class="flex-1" wire:click="{{ $apply }}" @click="sheet = null" data-test="filter-sheet-apply">
+      <x-ui.button class="flex-1" wire:click="applyFilterDraft" @click="sheet = null" data-test="filter-sheet-apply">
         {{ __('Apply') }}
       </x-ui.button>
     </div>

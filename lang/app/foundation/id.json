@@ -23,9 +23,6 @@
     "Search": "Cari",
     "Scan barcode": "Pindai barcode",
     "Load more": "Muat lagi",
-    "Previous": "Sebelumnya",
-    "Next": "Berikutnya",
-    "Pagination": "Navigasi halaman",
     "Decrease": "Kurangi",
     "Increase": "Tambah",
     "Choose photo": "Pilih foto",
@@ -82,6 +79,5 @@
     "Draft": "Draf",
     "Rejected": "Ditolak",
     "No payments yet": "Belum ada pembayaran",
-    "Change product": "Ganti produk",
     "Scan a product barcode or add an item.": "Pindai barcode produk atau tambah item."
 }

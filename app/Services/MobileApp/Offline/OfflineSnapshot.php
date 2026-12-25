@@ -4,11 +4,9 @@ namespace App\Services\MobileApp\Offline;
 
 use App\Enums\SalesChannel;
 use App\Features\Discount;
-use App\Features\Member as MemberFeature;
 use App\Features\PaymentShortcutButton;
 use App\Features\PosV2;
 use App\Features\ProductBarcode;
-use App\Features\ProductStock;
 use App\Features\SellingTax;
 use App\Features\Voucher as VoucherFeature;
 use App\Livewire\App\Support\Access;
@@ -107,7 +105,6 @@ class OfflineSnapshot
     {
         return [
             'version' => $this->version(),
-            'generated_at' => now()->toIso8601String(),
             'scope' => self::scope(),
             'cashier' => ['id' => auth()->id(), 'name' => (string) (auth()->user()?->name ?: auth()->user()?->email)],
             'shop' => $this->shop(),
@@ -190,16 +187,11 @@ class OfflineSnapshot
         return [
             'currency' => (string) Setting::get('currency', 'IDR'),
             'tax_rate' => Feature::active(SellingTax::class) ? (float) Setting::get('default_tax', 0) : 0.0,
-            'cash_drawer_enabled' => (bool) Setting::get('cash_drawer_enabled', false),
-            'selling_method' => (string) Setting::get('selling_method', config('setting.selling_method')),
             'features' => [
                 'discount' => Feature::active(Discount::class),
                 'members' => PosCart::membersEnabled(),
-                'vouchers' => Access::allows(null, VoucherFeature::class),
-                'show_stock' => (bool) feature(ProductStock::class),
                 'barcode' => (bool) feature(ProductBarcode::class),
                 'quick_amounts' => (bool) feature(PaymentShortcutButton::class),
-                'member_feature' => (bool) feature(MemberFeature::class),
             ],
         ];
     }
@@ -210,7 +202,7 @@ class OfflineSnapshot
      * CashDrawerService::summary() and the client references of the shift's sales, so the till
      * adds only the sales and movements of this device the server does not have yet.
      *
-     * @return array{enabled: bool, open: bool, id: ?int, opened_at: ?string, movements?: list<array<string, mixed>>, till?: array<string, mixed>}
+     * @return array{enabled: bool, open: bool, id: ?int, movements?: list<array<string, mixed>>, till?: array<string, mixed>}
      */
     public function shift(): array
     {
@@ -221,7 +213,6 @@ class OfflineSnapshot
             'enabled' => $enabled,
             'open' => ! $enabled || $drawer !== null,
             'id' => $drawer?->id,
-            'opened_at' => $drawer?->created_at?->toIso8601String(),
         ];
 
         if ($drawer === null || ! Access::allows('movement cash drawer')) {
@@ -418,7 +409,6 @@ class OfflineSnapshot
                 'type',
                 'nominal',
                 'minimal_buying',
-                'expired',
             ])
             ->map(fn (Voucher $voucher): array => [
                 'id' => $voucher->id,
@@ -427,7 +417,6 @@ class OfflineSnapshot
                 'type' => (string) $voucher->type,
                 'nominal' => (float) $voucher->nominal,
                 'minimal_buying' => (float) $voucher->minimal_buying,
-                'expired' => (string) $voucher->expired,
             ])
             ->all();
     }

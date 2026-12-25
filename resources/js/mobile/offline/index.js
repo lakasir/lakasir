@@ -35,7 +35,6 @@ const registerServiceWorker = () => {
 
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data?.type === 'sync') window.Alpine?.store('appOffline')?.sync()
-    if (event.data?.type === 'synced') window.Alpine?.store('appOffline')?.loadOutbox()
   })
 }
 
@@ -44,10 +43,10 @@ const watchLivewire = (store) => {
     fail(({ status, content, preventDefault }) => {
       if (status === 503 && content === null) {
         if (document.querySelector('[data-app-pos]')) preventDefault()
-        store.goOffline('request')
+        store.goOffline()
       } else if ([502, 503, 504].includes(status) && document.querySelector('[data-app-pos]')) {
         preventDefault()
-        store.goOffline('server')
+        store.goOffline()
       }
     })
   })

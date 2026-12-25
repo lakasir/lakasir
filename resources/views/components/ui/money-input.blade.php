@@ -8,11 +8,8 @@
 @props([
     'label' => null,
     'hint' => null,
-    'error' => null,
     'required' => false,
-    'currency' => null,
     'keypad' => false,
-    'placeholder' => null,
     'model' => null,
 ])
 @php
@@ -20,12 +17,11 @@
   $alpine = $model;
   $model = $alpine ? null : $wireModel->value();
   $live = $wireModel->hasModifier('live');
-  $errorKey = $error ?? $model;
   $id = $attributes->get('id') ?? 'f-' . str_replace(['.', ' '], '-', (string) ($model ?? $alpine));
-  $currency ??= \App\Models\Tenants\Setting::get('currency', 'IDR');
-  $invalid = $errorKey && $errors->has($errorKey);
+  $currency = \App\Models\Tenants\Setting::get('currency', 'IDR');
+  $invalid = $model && $errors->has($model);
 @endphp
-<x-ui.field :label="$label" :for="$id" :error="$errorKey" :hint="$hint" :required="$required">
+<x-ui.field :label="$label" :for="$id" :error="$model" :hint="$hint" :required="$required">
   <div x-data="{
       @if ($alpine)
       get value() { return {{ $alpine }} },
@@ -74,12 +70,11 @@
         <button type="button" id="{{ $id }}" @click="toggle()" :aria-expanded="open"
           {{ $attributes->whereDoesntStartWith('wire:model')->except('id')->class(['pos-num h-full min-w-0 flex-1 px-3 text-right text-sm font-semibold text-pos-text']) }}>
           <span x-show="display !== ''" x-text="display"></span>
-          <span x-show="display === ''" class="font-normal text-pos-muted">{{ $placeholder ?? '0' }}</span>
+          <span x-show="display === ''" class="font-normal text-pos-muted">0</span>
         </button>
       @else
         <input x-ref="input" id="{{ $id }}" type="text" inputmode="decimal" autocomplete="off" x-model="display"
           @input="value = parse(display)" @blur="display = format(value)" @required($required)
-          @if ($placeholder) placeholder="{{ $placeholder }}" @endif
           {{ $attributes->whereDoesntStartWith('wire:model')->except('id')->class(['pos-num h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-right text-sm font-semibold text-pos-text focus:ring-0']) }} />
       @endif
     </div>

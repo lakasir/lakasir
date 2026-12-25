@@ -77,7 +77,7 @@ test('the purchasing list filters by date range', function () {
         ->set('filters.end_date', now()->addDay()->toDateString())
         ->assertSee('PO-NEW')
         ->assertDontSee('PO-OLD')
-        ->call('clearDateFilter')
+        ->call('clearFilter', 'start_date|end_date')
         ->assertSee('PO-OLD');
 });
 

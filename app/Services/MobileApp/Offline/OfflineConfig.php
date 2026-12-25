@@ -122,8 +122,6 @@ class OfflineConfig
                 'checkout' => route('app.pos.checkout', absolute: false),
                 'cartForget' => route('app.offline.cart.forget', absolute: false),
                 'ping' => route('app.offline.ping', absolute: false),
-                'offline' => route('app.offline.page', absolute: false),
-                'pos' => route('app.pos', absolute: false),
                 'printer' => asset('js/app/printer.js'),
             ],
             't' => $this->strings(),

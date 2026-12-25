@@ -12,7 +12,7 @@ const qty = (value) => {
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
-export const receiptRows = (sale, t) => {
+const receiptRows = (sale, t) => {
   const local = sale.local
   const totals = local.totals
   const code = sale.result?.selling?.code || local.number

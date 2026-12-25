@@ -1,7 +1,7 @@
 {{--
-  <x-ui.search-bar wire:model.live.debounce.400ms="search" placeholder="Search products" scan="openScanner" />
+  <x-ui.search-bar wire:model.live.debounce.400ms="search" placeholder="Search products" :scan="true" />
   scan: true opens the camera scanner (window event `app-barcode-scan`; each code arrives as window event
-  `app-barcode-scanned` {code}), or a Livewire method name called by the button. continuous: keep the
+  `app-barcode-scanned` {code}). continuous: keep the
   scanner open after a code (POS). Omit scan for no button. Slot `actions`: extra buttons (filters).
 --}}
 @props([
@@ -27,7 +27,7 @@
   </label>
   @if ($scan)
     <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center text-pos-text hover:text-pos-primary"
-      @if ($scan === true) @click="$dispatch('app-barcode-scan', { continuous: @js((bool) $continuous) })" @else wire:click="{{ $scan }}" @endif
+      @click="$dispatch('app-barcode-scan', { continuous: @js((bool) $continuous) })"
       title="{{ __('Scan barcode') }}" aria-label="{{ __('Scan barcode') }}" data-test="search-scan">
       <x-ui.icon name="heroicon-o-qr-code" class="h-6 w-6" />
     </button>

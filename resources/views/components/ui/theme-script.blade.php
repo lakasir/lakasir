@@ -5,7 +5,7 @@
   theme-color meta; re-applied on livewire:navigated and when the system scheme changes.
   window.appTheme: get() -> mode, set(mode) (stores, applies, dispatches window event app-theme {mode}), apply().
 --}}
-<meta name="theme-color" content="#ff6600" data-app-theme-color>
+<meta name="theme-color" content="#ff6600">
 <script>
   (() => {
     const colors = { light: '#ff6600', dark: '#1e1b18' };

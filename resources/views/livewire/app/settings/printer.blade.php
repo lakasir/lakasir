@@ -81,7 +81,7 @@
       }
       try {
         const device = await window.Printer.requestBluetoothPrinter()
-        $wire.data.printer = device.name || @js(__('Bluetooth printer'))
+        $wire.data.printer = device.name || @js(__('Bluetooth printer'));
         $wire.data.printerId = device.id
       } catch (error) {
         console.error(error)

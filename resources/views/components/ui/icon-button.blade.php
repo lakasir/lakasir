@@ -8,8 +8,6 @@
     'variant' => 'ghost',
     'size' => 'md',
     'href' => null,
-    'navigate' => true,
-    'type' => 'button',
 ])
 @php
   $classes = [
@@ -23,12 +21,12 @@
   ];
 @endphp
 @if ($href)
-  <a href="{{ $href }}" @if ($navigate) wire:navigate @endif title="{{ $label }}" aria-label="{{ $label }}"
+  <a href="{{ $href }}" wire:navigate title="{{ $label }}" aria-label="{{ $label }}"
     {{ $attributes->class($classes) }}>
     <x-ui.icon :name="$icon" class="h-5 w-5" />
   </a>
 @else
-  <button type="{{ $type }}" title="{{ $label }}" aria-label="{{ $label }}" {{ $attributes->class($classes) }}>
+  <button type="button" title="{{ $label }}" aria-label="{{ $label }}" {{ $attributes->class($classes) }}>
     <x-ui.icon :name="$icon" class="h-5 w-5" />
   </button>
 @endif

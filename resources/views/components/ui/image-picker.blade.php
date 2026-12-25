@@ -6,24 +6,19 @@
            multiple → list of saved images, each a URL or ['id' => ..., 'url' => ...] (id defaults to the URL).
   remove (multiple): Livewire method called with a saved image's id; without it saved images have no remove button.
   multiple: wire:model names an array property; every pick is appended, each new file has a remove button
-  (removes it from the array). max (multiple): hide the add tile at that many images. accept: default image/*.
-  file: the uploaded file(s) (default: read from the component property named by wire:model).
+  (removes it from the array).
   Shows upload progress; validation errors on the wire:model key (and "key.*" when multiple).
 --}}
 @props([
     'label' => null,
     'hint' => null,
-    'error' => null,
     'current' => null,
-    'accept' => 'image/*',
-    'file' => null,
     'multiple' => false,
     'remove' => null,
-    'max' => null,
 ])
 @php
   $model = $attributes->wire('model')->value();
-  $file ??= data_get($this, $model);
+  $file = data_get($this, $model);
   $id = 'img-' . str_replace('.', '-', (string) $model);
   $temporaryUrl = function ($upload) {
       if (!$upload instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile) {
@@ -45,10 +40,9 @@
         ->filter(fn ($upload) => $upload instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile)
         ->map(fn ($upload) => ['name' => $upload->getFilename(), 'url' => $temporaryUrl($upload)])
         ->values();
-    $full = $max !== null && $saved->count() + $picked->count() >= (int) $max;
     $tile = 'relative aspect-square overflow-hidden border border-pos-border bg-pos-fill';
   @endphp
-  <x-ui.field :label="$label" :for="$id" :error="$error ?? $model" :hint="$hint">
+  <x-ui.field :label="$label" :for="$id" :error="$model" :hint="$hint">
     <div x-data="{
         uploading: false,
         progress: 0,
@@ -89,18 +83,16 @@
             </button>
           </div>
         @endforeach
-        @unless ($full)
-          <label for="{{ $id }}"
-            class="relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-pos-input-border bg-pos-fill text-pos-muted hover:text-pos-primary">
-            <x-ui.icon name="heroicon-o-plus" class="h-7 w-7" />
-            <span class="text-xs font-semibold">{{ __('Add photos') }}</span>
-            <span x-cloak x-show="uploading" class="absolute inset-x-0 bottom-0 h-1 bg-pos-border">
-              <span class="block h-full bg-pos-primary" :style="'width:' + progress + '%'"></span>
-            </span>
-          </label>
-        @endunless
+        <label for="{{ $id }}"
+          class="relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-pos-input-border bg-pos-fill text-pos-muted hover:text-pos-primary">
+          <x-ui.icon name="heroicon-o-plus" class="h-7 w-7" />
+          <span class="text-xs font-semibold">{{ __('Add photos') }}</span>
+          <span x-cloak x-show="uploading" class="absolute inset-x-0 bottom-0 h-1 bg-pos-border">
+            <span class="block h-full bg-pos-primary" :style="'width:' + progress + '%'"></span>
+          </span>
+        </label>
       </div>
-      <input type="file" id="{{ $id }}" accept="{{ $accept }}" multiple class="sr-only" x-on:change="pick($event)"
+      <input type="file" id="{{ $id }}" accept="image/*" multiple class="sr-only" x-on:change="pick($event)"
         {{ $attributes->whereDoesntStartWith('wire:model') }} />
       <p x-cloak x-show="uploading" class="text-xs text-pos-muted">{{ __('Uploading…') }} <span x-text="progress + '%'"></span></p>
       @foreach ($errors->get($model . '.*') as $messages)
@@ -112,7 +104,7 @@
   @php
     $preview = $temporaryUrl($file) ?? $current;
   @endphp
-  <x-ui.field :label="$label" :for="$id" :error="$error ?? $model" :hint="$hint">
+  <x-ui.field :label="$label" :for="$id" :error="$model" :hint="$hint">
     <div x-data="{ uploading: false, progress: 0 }" x-on:livewire-upload-start="uploading = true; progress = 0"
       x-on:livewire-upload-finish="uploading = false" x-on:livewire-upload-error="uploading = false"
       x-on:livewire-upload-progress="progress = $event.detail.progress" class="flex items-center gap-4">
@@ -133,7 +125,7 @@
           <x-ui.icon name="heroicon-m-arrow-up-tray" class="h-4 w-4" />
           {{ $preview ? __('Change photo') : __('Choose photo') }}
         </label>
-        <input type="file" id="{{ $id }}" accept="{{ $accept }}" class="sr-only" {{ $attributes }} />
+        <input type="file" id="{{ $id }}" accept="image/*" class="sr-only" {{ $attributes }} />
         <p x-cloak x-show="uploading" class="text-xs text-pos-muted">{{ __('Uploading…') }} <span x-text="progress + '%'"></span></p>
       </div>
     </div>

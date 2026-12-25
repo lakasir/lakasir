@@ -11,7 +11,6 @@
     'title',
     'message' => null,
     'confirmLabel' => null,
-    'cancelLabel' => null,
     'action' => null,
     'confirm' => null,
     'danger' => false,
@@ -23,7 +22,7 @@
   {{ $slot }}
   <x-slot:footer>
     <div class="flex gap-2">
-      <x-ui.button variant="ghost" class="flex-1" @click="sheet = null">{{ $cancelLabel ?? __('Cancel') }}</x-ui.button>
+      <x-ui.button variant="ghost" class="flex-1" @click="sheet = null">{{ __('Cancel') }}</x-ui.button>
       @if ($confirm)
         <x-ui.button :variant="$danger ? 'danger' : 'primary'" class="flex-1" @click="sheet = null; {{ $confirm }}"
           data-test="confirm-{{ $name }}">

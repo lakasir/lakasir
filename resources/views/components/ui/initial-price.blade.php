@@ -1,12 +1,10 @@
 {{--
   An initial price (cost) protected by SecuresInitialPrice. Locked: a mask, or with `unlock` a "Show" button
-  opening the unlock-initial-price sheet (only outside links/buttons). Unlocked: <x-ui.money> (or `value` as is).
+  opening the unlock-initial-price sheet (only outside links/buttons). Unlocked: <x-ui.money>.
   <x-ui.initial-price :amount="$detail->cost" :locked="$locked" unlock />
-  <x-ui.initial-price :value="$row['cost']" :locked="$locked" />
 --}}
 @props([
     'amount' => null,
-    'value' => null,
     'locked' => false,
     'unlock' => false,
 ])
@@ -20,8 +18,6 @@
     title="{{ __('Show initial price') }}">
     <x-ui.icon name="heroicon-m-lock-closed" class="h-3.5 w-3.5" /><span aria-hidden="true">••••••</span>
   </span>
-@elseif ($value !== null)
-  <span {{ $attributes }}>{{ $value }}</span>
 @else
   <x-ui.money :amount="$amount" {{ $attributes }} />
 @endif

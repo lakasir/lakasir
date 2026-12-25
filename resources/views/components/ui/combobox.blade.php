@@ -1,52 +1,35 @@
 {{--
   Searchable single select for phones: an input that opens an inline list. Bound through wire:model (entangled).
-  Static options, filtered in the browser:
-  <x-ui.combobox wire:model.live="form.category_id" :label="__('Category')" :options="$categories" />
   Server search: `search` names a Livewire method (string $query): array of {value, label, description?, image?};
-  give the label of the current value with `selected-label` (the static options provide it themselves).
+  give the label of the current value with `selected-label`.
   <x-ui.combobox wire:model.live="item.product_id" :label="__('Product')" search="searchProducts"
     :selected-label="$this->selectedProduct?->name" />
-  Props: label, hint, error (defaults to the wire:model key), required, placeholder, options ([value => label]),
-  search, selectedLabel, emptyText, clearable (default true), scan (true: barcode button dispatching app-barcode-scan),
-  debounce (ms, server search, default 300). Keys: arrows, Enter, Escape.
+  Props: label, required, placeholder, search, selectedLabel, emptyText, scan (true: barcode button dispatching
+  app-barcode-scan). Keys: arrows, Enter, Escape.
 --}}
 @props([
     'label' => null,
-    'hint' => null,
-    'error' => null,
     'required' => false,
     'placeholder' => null,
-    'options' => [],
-    'search' => null,
+    'search',
     'selectedLabel' => null,
     'emptyText' => null,
-    'clearable' => true,
     'scan' => false,
-    'debounce' => 300,
 ])
 @php
   $wireModel = $attributes->wire('model');
   $model = $wireModel->value();
   $live = $wireModel->hasModifier('live');
-  $errorKey = $error ?? $model;
   $id = $attributes->get('id') ?? 'cb-' . str_replace('.', '-', (string) $model);
-  $invalid = $errorKey && $errors->has($errorKey);
+  $invalid = $model && $errors->has($model);
   $current = $model ? data_get($this, $model) : null;
-  $items = collect($options)
-      ->map(fn ($optionLabel, $value) => ['value' => $value, 'label' => (string) $optionLabel])
-      ->values()
-      ->all();
-  if ($selectedLabel === null && filled($current) && is_scalar($current)) {
-      $selectedLabel = $options[$current] ?? null;
-  }
 @endphp
-<x-ui.field :label="$label" :for="$id" :error="$errorKey" :hint="$hint" :required="$required">
+<x-ui.field :label="$label" :for="$id" :error="$model" :required="$required">
   <div wire:key="{{ $id }}-{{ is_scalar($current) ? $current : '' }}"
     {{ $attributes->whereDoesntStartWith('wire:model')->except('id')->class(['relative']) }}
     x-data="{
         get value() { return this.$wire.get(@js($model)) },
         set value(v) { this.$wire.set(@js($model), v, @js($live)) },
-        options: @js($items),
         remote: @js($search),
         label: @js($selectedLabel),
         query: @js((string) $selectedLabel),
@@ -55,17 +38,12 @@
         results: [],
         loading: false,
         timer: null,
-        get list() {
-            if (this.remote) return this.results;
-            const term = this.query.trim().toLowerCase();
-            return term === '' ? this.options : this.options.filter(o => o.label.toLowerCase().includes(term));
-        },
         show() {
             if (this.open) return;
             this.open = true;
             this.query = '';
             this.active = -1;
-            if (this.remote) this.fetch();
+            this.fetch();
         },
         close() {
             this.open = false;
@@ -75,9 +53,8 @@
         type() {
             this.open = true;
             this.active = -1;
-            if (!this.remote) return;
             clearTimeout(this.timer);
-            this.timer = setTimeout(() => this.fetch(), {{ (int) $debounce }});
+            this.timer = setTimeout(() => this.fetch(), 300);
         },
         async fetch() {
             const term = this.query;
@@ -91,11 +68,11 @@
         },
         move(step) {
             if (!this.open) return this.show();
-            const count = this.list.length;
+            const count = this.results.length;
             if (count) this.active = (this.active + step + count) % count;
         },
         enter() {
-            const option = this.list[Math.max(this.active, 0)];
+            const option = this.results[Math.max(this.active, 0)];
             if (this.open && option) this.choose(option);
         },
         choose(option) {
@@ -131,13 +108,11 @@
         class="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-pos-text placeholder:text-pos-muted focus:ring-0"
         data-test="combobox-{{ $model }}" />
       <x-ui.spinner x-cloak x-show="loading" class="mr-2 h-4 w-4 shrink-0" />
-      @if ($clearable)
-        <button type="button" x-cloak x-show="value !== null && value !== ''" x-on:click="clear()"
-          class="flex h-full w-10 shrink-0 items-center justify-center text-pos-muted hover:text-pos-text"
-          aria-label="{{ __('Clear') }}" data-test="combobox-clear-{{ $model }}">
-          <x-ui.icon name="heroicon-m-x-mark" class="h-5 w-5" />
-        </button>
-      @endif
+      <button type="button" x-cloak x-show="value !== null && value !== ''" x-on:click="clear()"
+        class="flex h-full w-10 shrink-0 items-center justify-center text-pos-muted hover:text-pos-text"
+        aria-label="{{ __('Clear') }}" data-test="combobox-clear-{{ $model }}">
+        <x-ui.icon name="heroicon-m-x-mark" class="h-5 w-5" />
+      </button>
       @if ($scan)
         <button type="button" x-on:click="$dispatch('app-barcode-scan')"
           class="flex h-full w-11 shrink-0 items-center justify-center border-l border-pos-border text-pos-muted hover:text-pos-primary"
@@ -148,7 +123,7 @@
     </div>
     <ul x-cloak x-show="open" id="{{ $id }}-list" role="listbox"
       class="max-h-64 divide-y divide-pos-border overflow-y-auto border border-t-0 border-pos-input-border bg-pos-surface">
-      <template x-for="(option, index) in list" :key="String(option.value)">
+      <template x-for="(option, index) in results" :key="String(option.value)">
         <li role="option" :id="'{{ $id }}-opt-' + index" :aria-selected="isSelected(option)"
           x-on:mousedown.prevent="choose(option)" x-on:mouseenter="active = index"
           :class="active === index ? 'bg-pos-fill' : ''"
@@ -163,7 +138,7 @@
           <x-ui.icon name="heroicon-m-check" x-show="isSelected(option)" class="h-4 w-4 shrink-0 text-pos-primary" />
         </li>
       </template>
-      <li x-show="!loading && list.length === 0" class="px-3 py-3 text-sm text-pos-muted">
+      <li x-show="!loading && results.length === 0" class="px-3 py-3 text-sm text-pos-muted">
         {{ $emptyText ?? __('No results') }}
       </li>
     </ul>

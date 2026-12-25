@@ -2,7 +2,6 @@
 @props([
     'label' => null,
     'description' => null,
-    'error' => null,
 ])
 @php
   $model = $attributes->wire('model')->value();
@@ -26,8 +25,8 @@
         class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
     </span>
   </label>
-  @if ($error ?? $model)
-    @error($error ?? $model)
+  @if ($model)
+    @error($model)
       <p class="mt-1 text-xs text-pos-danger">{{ $message }}</p>
     @enderror
   @endif

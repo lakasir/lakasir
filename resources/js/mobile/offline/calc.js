@@ -8,7 +8,7 @@
  * extra: { voucher: {code, type, nominal, minimal_buying} | null, fee: {percent, fixed, ppn} | null,
  * credit: bool }.
  */
-export const round2 = (value) => {
+const round2 = (value) => {
   const sign = value < 0 ? -1 : 1
   return sign * Math.round(Math.abs(value) * 100 * (1 + Number.EPSILON)) / 100
 }
@@ -18,14 +18,14 @@ export const unitOf = (product, priceUnitId) => {
   return (product.price_units || []).find((unit) => Number(unit.id) === Number(priceUnitId)) || null
 }
 
-export const voucherDiscount = (voucher, base) => {
+const voucherDiscount = (voucher, base) => {
   if (!voucher) return 0
   if (voucher.type === 'percentage') return base * Number(voucher.nominal) / 100
   if (voucher.type === 'flat') return Number(voucher.nominal)
   return 0
 }
 
-export const channelFee = (channel, base, fee) => {
+const channelFee = (channel, base, fee) => {
   if (!channel || channel === 'direct' || !fee) return 0
   return round2(base * Number(fee.percent || 0) / 100 * (1 + Number(fee.ppn || 0) / 100) + Number(fee.fixed || 0))
 }

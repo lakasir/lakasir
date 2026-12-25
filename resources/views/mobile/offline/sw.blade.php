@@ -298,10 +298,6 @@ self.addEventListener('message', (event) => {
   if (data.type === 'qris' && Array.isArray(data.urls)) {
     event.waitUntil(keepQris(data.urls.filter((url) => typeof url === 'string' && url !== ''), !!data.refresh));
   }
-
-  if (data.type === 'clear-pages') {
-    event.waitUntil(caches.delete(PAGES_CACHE));
-  }
 });
 
 const idb = (request) => new Promise((resolve, reject) => {

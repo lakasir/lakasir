@@ -138,12 +138,6 @@ class Index extends ListScreen
         return ! empty($this->filters['start_date']) && ! empty($this->filters['end_date']);
     }
 
-    public function clearDateFilter(): void
-    {
-        unset($this->filters['start_date'], $this->filters['end_date']);
-        $this->forgetRows();
-    }
-
     public function render()
     {
         return view('livewire.app.purchasings.index')->title(__('Purchasing'));

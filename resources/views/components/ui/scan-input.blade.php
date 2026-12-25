@@ -3,14 +3,12 @@
   camera scanner, Enter (or the keyboard Go key, or a hardware scanner) calls `submit`. A camera code read after
   the QR button is put in the `wire:model` property and `submit` is called (same request).
   <x-ui.scan-input wire:model="barcode" submit="addByBarcode" :placeholder="__('Scan or type barcode / SKU')" continuous />
-  Props: submit (Livewire method, required), placeholder, continuous (keep the camera open), add-label (optional
-  trailing button that also calls submit). Other attributes go on the <input>.
+  Props: submit (Livewire method, required), placeholder, continuous (keep the camera open). Other attributes go on the <input>.
 --}}
 @props([
     'submit',
     'placeholder' => null,
     'continuous' => false,
-    'addLabel' => null,
 ])
 @php
   $model = $attributes->wire('model')->value();
@@ -34,7 +32,4 @@
     title="{{ __('Scan barcode') }}" aria-label="{{ __('Scan barcode') }}" data-test="scan-input-camera">
     <x-ui.icon name="heroicon-o-qr-code" class="h-6 w-6" />
   </button>
-  @if ($addLabel)
-    <x-ui.button variant="secondary" wire:click="{{ $submit }}" :loading="$submit" data-test="scan-input-add">{{ $addLabel }}</x-ui.button>
-  @endif
 </div>

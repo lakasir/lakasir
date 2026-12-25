@@ -3,10 +3,8 @@
 namespace App\Services\MobileApp\Pos;
 
 use App\Enums\SalesChannel;
-use App\Features\PaymentShortcutButton;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Selling;
-use App\Models\Tenants\Setting;
 use App\Services\Tenants\SellingService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
@@ -41,22 +39,6 @@ class PosCheckout
     }
 
     /**
-     * The method to preselect: the asked one, the channel's own, the only one, cash, the first.
-     */
-    public function preferredMethodId(array $methods, ?int $wanted = null, ?SalesChannel $channel = null): ?int
-    {
-        $methods = collect($methods);
-
-        $method = $methods->firstWhere('id', $wanted)
-            ?? ($channel && $channel->isDelivery() ? $methods->firstWhere('channel', $channel->value) : null)
-            ?? ($methods->count() === 1 ? $methods->first() : null)
-            ?? $methods->firstWhere('type', PaymentMethod::TYPE_CASH)
-            ?? $methods->first();
-
-        return $method['id'] ?? null;
-    }
-
-    /**
      * The totals the cashier sees when payment starts; amount_due is sent as expected_total.
      *
      * @return array{subtotal: float, total_discount_per_item: float, discount_price: float, tax: float, tax_price: float, amount_due: float, fee: float, fee_percent: float, channel: string}
@@ -74,53 +56,6 @@ class PosCheckout
             'fee_percent' => (float) $totals['fee_percent'],
             'channel' => (string) $totals['channel'],
         ];
-    }
-
-    /**
-     * Quick cash amounts (Cashier v1 payment shortcut buttons, POS v2 quick amounts):
-     * the exact amount rounded up, then the next round amount per banknote.
-     *
-     * @return array<int, float>
-     */
-    public function quickAmounts(float $due, int $max = 6): array
-    {
-        if ($due <= 0 || ! feature(PaymentShortcutButton::class)) {
-            return [];
-        }
-
-        $notes = strtoupper((string) Setting::get('currency', 'IDR')) === 'IDR'
-            ? [
-                1000,
-                2000,
-                5000,
-                10000,
-                20000,
-                50000,
-                100000,
-            ]
-            : [
-                1,
-                2,
-                5,
-                10,
-                20,
-                50,
-                100,
-            ];
-        $exact = ceil($due);
-        $amounts = [(float) $exact];
-
-        foreach ($notes as $note) {
-            $next = ceil($exact / $note) * $note;
-            if ($next > $exact) {
-                $amounts[] = (float) $next;
-            }
-        }
-
-        $amounts = array_values(array_unique($amounts));
-        sort($amounts);
-
-        return array_slice($amounts, 0, $max);
     }
 
     /**
