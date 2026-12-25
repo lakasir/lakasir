@@ -23,11 +23,11 @@
 
     @if (!empty($changelog))
       <x-ui.card title="Changelog" x-data="{ expanded: false }">
-        <div class="prose prose-sm max-w-none">
+        <div class="prose prose-sm max-w-none dark:prose-invert">
           {!! \Illuminate\Support\Str::markdown(implode("\n", array_slice($changelog, 0, 15))) !!}
         </div>
         @if (count($changelog) > 15)
-          <div x-cloak x-show="expanded" class="prose prose-sm mt-2 max-w-none">
+          <div x-cloak x-show="expanded" class="prose prose-sm mt-2 max-w-none dark:prose-invert">
             {!! \Illuminate\Support\Str::markdown(implode("\n", array_slice($changelog, 15))) !!}
           </div>
           <button type="button" class="mt-3 text-sm font-semibold text-pos-primary" @click="expanded = !expanded"
