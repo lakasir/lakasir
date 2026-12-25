@@ -25,7 +25,11 @@ class Index extends ListScreen
 
     protected function searchColumns(): array
     {
-        return ['id', 'name', 'code'];
+        return [
+            'id',
+            'name',
+            'code',
+        ];
     }
 
     protected function applyFilters(Builder $query, array $filters): Builder
@@ -55,7 +59,10 @@ class Index extends ListScreen
     #[Computed]
     public function types(): array
     {
-        $labels = ['percentage' => __('Percentage'), 'flat' => __('Flat')];
+        $labels = [
+            'percentage' => __('Percentage'),
+            'flat' => __('Flat'),
+        ];
 
         return Voucher::query()->distinct()->orderBy('type')->pluck('type')
             ->mapWithKeys(fn (string $type) => [$type => $labels[$type] ?? $type])

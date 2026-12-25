@@ -22,7 +22,11 @@ class Index extends ListScreen
     protected function query(): Builder
     {
         return User::query()
-            ->with(['companies', 'roles', 'profile'])
+            ->with([
+                'companies',
+                'roles',
+                'profile',
+            ])
             ->whereHas('companies', fn (Builder $query) => $query->whereKey(Company::currentId()))
             ->whereKeyNot(auth()->id())
             ->latest('created_at')
@@ -31,7 +35,11 @@ class Index extends ListScreen
 
     protected function searchColumns(): array
     {
-        return ['name', 'email', 'profile.phone'];
+        return [
+            'name',
+            'email',
+            'profile.phone',
+        ];
     }
 
     protected function applyFilters(Builder $query, array $filters): Builder

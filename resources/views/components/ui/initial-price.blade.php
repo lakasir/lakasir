@@ -4,7 +4,12 @@
   <x-ui.initial-price :amount="$detail->cost" :locked="$locked" unlock />
   <x-ui.initial-price :value="$row['cost']" :locked="$locked" />
 --}}
-@props(['amount' => null, 'value' => null, 'locked' => false, 'unlock' => false])
+@props([
+    'amount' => null,
+    'value' => null,
+    'locked' => false,
+    'unlock' => false,
+])
 @if ($locked && $unlock)
   <button type="button" x-on:click="$dispatch('app-open-sheet', { name: 'unlock-initial-price' })"
     {{ $attributes->merge(['data-test' => 'unlock-initial-price'])->class(['inline-flex items-center gap-1 text-pos-primary']) }}>

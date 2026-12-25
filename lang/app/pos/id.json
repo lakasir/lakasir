@@ -13,5 +13,12 @@
     "This item is no longer in the cart.": "Item ini sudah tidak ada di keranjang.",
     "View receipt": "Lihat struk",
     "Vouchers are turned off for this store.": "Fitur voucher dimatikan untuk toko ini.",
-    "Tap a product to add it.": "Ketuk produk untuk menambahkannya."
+    "Tap a product to add it.": "Ketuk produk untuk menambahkannya.",
+    ":count item": ":count barang",
+    ":count items": ":count barang",
+    "This needs a connection.": "Ini butuh koneksi.",
+    "Pages that need a connection are disabled.": "Halaman yang butuh koneksi dinonaktifkan.",
+    "This sale is not on this device.": "Penjualan ini tidak ada di perangkat ini.",
+    "This page needs a connection. The cashier keeps working on this device.": "Halaman ini butuh koneksi. Kasir tetap bisa dipakai di perangkat ini.",
+    "Open the cashier": "Buka kasir"
 }

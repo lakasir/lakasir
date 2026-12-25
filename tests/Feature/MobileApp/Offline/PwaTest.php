@@ -19,7 +19,9 @@ test('the service worker is served under /app with the /app scope, without a ses
     expect($script)->toContain('const SCOPE = "\\/app\\/"')
         ->and($script)->toContain('app-static-')
         ->and($script)->toContain('\\/app\\/offline')
-        ->and($script)->toContain("addEventListener('sync'");
+        ->and($script)->toContain("addEventListener('sync'")
+        ->and($script)->toContain('const SUCCESS_SHELL = "\\/app\\/pos\\/success\\/local"')
+        ->and($script)->toContain('const warmPages');
 });
 
 test('the manifest starts on the cashier and is scoped to /app', function () {
@@ -32,7 +34,7 @@ test('the manifest starts on the cashier and is scoped to /app', function () {
 });
 
 test('the offline page and the ping answer without a session', function () {
-    get('/app/offline')->assertOk()->assertSee('data-app-offline-pos', false)->assertDontSee('window.lakasirOffline', false);
+    get('/app/offline')->assertOk()->assertSee('data-app-offline-page', false)->assertSee(route('app.pos', absolute: false), false)->assertDontSee('window.lakasirOffline', false);
     get('/app/offline/ping')->assertNoContent()->assertHeader('Cache-Control', 'no-store, private');
 });
 

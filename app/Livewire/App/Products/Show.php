@@ -79,7 +79,10 @@ class Show extends Screen
     #[Computed]
     public function product(): Product
     {
-        return Product::withTrashed()->with(['category', 'primaryBarcode'])->findOrFail($this->recordId);
+        return Product::withTrashed()->with([
+            'category',
+            'primaryBarcode',
+        ])->findOrFail($this->recordId);
     }
 
     public function enabled(string $feature): bool
@@ -177,7 +180,10 @@ class Show extends Screen
     {
         $this->selected = in_array($id, $this->selected, true)
             ? array_values(array_diff($this->selected, [$id]))
-            : [...$this->selected, $id];
+            : [
+                ...$this->selected,
+                $id,
+            ];
     }
 
     public function isSelected(int $id): bool
@@ -335,7 +341,12 @@ class Show extends Screen
     {
         $this->authorizeBarcode();
         $this->resetValidation();
-        $this->barcodeForm = ['code' => '', 'type' => 'primary', 'description' => '', 'is_active' => true];
+        $this->barcodeForm = [
+            'code' => '',
+            'type' => 'primary',
+            'description' => '',
+            'is_active' => true,
+        ];
         $this->openSheet('product-barcode');
     }
 
@@ -404,7 +415,11 @@ class Show extends Screen
         ];
 
         if ($this->enabled(ProductExpired::class)) {
-            $rules['stockForm.expired'] = ['nullable', 'date', 'after:now'];
+            $rules['stockForm.expired'] = [
+                'nullable',
+                'date',
+                'after:now',
+            ];
         }
 
         $data = $this->validate($rules, [], [
@@ -423,7 +438,10 @@ class Show extends Screen
             $stock = $product->stocks()->whereNull('purchasing_id')->findOrFail($this->stockForm['id']);
             $stockService->update($stock, $data);
         } else {
-            $stockService->create([...$data, 'is_ready' => true]);
+            $stockService->create([
+                ...$data,
+                'is_ready' => true,
+            ]);
         }
 
         RecalculateEvent::dispatch(collect([$product]), []);
@@ -476,7 +494,11 @@ class Show extends Screen
         ];
 
         if ($this->enabled(ProductStock::class)) {
-            $rules['priceUnitForm.stock'] = ['required', 'numeric', 'min:0'];
+            $rules['priceUnitForm.stock'] = [
+                'required',
+                'numeric',
+                'min:0',
+            ];
         }
 
         $data = $this->validate($rules, [], [

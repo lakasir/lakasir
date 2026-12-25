@@ -17,7 +17,10 @@ use Picqer\Barcode\BarcodeGeneratorSVG;
  */
 class PrintLabel extends Screen
 {
-    protected string|array|null $permission = ['read product', 'can print label'];
+    protected string|array|null $permission = [
+        'read product',
+        'can print label',
+    ];
 
     protected ?string $feature = PrintProductLabel::class;
 
@@ -45,7 +48,10 @@ class PrintLabel extends Screen
     #[Computed]
     public function product(): Product
     {
-        return Product::with(['barcodes', 'primaryBarcode'])->findOrFail($this->recordId);
+        return Product::with([
+            'barcodes',
+            'primaryBarcode',
+        ])->findOrFail($this->recordId);
     }
 
     /**

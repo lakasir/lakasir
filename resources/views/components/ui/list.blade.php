@@ -7,7 +7,11 @@
 @php
   $grid = $grid ?? (!$inset && \Livewire\Livewire::current() instanceof \App\Livewire\App\ListScreen);
 @endphp
-<ul {{ $attributes->class(['divide-y divide-pos-border border-y border-pos-border bg-pos-surface', 'border-x' => $inset, 'app-list-grid' => $grid]) }}
+<ul {{ $attributes->class([
+    'divide-y divide-pos-border border-y border-pos-border bg-pos-surface',
+    'border-x' => $inset,
+    'app-list-grid' => $grid,
+]) }}
   role="list">
   {{ $slot }}
 </ul>

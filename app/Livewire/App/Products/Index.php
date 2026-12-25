@@ -75,7 +75,10 @@ class Index extends ListScreen
     public function filterChips(): array
     {
         $filters = $this->filters;
-        $trashed = ['with' => __('With trashed'), 'only' => __('Only trashed')];
+        $trashed = [
+            'with' => __('With trashed'),
+            'only' => __('Only trashed'),
+        ];
 
         return array_filter([
             'category_id' => filled($filters['category_id'] ?? null) ? $this->chip(__('Category'), $this->categories[$filters['category_id']] ?? '—') : null,

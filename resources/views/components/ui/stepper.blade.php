@@ -2,18 +2,39 @@
   <x-ui.stepper wire:model.live="qty" :min="1" :max="99" :step="1" label="Qty" />
   Number input with − / + buttons; the Livewire property stays a number.
   `keypad`: tapping the number opens an inline <x-ui.keypad> instead of the on-screen keyboard.
+  model: an assignable Alpine expression instead of wire:model (local-first cashier); bind-max: an Alpine max.
 --}}
-@props(['label' => null, 'error' => null, 'min' => null, 'max' => null, 'step' => 1, 'keypad' => false])
+@props([
+    'label' => null,
+    'error' => null,
+    'min' => null,
+    'max' => null,
+    'step' => 1,
+    'keypad' => false,
+    'model' => null,
+    'bindMax' => null,
+])
 @php
   $wireModel = $attributes->wire('model');
-  $model = $wireModel->value();
+  $alpine = $model;
+  $model = $alpine ? null : $wireModel->value();
   $live = $wireModel->hasModifier('live');
 @endphp
 <x-ui.field :label="$label" :error="$error ?? $model">
   <div x-data="{
+      @if ($alpine)
+      get value() { return {{ $alpine }} },
+      set value(v) { {{ $alpine }} = v },
+      @else
       get value() { return this.$wire.get(@js($model)) },
       set value(v) { this.$wire.set(@js($model), v, @js($live)) },
-      min: @js($min), max: @js($max), step: @js($step),
+      @endif
+      min: @js($min), step: @js($step),
+      @if ($bindMax)
+      get max() { return {{ $bindMax }} },
+      @else
+      max: @js($max),
+      @endif
       open: false,
       buffer: '',
       uid: Math.random().toString(36).slice(2),

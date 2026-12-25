@@ -29,8 +29,15 @@ uses(RefreshDatabaseWithTenant::class);
 test('the product list renders, searches by name and barcode, and filters', function () {
     actingAs(User::firstOrFail());
     $kopi = catalogLaneProduct(['name' => 'Kopi Susu']);
-    $teh = catalogLaneProduct(['name' => 'Teh Manis', 'show' => false]);
-    $teh->barcodes()->create(['code' => '899100200', 'type' => 'secondary', 'is_active' => true]);
+    $teh = catalogLaneProduct([
+        'name' => 'Teh Manis',
+        'show' => false,
+    ]);
+    $teh->barcodes()->create([
+        'code' => '899100200',
+        'type' => 'secondary',
+        'is_active' => true,
+    ]);
 
     get(route('app.products.index'))->assertOk()->assertSee('Kopi Susu')->assertSee('Teh Manis');
 
@@ -47,7 +54,11 @@ test('the product list renders, searches by name and barcode, and filters', func
 test('scanning a known barcode opens the product', function () {
     actingAs(User::firstOrFail());
     $product = catalogLaneProduct();
-    $product->barcodes()->create(['code' => 'SCAN-1', 'type' => 'primary', 'is_active' => true]);
+    $product->barcodes()->create([
+        'code' => 'SCAN-1',
+        'type' => 'primary',
+        'is_active' => true,
+    ]);
 
     Livewire::test(Index::class)
         ->call('handleScan', 'SCAN-1')
@@ -83,7 +94,12 @@ test('a product is created with its barcodes, opening stock and photo', function
 
     Livewire::test(Form::class)
         ->call('save')
-        ->assertHasErrors(['form.name', 'form.category_id', 'form.unit', 'form.selling_price'])
+        ->assertHasErrors([
+            'form.name',
+            'form.category_id',
+            'form.unit',
+            'form.selling_price',
+        ])
         ->set('form.name', 'Keripik')
         ->set('form.category_id', $category->id)
         ->set('form.unit', 'bks')
@@ -91,7 +107,10 @@ test('a product is created with its barcodes, opening stock and photo', function
         ->set('form.initial_price', 9000)
         ->set('form.selling_price', 7000)
         ->call('save')
-        ->assertHasErrors(['form.initial_price', 'form.selling_price'])
+        ->assertHasErrors([
+            'form.initial_price',
+            'form.selling_price',
+        ])
         ->set('form.selling_price', 12000)
         ->call('addBarcode')
         ->set('form.barcodes.0.code', 'KRP-001')
@@ -112,7 +131,11 @@ test('a product is created with its barcodes, opening stock and photo', function
 
 test('a barcode used by another product is rejected', function () {
     actingAs(User::firstOrFail());
-    catalogLaneProduct()->barcodes()->create(['code' => 'TAKEN', 'type' => 'primary', 'is_active' => true]);
+    catalogLaneProduct()->barcodes()->create([
+        'code' => 'TAKEN',
+        'type' => 'primary',
+        'is_active' => true,
+    ]);
 
     Livewire::test(Form::class)
         ->set('form.name', 'Lain')
@@ -154,7 +177,11 @@ test('a category can be created from the product form', function () {
 test('the product detail shows stats and the relation tabs', function () {
     actingAs(User::firstOrFail());
     $product = catalogLaneProduct();
-    $product->priceUnits()->create(['unit' => 'Dus', 'selling_price' => 90000, 'stock' => 12]);
+    $product->priceUnits()->create([
+        'unit' => 'Dus',
+        'selling_price' => 90000,
+        'stock' => 12,
+    ]);
 
     get(route('app.products.show', ['record' => $product->id]))
         ->assertOk()
@@ -217,7 +244,10 @@ test('a stock entry is added through the stock service', function () {
 });
 
 test('stock entries need the product stock permissions', function () {
-    actingAs(catalogLaneUser(['read product', 'update product']));
+    actingAs(catalogLaneUser([
+        'read product',
+        'update product',
+    ]));
     $product = catalogLaneProduct();
 
     Livewire::test(Show::class, ['record' => $product->id])
@@ -259,13 +289,19 @@ test('products are bulk deleted', function () {
         ->call('deleteSelected')
         ->assertDispatched('app-toast');
 
-    expect(Product::whereKey([$a->id, $b->id])->count())->toBe(0);
+    expect(Product::whereKey([
+        $a->id,
+        $b->id,
+    ])->count())->toBe(0);
 });
 
 test('the initial price stays hidden until the secure password is given', function () {
     actingAs($user = User::firstOrFail());
     Setting::set('secure_initial_price_enabled', true);
-    SecureInitialPrice::create(['user_id' => $user->id, 'password' => bcrypt('rahasia')]);
+    SecureInitialPrice::create([
+        'user_id' => $user->id,
+        'password' => bcrypt('rahasia'),
+    ]);
     $product = catalogLaneProduct(['initial_price' => 4321]);
 
     Livewire::test(Show::class, ['record' => $product->id])

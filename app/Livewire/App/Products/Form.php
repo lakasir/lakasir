@@ -33,7 +33,13 @@ class Form extends FormScreen
     use SecuresInitialPrice;
     use WithFileUploads;
 
-    public const BARCODE_TYPES = ['primary', 'secondary', 'internal', 'supplier', 'other'];
+    public const BARCODE_TYPES = [
+        'primary',
+        'secondary',
+        'internal',
+        'supplier',
+        'other',
+    ];
 
     /** @var array<int, TemporaryUploadedFile> */
     public array $photos = [];
@@ -60,9 +66,15 @@ class Form extends FormScreen
     public function save(): void
     {
         $this->validate(
-            ['photos' => ['array'], 'photos.*' => ['image']],
+            [
+                'photos' => ['array'],
+                'photos.*' => ['image'],
+            ],
             [],
-            ['photos' => __('Photos'), 'photos.*' => __('Photo')],
+            [
+                'photos' => __('Photos'),
+                'photos.*' => __('Photo'),
+            ],
         );
 
         parent::save();
@@ -82,7 +94,10 @@ class Form extends FormScreen
 
         return array_map(fn (string $path) => [
             'id' => $path,
-            'url' => Str::startsWith($path, ['http://', 'https://']) ? $path : $disk->url($path),
+            'url' => Str::startsWith($path, [
+                'http://',
+                'https://',
+            ]) ? $path : $disk->url($path),
         ], $this->images);
     }
 
@@ -117,7 +132,13 @@ class Form extends FormScreen
 
     public function addBarcode(): void
     {
-        $this->form['barcodes'][] = ['id' => null, 'code' => '', 'type' => 'primary', 'description' => '', 'is_active' => true];
+        $this->form['barcodes'][] = [
+            'id' => null,
+            'code' => '',
+            'type' => 'primary',
+            'description' => '',
+            'is_active' => true,
+        ];
     }
 
     public function removeBarcode(int $index): void
@@ -178,39 +199,78 @@ class Form extends FormScreen
         ];
 
         if ($this->enabled(ProductSku::class)) {
-            $rules['sku'] = ['nullable', 'string', 'max:255'];
+            $rules['sku'] = [
+                'nullable',
+                'string',
+                'max:255',
+            ];
         }
 
         if ($this->enabled(ProductStock::class)) {
             $rules['is_non_stock'] = ['boolean'];
 
             if ($creating) {
-                $rules['stock'] = [Rule::requiredIf(fn () => ! $this->stockDisabled()), 'nullable', 'numeric', 'min:0'];
+                $rules['stock'] = [
+                    Rule::requiredIf(fn () => ! $this->stockDisabled()),
+                    'nullable',
+                    'numeric',
+                    'min:0',
+                ];
             }
         }
 
         if ($creating && $this->enabled(ProductExpired::class)) {
-            $rules['expired'] = ['required', 'date', 'after:now'];
+            $rules['expired'] = [
+                'required',
+                'date',
+                'after:now',
+            ];
         }
 
         if ($this->showsInitialPrice()) {
-            $rules['initial_price'] = ['required', 'numeric', 'min:0', 'lte:form.selling_price'];
+            $rules['initial_price'] = [
+                'required',
+                'numeric',
+                'min:0',
+                'lte:form.selling_price',
+            ];
             $rules['selling_price'][] = 'gte:form.initial_price';
         } elseif ($this->isEditing() && $this->enabled(ProductInitialPrice::class)) {
             $rules['selling_price'][] = 'min:'.(float) $this->record->initial_price;
         }
 
         if ($this->enabled(ProductType::class)) {
-            $rules['type'] = ['required', Rule::in(['product', 'service'])];
+            $rules['type'] = [
+                'required',
+                Rule::in([
+                    'product',
+                    'service',
+                ]),
+            ];
         }
 
         if ($this->enabled(ProductBarcode::class)) {
             $rules['barcodes'] = ['array'];
-            $rules['barcodes.*.code'] = ['required', 'string', 'max:255', 'distinct'];
-            $rules['barcodes.*.type'] = ['required', Rule::in(self::BARCODE_TYPES)];
-            $rules['barcodes.*.description'] = ['nullable', 'string', 'max:255'];
+            $rules['barcodes.*.code'] = [
+                'required',
+                'string',
+                'max:255',
+                'distinct',
+            ];
+            $rules['barcodes.*.type'] = [
+                'required',
+                Rule::in(self::BARCODE_TYPES),
+            ];
+            $rules['barcodes.*.description'] = [
+                'nullable',
+                'string',
+                'max:255',
+            ];
             $rules['barcodes.*.is_active'] = ['boolean'];
-            $rules['barcodes.*.id'] = ['nullable', 'integer'];
+            $rules['barcodes.*.id'] = [
+                'nullable',
+                'integer',
+            ];
 
             $ownIds = $this->isEditing() ? $this->record->barcodes()->pluck('id')->all() : [];
 
@@ -384,7 +444,10 @@ class Form extends FormScreen
         }
 
         $added = $uploads === [] ? [] : $service->handleCreateUploadedFile($uploads);
-        $images = [...$kept, ...$added];
+        $images = [
+            ...$kept,
+            ...$added,
+        ];
 
         if ($images !== $previous) {
             $product->hero_images = $images;

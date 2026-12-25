@@ -26,10 +26,16 @@ beforeEach(function () {
 function formsIntegrationPurchasing(): Purchasing
 {
     $paymentMethod = PaymentMethod::query()->where('is_credit', false)->first()
-        ?? PaymentMethod::create(['name' => 'Cash', 'is_credit' => false]);
+        ?? PaymentMethod::create([
+            'name' => 'Cash',
+            'is_credit' => false,
+        ]);
 
     return Purchasing::create([
-        'supplier_id' => Supplier::create(['name' => 'PT Sumber', 'phone_number' => '081234567890'])->getKey(),
+        'supplier_id' => Supplier::create([
+            'name' => 'PT Sumber',
+            'phone_number' => '081234567890',
+        ])->getKey(),
         'payment_method_id' => $paymentMethod->getKey(),
         'user_id' => User::firstOrFail()->getKey(),
         'number' => 'PO-FORMS-'.uniqid(),
@@ -53,11 +59,28 @@ test('the purchasing item sheet renders the product combobox', function () {
 test('the purchasing product search matches name, sku and active barcode', function () {
     actingAs(User::firstOrFail());
     $purchasing = formsIntegrationPurchasing();
-    $kopi = formsIntegrationProduct(['name' => 'Kopi Bubuk', 'sku' => 'KOPI-01']);
-    $teh = formsIntegrationProduct(['name' => 'Teh Celup', 'sku' => 'TEH-01']);
-    $teh->barcodes()->create(['code' => '8991002003', 'type' => 'secondary', 'is_active' => true]);
-    formsIntegrationProduct(['name' => 'Gula Pasir', 'sku' => 'GULA-01'])
-        ->barcodes()->create(['code' => '7770001', 'type' => 'secondary', 'is_active' => false]);
+    $kopi = formsIntegrationProduct([
+        'name' => 'Kopi Bubuk',
+        'sku' => 'KOPI-01',
+    ]);
+    $teh = formsIntegrationProduct([
+        'name' => 'Teh Celup',
+        'sku' => 'TEH-01',
+    ]);
+    $teh->barcodes()->create([
+        'code' => '8991002003',
+        'type' => 'secondary',
+        'is_active' => true,
+    ]);
+    formsIntegrationProduct([
+        'name' => 'Gula Pasir',
+        'sku' => 'GULA-01',
+    ])
+        ->barcodes()->create([
+            'code' => '7770001',
+            'type' => 'secondary',
+            'is_active' => false,
+        ]);
 
     $screen = Livewire::test(Show::class, ['record' => $purchasing->id]);
     $search = fn (string $query) => collect($screen->instance()->searchProducts($query));
@@ -74,9 +97,21 @@ test('the purchasing product search matches name, sku and active barcode', funct
 test('picking a product through the combobox or a scanned code fills the item', function () {
     actingAs(User::firstOrFail());
     $purchasing = formsIntegrationPurchasing();
-    $kopi = formsIntegrationProduct(['name' => 'Kopi Bubuk', 'initial_price' => 5000, 'selling_price' => 8000]);
-    $teh = formsIntegrationProduct(['name' => 'Teh Celup', 'initial_price' => 2000, 'selling_price' => 3000]);
-    $teh->barcodes()->create(['code' => '8991002003', 'type' => 'secondary', 'is_active' => true]);
+    $kopi = formsIntegrationProduct([
+        'name' => 'Kopi Bubuk',
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+    ]);
+    $teh = formsIntegrationProduct([
+        'name' => 'Teh Celup',
+        'initial_price' => 2000,
+        'selling_price' => 3000,
+    ]);
+    $teh->barcodes()->create([
+        'code' => '8991002003',
+        'type' => 'secondary',
+        'is_active' => true,
+    ]);
 
     Livewire::test(Show::class, ['record' => $purchasing->id])
         ->call('openAddItem')

@@ -53,7 +53,11 @@ class Form extends FormScreen
 
     protected function defaults(): array
     {
-        return ['name' => null, 'web_permissions' => [], 'mobile_permissions' => []];
+        return [
+            'name' => null,
+            'web_permissions' => [],
+            'mobile_permissions' => [],
+        ];
     }
 
     protected function fillFrom(Model $record): array
@@ -93,7 +97,10 @@ class Form extends FormScreen
 
     public function toggleAll(string $field): void
     {
-        abort_unless(in_array($field, ['web_permissions', 'mobile_permissions'], true), 404);
+        abort_unless(in_array($field, [
+            'web_permissions',
+            'mobile_permissions',
+        ], true), 404);
 
         $options = ($field === 'web_permissions' ? $this->webOptions : $this->mobileOptions)->keys()->map(fn ($id) => (string) $id);
         $current = collect($this->form[$field] ?? [])->map(fn ($id) => (string) $id);

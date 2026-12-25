@@ -14,7 +14,11 @@ use App\Models\Tenants\User;
 
 function purchasingLaneUser(string $email = 'staff@toko.test', array $permissions = []): User
 {
-    $user = User::create(['name' => $email, 'email' => $email, 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => $email,
+        'email' => $email,
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
 
     if ($permissions !== []) {
@@ -32,7 +36,10 @@ function purchasingLaneOwner(): User
 function purchasingLanePaymentMethod(): PaymentMethod
 {
     return PaymentMethod::query()->where('is_credit', false)->first()
-        ?? PaymentMethod::create(['name' => 'Cash', 'is_credit' => false]);
+        ?? PaymentMethod::create([
+            'name' => 'Cash',
+            'is_credit' => false,
+        ]);
 }
 
 function purchasingLaneProduct(array $attributes = []): Product
@@ -50,7 +57,10 @@ function purchasingLaneProduct(array $attributes = []): Product
 
 function purchasingLanePurchasing(array $attributes = []): Purchasing
 {
-    $supplier = $attributes['supplier'] ?? Supplier::create(['name' => 'PT Sumber', 'phone_number' => '081234567890']);
+    $supplier = $attributes['supplier'] ?? Supplier::create([
+        'name' => 'PT Sumber',
+        'phone_number' => '081234567890',
+    ]);
     unset($attributes['supplier']);
 
     return Purchasing::create(array_merge([

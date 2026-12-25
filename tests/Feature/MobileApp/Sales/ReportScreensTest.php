@@ -16,7 +16,10 @@ require_once __DIR__.'/helpers.php';
 uses(RefreshDatabaseWithTenant::class);
 
 test('the report index lists only the reports the user may generate', function () {
-    actingAs(salesLaneUser('report@toko.test', ['access report', 'generate selling report']));
+    actingAs(salesLaneUser('report@toko.test', [
+        'access report',
+        'generate selling report',
+    ]));
 
     get(route('app.reports.index'))
         ->assertOk()
@@ -35,13 +38,26 @@ test('a report screen is forbidden without its generate permission', function (s
     actingAs(salesLaneUser('report@toko.test', ['access report']));
 
     get(route('app.reports.'.$type))->assertForbidden();
-})->with(['selling', 'product', 'cashier', 'purchasing']);
+})->with([
+    'selling',
+    'product',
+    'cashier',
+    'purchasing',
+]);
 
 test('a report screen opens with its generate permission', function (string $type) {
-    actingAs(salesLaneUser('report@toko.test', ['access report', "generate {$type} report"]));
+    actingAs(salesLaneUser('report@toko.test', [
+        'access report',
+        "generate {$type} report",
+    ]));
 
     get(route('app.reports.'.$type))->assertOk()->assertSee('data-test="report-summary"', false);
-})->with(['selling', 'product', 'cashier', 'purchasing']);
+})->with([
+    'selling',
+    'product',
+    'cashier',
+    'purchasing',
+]);
 
 test('the owner opens every report with today as the default window', function (string $type) {
     actingAs(User::firstOrFail());
@@ -50,7 +66,12 @@ test('the owner opens every report with today as the default window', function (
     get(route('app.reports.'.$type))
         ->assertOk()
         ->assertSee('data-test="report-totals"', false);
-})->with(['selling', 'product', 'cashier', 'purchasing']);
+})->with([
+    'selling',
+    'product',
+    'cashier',
+    'purchasing',
+]);
 
 test('the selling report shows the sales of the chosen window', function () {
     actingAs(User::firstOrFail());
@@ -87,7 +108,10 @@ test('download as PDF goes to the report controller route with the window', func
         ->set('startDate', $start)
         ->set('endDate', $end)
         ->call('downloadPdf')
-        ->assertRedirect(route('selling-report.generate', ['start_date' => $start, 'end_date' => $end]));
+        ->assertRedirect(route('selling-report.generate', [
+            'start_date' => $start,
+            'end_date' => $end,
+        ]));
 });
 
 test('the report index renders for the owner', function () {

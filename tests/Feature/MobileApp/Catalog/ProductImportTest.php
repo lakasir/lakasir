@@ -52,5 +52,8 @@ test('required columns must be mapped', function () {
     Livewire::test(Import::class)
         ->set('file', UploadedFile::fake()->createWithContent('products.csv', "title,price\nX,1\n"))
         ->call('import')
-        ->assertHasErrors(['columnMap.name', 'columnMap.category']);
+        ->assertHasErrors([
+            'columnMap.name',
+            'columnMap.category',
+        ]);
 });

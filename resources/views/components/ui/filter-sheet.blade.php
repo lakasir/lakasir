@@ -10,7 +10,12 @@
 
   Props: name, title (default "Filter"), reset (Livewire method, default resetFilters), apply (default applyFilterDraft).
 --}}
-@props(['name', 'title' => null, 'reset' => 'resetFilters', 'apply' => 'applyFilterDraft'])
+@props([
+    'name',
+    'title' => null,
+    'reset' => 'resetFilters',
+    'apply' => 'applyFilterDraft',
+])
 <x-ui.sheet :name="$name" :title="$title ?? __('Filter')" {{ $attributes }}
   x-init="$watch('sheet', value => { if (value === '{{ $name }}') $wire.filterDraft = { ...JSON.parse(JSON.stringify($wire.filters ?? {})) } })">
   <div class="space-y-4" data-test="filter-sheet-{{ $name }}">

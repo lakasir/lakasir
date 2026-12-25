@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MobileApp\Pos\CheckoutController;
 use App\Http\Controllers\ShiftReminderController;
 use App\Livewire\App\Pos\Cart;
 use App\Livewire\App\Pos\Catalog;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('pos', Catalog::class)->name('pos');
 Route::get('pos/cart', Cart::class)->name('pos.cart');
 Route::get('pos/payment', Payment::class)->name('pos.payment');
+Route::post('pos/checkout', CheckoutController::class)->name('pos.checkout');
 Route::get('pos/success/{record}', Success::class)->name('pos.success');
 Route::get('pos/history', History::class)->name('pos.history');
 Route::get('pos/history/{record}', Receipt::class)->name('pos.history.show');

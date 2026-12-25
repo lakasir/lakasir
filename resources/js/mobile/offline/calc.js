@@ -1,8 +1,12 @@
 /**
- * SellingService::calculate() for the cases the offline till supports: direct channel,
- * product or price-unit prices, line discounts, order discount, the store tax. Voucher,
- * friend price and delivery fees are online-only and never reach this code. Same order
- * of operations as PHP, so the doubles come out the same; tax is rounded like round(x, 2).
+ * SellingService::calculate() in the browser, so the cashier shows the same totals online and
+ * offline: product or price-unit prices, line discounts, order discount, a voucher (its definition
+ * comes from the server check), the store tax, friend price and the delivery channel fee (its
+ * percent / fixed / VAT come from the snapshot channels, see channelFeeOf). Same
+ * order of operations as PHP, so the doubles come out the same; money is rounded like round(x, 2).
+ *
+ * extra: { voucher: {code, type, nominal, minimal_buying} | null, fee: {percent, fixed, ppn} | null,
+ * credit: bool }.
  */
 export const round2 = (value) => {
   const sign = value < 0 ? -1 : 1
@@ -14,7 +18,26 @@ export const unitOf = (product, priceUnitId) => {
   return (product.price_units || []).find((unit) => Number(unit.id) === Number(priceUnitId)) || null
 }
 
-export const calculate = (input, productsById, settings) => {
+export const voucherDiscount = (voucher, base) => {
+  if (!voucher) return 0
+  if (voucher.type === 'percentage') return base * Number(voucher.nominal) / 100
+  if (voucher.type === 'flat') return Number(voucher.nominal)
+  return 0
+}
+
+export const channelFee = (channel, base, fee) => {
+  if (!channel || channel === 'direct' || !fee) return 0
+  return round2(base * Number(fee.percent || 0) / 100 * (1 + Number(fee.ppn || 0) / 100) + Number(fee.fixed || 0))
+}
+
+export const channelOf = (channels, channel) => (channels || []).find((c) => c.value === (channel || 'direct')) || null
+
+export const channelFeeOf = (channels, channel) => {
+  const found = channelOf(channels, channel)
+  return found && found.delivery ? found.fee : null
+}
+
+export const calculate = (input, productsById, settings, extra = {}) => {
   const products = []
   let subtotal = 0
   let totalDiscountPerItem = 0
@@ -40,12 +63,30 @@ export const calculate = (input, productsById, settings) => {
     totalDiscountPerItem += discount
   }
 
-  const discountPrice = Number(input.discount_price || 0)
+  let discountPrice = Number(input.discount_price || 0)
+  const voucherBasePrice = subtotal - totalDiscountPerItem
+  let voucherApplied = false
+  const voucher = extra.voucher || null
+  if (input.voucher && voucher && String(voucher.code) === String(input.voucher) && Number(voucher.minimal_buying || 0) <= voucherBasePrice) {
+    discountPrice = Math.min(voucherDiscount(voucher, voucherBasePrice), voucherBasePrice)
+    voucherApplied = true
+  }
+
   const taxRate = Number(settings?.tax_rate || 0)
   const taxable = Math.max(0, subtotal - totalDiscountPerItem - discountPrice)
   const taxPrice = round2(taxable * taxRate / 100)
   const totalPrice = subtotal + taxPrice
-  const amountDue = taxable + taxPrice
+  let amountDue = taxable + taxPrice
+  const normalAmountDue = amountDue
+
+  const friendPrice = !!input.friend_price
+  if (friendPrice && input.total_price !== undefined && input.total_price !== null && input.total_price !== '' && !isNaN(Number(input.total_price))) {
+    discountPrice += amountDue - Number(input.total_price)
+    amountDue = Number(input.total_price)
+  }
+
+  const channel = input.channel || 'direct'
+  const delivery = channel !== 'direct'
   const payedMoney = Number(input.payed_money || 0)
 
   return {
@@ -53,27 +94,41 @@ export const calculate = (input, productsById, settings) => {
     subtotal,
     total_discount_per_item: totalDiscountPerItem,
     discount_price: discountPrice,
+    voucher_applied: voucherApplied,
+    voucher_base_price: voucherBasePrice,
     tax: taxRate,
     tax_price: taxPrice,
     total_price: totalPrice,
     total_qty: products.reduce((sum, p) => sum + Number(p.qty), 0),
+    normal_amount_due: normalAmountDue,
     amount_due: amountDue,
     payed_money: payedMoney,
-    money_changes: payedMoney - amountDue,
+    money_changes: extra.credit ? 0 : payedMoney - amountDue,
     payment_method_id: input.payment_method_id ?? null,
-    channel: 'direct',
+    friend_price: friendPrice,
+    channel,
+    fee: delivery ? channelFee(channel, normalAmountDue, extra.fee) : 0,
+    fee_percent: delivery ? Number(extra.fee?.percent || 0) : 0,
   }
 }
 
-export const issues = (totals) => {
+export const issues = (totals, input = {}) => {
   const found = {}
 
   totals.products.forEach((line, i) => {
     if (Number(line.discount_price) > Number(line.price)) found['lines.' + i] = 'line_discount'
   })
 
-  if (totals.subtotal < totals.total_discount_per_item + totals.discount_price) {
+  if (input.voucher && !totals.voucher_applied) found.voucher = 'voucher'
+
+  if (!totals.friend_price && totals.subtotal < totals.total_discount_per_item + totals.discount_price) {
     found.discount_price = 'order_discount'
+  }
+
+  if (totals.friend_price) {
+    const custom = Number(input.total_price || 0)
+    if (!(custom > 0)) found.custom_total = 'custom_total_zero'
+    else if (custom > totals.normal_amount_due) found.custom_total = 'custom_total_high'
   }
 
   return found

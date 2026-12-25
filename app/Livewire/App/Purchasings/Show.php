@@ -53,7 +53,11 @@ class Show extends Screen
     #[Computed]
     public function purchasing(): Purchasing
     {
-        return Purchasing::query()->with(['supplier', 'paymentMethod', 'stocks.product'])->findOrFail($this->recordId);
+        return Purchasing::query()->with([
+            'supplier',
+            'paymentMethod',
+            'stocks.product',
+        ])->findOrFail($this->recordId);
     }
 
     public function isApproved(): bool
@@ -180,7 +184,13 @@ class Show extends Screen
         abort_unless($this->canChangeItems(), 403);
 
         $this->editingStockId = null;
-        $this->item = ['product_id' => null, 'stock' => 1, 'expired' => null, 'initial_price' => null, 'selling_price' => null];
+        $this->item = [
+            'product_id' => null,
+            'stock' => 1,
+            'expired' => null,
+            'initial_price' => null,
+            'selling_price' => null,
+        ];
         $this->resetValidation();
         $this->openSheet('item');
     }
@@ -233,7 +243,11 @@ class Show extends Screen
         ];
 
         if ($this->expiredEnabled()) {
-            $rules['item.expired'] = ['nullable', 'date', 'after:now'];
+            $rules['item.expired'] = [
+                'nullable',
+                'date',
+                'after:now',
+            ];
         }
 
         $data = $this->validate($rules, [], [
@@ -371,7 +385,11 @@ class Show extends Screen
 
             if ($existing) {
                 $qty = $existing->init_stock + 1;
-                $stockService->update($existing, ['init_stock' => $qty, 'stock' => $qty, 'product_id' => $product->getKey()], $purchasing);
+                $stockService->update($existing, [
+                    'init_stock' => $qty,
+                    'stock' => $qty,
+                    'product_id' => $product->getKey(),
+                ], $purchasing);
             } else {
                 $stockService->create([
                     'init_stock' => 1,

@@ -1,6 +1,7 @@
 {{--
   /app/offline: what the service worker shows for an /app page it has not cached while there is no network.
-  No session data here: the offline till reads the last signed-in scope and its data from the device.
+  No session data here. The cashier itself works offline from its cached pages (/app/pos…); this page links there
+  and shows how many sales of this device wait to be sent (resources/js/mobile/offline, standalone config).
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="app-offline-mode">
@@ -17,20 +18,15 @@
   @livewireStyles
 </head>
 
-<body class="pos min-h-dvh bg-pos-page font-sans text-pos-text antialiased"
-  x-data="{ sheet: null, wide: window.matchMedia('(min-width: 840px)').matches }"
-  x-init="window.matchMedia('(min-width: 840px)').addEventListener('change', e => wide = e.matches)">
-  <div x-data x-init="$nextTick(() => { if ($store.appOffline) { $store.appOffline.goOffline('page') } })">
-    <template x-if="!$store.appOffline">
-      <div class="mx-auto max-w-md p-6 text-center" data-test="offline-page-empty">
-        <h1 class="text-lg font-semibold">{{ __('You are offline') }}</h1>
-        <p class="mt-2 text-sm text-pos-muted">{{ __('This device has no offline data yet. Connect once and open the cashier to download the catalog.') }}</p>
-        <a href="{{ route('app.pos', absolute: false) }}" class="mt-4 inline-flex h-11 items-center bg-pos-primary px-4 text-sm font-semibold text-white">{{ __('Try again') }}</a>
-      </div>
-    </template>
+<body class="pos min-h-dvh bg-pos-page font-sans text-pos-text antialiased" x-data="{ sheet: null }">
+  <div class="mx-auto max-w-md p-6 text-center" data-test="offline-page" data-app-offline-page>
+    <h1 class="text-lg font-semibold">{{ __('You are offline') }}</h1>
+    <p class="mt-2 text-sm text-pos-muted">{{ __('This page needs a connection. The cashier keeps working on this device.') }}</p>
+    <p class="mt-2 text-sm text-pos-muted" x-cloak x-show="$store.appOffline && $store.appOffline.unsent > 0"
+      x-text="$store.appOffline ? $store.appOffline.t(':count unsent', { count: $store.appOffline.unsent }) : ''"></p>
+    <a href="{{ route('app.pos', absolute: false) }}" class="mt-4 inline-flex h-11 items-center bg-pos-primary px-4 text-sm font-semibold text-white"
+      data-test="offline-page-cashier">{{ __('Open the cashier') }}</a>
   </div>
-
-  @include('mobile.offline.pos', ['screen' => 'catalog'])
 
   @livewireScripts
 </body>

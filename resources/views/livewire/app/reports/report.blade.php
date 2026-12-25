@@ -3,7 +3,7 @@
   $locked = $this->initialPriceLocked();
   $links = collect(\App\Livewire\App\Reports\ReportScreen::types())
       ->filter(fn ($item) => $this->allows($item['permission']))
-      ->mapWithKeys(fn ($item, $type) => [route('app.reports.' . $type) => __($item['label'])])
+      ->mapWithKeys(fn ($item, $type) => [route('app.reports.' . $type) => __($item['tab'])])
       ->all();
 @endphp
 <div>

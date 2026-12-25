@@ -21,7 +21,10 @@ class Index extends ListScreen
     protected function query(): Builder
     {
         return CashDrawer::query()
-            ->with(['openedBy:id,name', 'closedBy:id,name'])
+            ->with([
+                'openedBy:id,name',
+                'closedBy:id,name',
+            ])
             ->latest('created_at')
             ->latest('id');
     }
@@ -56,7 +59,11 @@ class Index extends ListScreen
     public function users(): array
     {
         return User::query()
-            ->get(['id', 'name', 'email'])
+            ->get([
+                'id',
+                'name',
+                'email',
+            ])
             ->mapWithKeys(fn (User $user) => [$user->id => $user->cashier_name])
             ->all();
     }

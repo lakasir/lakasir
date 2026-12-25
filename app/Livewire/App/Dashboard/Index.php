@@ -46,7 +46,10 @@ class Index extends Screen
     {
         return SellingDetail::query()
             ->select('product_id', DB::raw('SUM(qty) as total_qty'))
-            ->whereHas('selling', fn ($query) => $query->whereBetween('date', [today()->startOfDay(), today()->endOfDay()]))
+            ->whereHas('selling', fn ($query) => $query->whereBetween('date', [
+                today()->startOfDay(),
+                today()->endOfDay(),
+            ]))
             ->groupBy('product_id')
             ->orderByDesc('total_qty')
             ->limit(5)

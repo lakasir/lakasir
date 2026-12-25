@@ -34,7 +34,10 @@ trait SearchesProducts
         return [
             'value' => $product->getKey(),
             'label' => $product->name,
-            'description' => collect([$product->sku, $this->productOptionPrice($product)])->filter()->implode(' · '),
+            'description' => collect([
+                $product->sku,
+                $this->productOptionPrice($product),
+            ])->filter()->implode(' · '),
             'image' => $product->hero_image,
         ];
     }

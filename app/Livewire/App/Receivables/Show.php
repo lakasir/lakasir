@@ -42,7 +42,13 @@ class Show extends Screen
     public function receivable(): Receivable
     {
         return Receivable::query()
-            ->with(['member', 'selling', 'receivableItems.product', 'receivablePayments.user', 'receivablePayments.paymentMethod'])
+            ->with([
+                'member',
+                'selling',
+                'receivableItems.product',
+                'receivablePayments.user',
+                'receivablePayments.paymentMethod',
+            ])
             ->findOrFail($this->recordId);
     }
 

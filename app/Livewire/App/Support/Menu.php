@@ -84,7 +84,10 @@ class Menu
             $visible = array_values(array_filter($items, fn (array $item): bool => self::visible($item)));
 
             if ($visible !== []) {
-                $groups[] = ['label' => __($label), 'items' => array_map(self::present(...), $visible)];
+                $groups[] = [
+                    'label' => __($label),
+                    'items' => array_map(self::present(...), $visible),
+                ];
             }
         }
 
@@ -100,7 +103,11 @@ class Menu
     {
         $byRoute = collect(self::definitions())->flatten(1)->keyBy('route');
 
-        $items = collect(['app.pos', 'app.products.index', 'app.sellings.index'])
+        $items = collect([
+            'app.pos',
+            'app.products.index',
+            'app.sellings.index',
+        ])
             ->map(fn (string $route) => $byRoute->get($route))
             ->filter(fn (?array $item): bool => $item !== null && self::visible($item))
             ->map(self::present(...))
@@ -134,7 +141,10 @@ class Menu
             'permission' => $permission,
             'feature' => $feature,
             'when' => $when,
-        ], fn ($value, $key) => $value !== null || in_array($key, ['permission', 'feature'], true), ARRAY_FILTER_USE_BOTH);
+        ], fn ($value, $key) => $value !== null || in_array($key, [
+            'permission',
+            'feature',
+        ], true), ARRAY_FILTER_USE_BOTH);
     }
 
     private static function present(array $item): array

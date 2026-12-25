@@ -60,7 +60,10 @@ function selectionLanePurchasing(): Purchasing
 test('the sale detail cost is masked until the initial price is unlocked', function () {
     actingAs($owner = selectionLaneOwner());
     Setting::set('secure_initial_price_enabled', true);
-    SecureInitialPrice::create(['user_id' => $owner->id, 'password' => bcrypt('rahasia')]);
+    SecureInitialPrice::create([
+        'user_id' => $owner->id,
+        'password' => bcrypt('rahasia'),
+    ]);
     $selling = selectionLaneSelling();
     $selling->sellingDetails()->create([
         'product_id' => selectionLaneProduct()->id,
@@ -132,7 +135,10 @@ test('a purchasing item added while locked takes the product initial price', fun
     actingAs(selectionLaneOwner());
     Setting::set('secure_initial_price_enabled', true);
     $purchasing = selectionLanePurchasing();
-    $product = selectionLaneProduct(['initial_price' => 5000, 'selling_price' => 8000]);
+    $product = selectionLaneProduct([
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+    ]);
 
     Livewire::test(PurchasingShow::class, ['record' => $purchasing->id])
         ->call('openAddItem')
@@ -161,5 +167,8 @@ test('the purchasing report masks initial prices but downloads the PDF without t
         ->set('endDate', $today)
         ->call('downloadPdf')
         ->assertNotDispatched('app-open-sheet')
-        ->assertRedirect(route('purchasing-report.generate', ['start_date' => $today, 'end_date' => $today]));
+        ->assertRedirect(route('purchasing-report.generate', [
+            'start_date' => $today,
+            'end_date' => $today,
+        ]));
 });

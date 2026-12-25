@@ -86,9 +86,17 @@
 
   <x-ui.filter-sheet name="product-filters">
     <x-ui.select wire:model="filterDraft.show" :label="__('Status')"
-      :options="['' => __('All'), '1' => __('Active'), '0' => __('Inactive')]" />
+      :options="[
+          '' => __('All'),
+          '1' => __('Active'),
+          '0' => __('Inactive'),
+      ]" />
     <x-ui.select wire:model="filterDraft.trashed" :label="__('Trashed records')"
-      :options="['' => __('Without trashed'), 'with' => __('With trashed'), 'only' => __('Only trashed')]" />
+      :options="[
+          '' => __('Without trashed'),
+          'with' => __('With trashed'),
+          'only' => __('Only trashed'),
+      ]" />
     <x-ui.select wire:model="filterDraft.expired" :label="__('Expired')" :options="$this->yesNoOptions()"
       :placeholder="__('All')" :hint="__('Products with a stock batch expiring within 20 days')" data-test="filter-expired-select" />
     @if ($this->tracksStock())

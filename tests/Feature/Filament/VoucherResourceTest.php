@@ -49,7 +49,10 @@ test('a percentage voucher up to 100 and a flat voucher above 100 are accepted',
         ->assertHasNoFormErrors();
 
     Livewire::test(CreateVoucher::class)
-        ->fillForm(voucherFormData(['type' => 'flat', 'nominal' => 15000]))
+        ->fillForm(voucherFormData([
+            'type' => 'flat',
+            'nominal' => 15000,
+        ]))
         ->call('create')
         ->assertHasNoFormErrors();
 

@@ -2,7 +2,12 @@
   Floating action button above the bottom nav. <x-ui.fab icon="heroicon-m-plus" :label="__('New product')" :href="route('app.products.create')" />
   Or wire:click instead of href. extended: shows the label next to the icon.
 --}}
-@props(['icon' => 'heroicon-m-plus', 'label', 'href' => null, 'extended' => false])
+@props([
+    'icon' => 'heroicon-m-plus',
+    'label',
+    'href' => null,
+    'extended' => false,
+])
 @php
   $classes = [
       'fixed right-4 z-20 inline-flex h-14 items-center justify-center gap-2 bg-pos-primary text-white shadow-lg active:brightness-90',

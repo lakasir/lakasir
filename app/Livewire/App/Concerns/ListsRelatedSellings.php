@@ -40,7 +40,11 @@ trait ListsRelatedSellings
         $term = trim($this->sellingSearch);
 
         return $this->relatedSellingsQuery()
-            ->with(['user', 'member', 'paymentMethod'])
+            ->with([
+                'user',
+                'member',
+                'paymentMethod',
+            ])
             ->when($term !== '', fn (Builder $query) => $query->where('code', 'like', "%{$term}%"))
             ->orderByDesc('date')
             ->orderByDesc('id')
@@ -55,7 +59,11 @@ trait ListsRelatedSellings
     public function sellingSummary(): array
     {
         if (! $this->canSeeSellings()) {
-            return ['count' => 0, 'total' => 0.0, 'discount' => 0.0];
+            return [
+                'count' => 0,
+                'total' => 0.0,
+                'discount' => 0.0,
+            ];
         }
 
         $row = $this->relatedSellingsQuery()
@@ -96,6 +104,11 @@ trait ListsRelatedSellings
         $date = $selling->date ? Carbon::parse($selling->date)->timezone(Profile::get()->timezone ?: config('app.timezone'))->translatedFormat('d M Y H:i') : null;
         $discount = $withDiscount && (float) $selling->discount_price > 0 ? __('Discount').' '.price_format((float) $selling->discount_price) : null;
 
-        return collect([$date, $selling->user?->name, $selling->member?->name, $discount])->filter()->implode(' · ');
+        return collect([
+            $date,
+            $selling->user?->name,
+            $selling->member?->name,
+            $discount,
+        ])->filter()->implode(' · ');
     }
 }

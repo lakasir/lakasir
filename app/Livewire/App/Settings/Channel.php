@@ -46,8 +46,17 @@ class Channel extends Screen
         $attributes = ['ppn' => __('VAT on platform commission (%)')];
 
         foreach ($this->deliveryChannels() as $case) {
-            $rules['channels.'.$case->value.'.percent'] = ['nullable', 'numeric', 'min:0', 'max:100'];
-            $rules['channels.'.$case->value.'.fixed'] = ['nullable', 'numeric', 'min:0'];
+            $rules['channels.'.$case->value.'.percent'] = [
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:100',
+            ];
+            $rules['channels.'.$case->value.'.fixed'] = [
+                'nullable',
+                'numeric',
+                'min:0',
+            ];
             $attributes['channels.'.$case->value.'.percent'] = $case->label().' '.__('Commission (%)');
             $attributes['channels.'.$case->value.'.fixed'] = $case->label().' '.__('Fixed fee per order');
         }

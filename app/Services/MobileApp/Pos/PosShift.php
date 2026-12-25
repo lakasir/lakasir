@@ -50,7 +50,10 @@ class PosShift
                 return false;
             }
 
-            CashDrawer::create(['cash' => max(0, $cash), 'opened_by' => auth()->id()]);
+            CashDrawer::create([
+                'cash' => max(0, $cash),
+                'opened_by' => auth()->id(),
+            ]);
 
             return true;
         });
@@ -81,7 +84,10 @@ class PosShift
                 ]);
             }
 
-            return ['drawer' => $drawer->fresh(), 'closed_elsewhere' => $closedElsewhere];
+            return [
+                'drawer' => $drawer->fresh(),
+                'closed_elsewhere' => $closedElsewhere,
+            ];
         });
     }
 
@@ -144,7 +150,10 @@ class PosShift
         $summary['opened_at'] = $format($summary['opened_at']);
         $summary['closed_at'] = $format($summary['closed_at']);
         $summary['movements'] = array_map(
-            fn (array $movement): array => [...$movement, 'created_at' => $format($movement['created_at'])],
+            fn (array $movement): array => [
+                ...$movement,
+                'created_at' => $format($movement['created_at']),
+            ],
             $summary['movements'],
         );
 

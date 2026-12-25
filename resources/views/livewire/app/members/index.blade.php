@@ -25,7 +25,11 @@
       <x-ui.list>
         @foreach ($this->rows as $member)
           <x-ui.list-item wire:key="member-{{ $member->id }}" data-test="member-{{ $member->id }}" :title="$member->name"
-            :subtitle="collect([$member->code, $member->email, $member->identity_number])->filter()->implode(' · ')"
+            :subtitle="collect([
+                $member->code,
+                $member->email,
+                $member->identity_number,
+            ])->filter()->implode(' · ')"
             :href="route('app.members.show', ['record' => $member->id])" avatar :selectable="$selecting"
             :selected="$this->isSelected($member->id)" :value="$member->id" />
         @endforeach

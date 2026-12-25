@@ -22,13 +22,20 @@ beforeEach(function () {
 test('the receivable list renders with stats and filters by status', function () {
     actingAs(purchasingLaneOwner());
     $unpaid = purchasingLaneReceivable([], 'Budi Utang');
-    $paid = purchasingLaneReceivable(['status' => true, 'rest_receivable' => 0], 'Siti Lunas');
+    $paid = purchasingLaneReceivable([
+        'status' => true,
+        'rest_receivable' => 0,
+    ], 'Siti Lunas');
     $row = fn ($receivable) => 'data-test="receivable-'.$receivable->id.'"';
 
     get(route('app.receivables.index'))->assertOk()->assertSee('Budi Utang')->assertSee('Siti Lunas');
 
     $list = Livewire::test(Index::class);
-    expect($list->instance()->stats)->toBe(['total' => 200000.0, 'rest' => 100000.0, 'members' => 2]);
+    expect($list->instance()->stats)->toBe([
+        'total' => 200000.0,
+        'rest' => 100000.0,
+        'members' => 2,
+    ]);
 
     $list->set('filters.status', 'unpaid')->assertSee($row($unpaid), false)->assertDontSee($row($paid), false)
         ->set('filters.status', 'paid')->assertSee($row($paid), false)->assertDontSee($row($unpaid), false)
@@ -137,7 +144,10 @@ test('payment edit and delete need their own permissions', function () {
         'last_receivable' => 100000,
         'date' => now()->toDateString(),
     ]);
-    actingAs(purchasingLaneUser(permissions: ['read receivable', 'read receivable payment']));
+    actingAs(purchasingLaneUser(permissions: [
+        'read receivable',
+        'read receivable payment',
+    ]));
 
     get(route('app.receivables.show', ['record' => $receivable->id]))->assertOk();
 

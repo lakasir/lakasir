@@ -74,9 +74,23 @@ function urlFilterMethod(string $name, array $flags = []): PaymentMethod
 
 function urlFilterVouchers(): void
 {
-    $base = ['nominal' => 10, 'kuota' => 5, 'minimal_buying' => 0, 'start_date' => today()->subDay(), 'expired' => today()->addDays(5)];
-    Voucher::create($base + ['name' => 'Promo Persen', 'code' => 'PERSEN', 'type' => 'percentage']);
-    Voucher::create($base + ['name' => 'Promo Potong', 'code' => 'POTONG', 'type' => 'flat']);
+    $base = [
+        'nominal' => 10,
+        'kuota' => 5,
+        'minimal_buying' => 0,
+        'start_date' => today()->subDay(),
+        'expired' => today()->addDays(5),
+    ];
+    Voucher::create($base + [
+        'name' => 'Promo Persen',
+        'code' => 'PERSEN',
+        'type' => 'percentage',
+    ]);
+    Voucher::create($base + [
+        'name' => 'Promo Potong',
+        'code' => 'POTONG',
+        'type' => 'flat',
+    ]);
 }
 
 test('the vouchers page applies the filter from the query string and survives a reload', function () {
@@ -111,7 +125,10 @@ test('clearing a chip or resetting drops the filter, so the URL is cleaned up to
 
     Livewire::withQueryParams(['f' => ['type' => 'flat', 'active' => '1', 'status' => 'active']])->test(VoucherIndex::class)
         ->call('clearFilter', 'type')
-        ->assertSet('filters', ['active' => '1', 'status' => 'active'])
+        ->assertSet('filters', [
+            'active' => '1',
+            'status' => 'active',
+        ])
         ->set('filters.active', null)
         ->assertSet('filters', ['status' => 'active'])
         ->set('filters.status', null)
@@ -123,8 +140,14 @@ test('products read the category filter from the URL', function () {
     actingAs(User::firstOrFail());
     $food = Category::factory()->create(['name' => 'Makanan']);
     $drink = Category::factory()->create(['name' => 'Minuman']);
-    Product::factory()->create(['name' => 'Nasi Uduk', 'category_id' => $food->id]);
-    Product::factory()->create(['name' => 'Teh Manis', 'category_id' => $drink->id]);
+    Product::factory()->create([
+        'name' => 'Nasi Uduk',
+        'category_id' => $food->id,
+    ]);
+    Product::factory()->create([
+        'name' => 'Teh Manis',
+        'category_id' => $drink->id,
+    ]);
 
     $component = Livewire::withQueryParams(['f' => ['category_id' => (string) $drink->id]])->test(ProductIndex::class);
 
@@ -133,8 +156,14 @@ test('products read the category filter from the URL', function () {
 
 test('sellings read the channel filter from the URL', function () {
     actingAs(User::firstOrFail());
-    salesLaneSelling(['code' => 'SELLGOFOOD1', 'channel' => 'gofood']);
-    salesLaneSelling(['code' => 'SELLDIRECT1', 'channel' => 'direct']);
+    salesLaneSelling([
+        'code' => 'SELLGOFOOD1',
+        'channel' => 'gofood',
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLDIRECT1',
+        'channel' => 'direct',
+    ]);
 
     $component = Livewire::withQueryParams(['f' => ['channel' => 'gofood']])->test(SellingIndex::class);
 
@@ -144,7 +173,11 @@ test('sellings read the channel filter from the URL', function () {
 test('cash drawers read the still open filter from the URL', function () {
     actingAs(User::firstOrFail());
     $open = salesLaneDrawer();
-    $closed = salesLaneDrawer(['closed_by' => User::firstOrFail()->id, 'closed_at' => now(), 'counted_cash' => 100000]);
+    $closed = salesLaneDrawer([
+        'closed_by' => User::firstOrFail()->id,
+        'closed_at' => now(),
+        'counted_cash' => 100000,
+    ]);
 
     $component = Livewire::withQueryParams(['f' => ['open' => '0']])->test(CashDrawerIndex::class);
 
@@ -155,8 +188,14 @@ test('purchasings read the payment status filter from the URL', function () {
     Feature::activate(PurchasingFeature::class);
     Feature::activate(SupplierFeature::class);
     actingAs(purchasingLaneOwner());
-    purchasingLanePurchasing(['number' => 'PO-PAID', 'payment_status' => true]);
-    purchasingLanePurchasing(['number' => 'PO-UNPAID', 'payment_status' => false]);
+    purchasingLanePurchasing([
+        'number' => 'PO-PAID',
+        'payment_status' => true,
+    ]);
+    purchasingLanePurchasing([
+        'number' => 'PO-UNPAID',
+        'payment_status' => false,
+    ]);
 
     $component = Livewire::withQueryParams(['f' => ['payment_status' => '0']])->test(PurchasingIndex::class);
 
@@ -199,9 +238,18 @@ test('payment methods read a flag filter from the URL', function () {
 test('stock opnames read the status tab from the URL', function () {
     Feature::activate(StockOpnameFeature::class);
     actingAs(User::firstOrFail());
-    $base = ['pic' => 'Owner', 'date' => now()->toDateString()];
-    StockOpname::create($base + ['number' => 'SO-PENDING', 'status' => StockOpnameStatus::pending]);
-    StockOpname::create($base + ['number' => 'SO-REVIEW', 'status' => StockOpnameStatus::reviewing]);
+    $base = [
+        'pic' => 'Owner',
+        'date' => now()->toDateString(),
+    ];
+    StockOpname::create($base + [
+        'number' => 'SO-PENDING',
+        'status' => StockOpnameStatus::pending,
+    ]);
+    StockOpname::create($base + [
+        'number' => 'SO-REVIEW',
+        'status' => StockOpnameStatus::reviewing,
+    ]);
 
     $component = Livewire::withQueryParams(['f' => ['status' => StockOpnameStatus::reviewing]])->test(StockOpnameIndex::class);
 
@@ -231,7 +279,10 @@ test('permissions read the guard filter from the URL', function () {
 
 test('the POS history reads the chosen day from the URL', function () {
     posLaneActingAs();
-    salesLaneSelling(['code' => 'SELLPAST01', 'date' => Carbon::parse('2026-01-15 05:00:00', 'UTC')]);
+    salesLaneSelling([
+        'code' => 'SELLPAST01',
+        'date' => Carbon::parse('2026-01-15 05:00:00', 'UTC'),
+    ]);
     salesLaneSelling(['code' => 'SELLTODAY1']);
 
     $component = Livewire::withQueryParams(['f' => ['range' => 'date', 'date' => '2026-01-15']])->test(History::class)
@@ -263,11 +314,17 @@ test('lists without a filter sheet read the search from the URL', function (stri
         Table::create(['number' => 'Meja Dalam']);
     }, 'number', 'Teras', 'Meja Teras'],
     'roles' => [RoleIndex::class, function () {
-        Role::create(['name' => 'gudang-url', 'guard_name' => 'web']);
+        Role::create([
+            'name' => 'gudang-url',
+            'guard_name' => 'web',
+        ]);
     }, 'name', 'gudang-url', 'gudang-url'],
     'companies' => [CompanyIndex::class, function () {
         $current = Company::getCurrent();
-        $branch = Company::create(['name' => 'Cabang Url', 'enabled' => true]);
+        $branch = Company::create([
+            'name' => 'Cabang Url',
+            'enabled' => true,
+        ]);
         User::firstOrFail()->companies()->syncWithoutDetaching([$branch->id => ['is_owner' => true]]);
         $current->makeCurrent();
     }, 'name', 'Cabang Url', 'Cabang Url'],

@@ -21,7 +21,10 @@ uses(RefreshDatabaseWithTenant::class);
 test('the selling list renders paid sales only', function () {
     actingAs(User::firstOrFail());
     salesLaneSelling(['code' => 'SELLPAID01']);
-    salesLaneSelling(['code' => 'SELLOPEN01', 'is_paid' => false]);
+    salesLaneSelling([
+        'code' => 'SELLOPEN01',
+        'is_paid' => false,
+    ]);
 
     get(route('app.sellings.index'))
         ->assertOk()
@@ -34,8 +37,14 @@ test('the selling list searches by code and filters by cashier and date', functi
     actingAs($owner);
     $cashier = salesLaneUser('budi@toko.test');
     salesLaneSelling(['code' => 'SELLAAA111']);
-    salesLaneSelling(['code' => 'SELLBBB222', 'user_id' => $cashier->id]);
-    salesLaneSelling(['code' => 'SELLOLD333', 'date' => now()->subDays(10)]);
+    salesLaneSelling([
+        'code' => 'SELLBBB222',
+        'user_id' => $cashier->id,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLOLD333',
+        'date' => now()->subDays(10),
+    ]);
 
     Livewire::test(Index::class)
         ->set('search', 'AAA')
@@ -96,7 +105,10 @@ test('the total revenue card follows its feature flag', function () {
 test('the selling detail shows the sale, its items and totals', function () {
     actingAs(User::firstOrFail());
     $product = Product::factory()->create(['name' => 'Kopi Susu']);
-    $selling = salesLaneSelling(['code' => 'SELLSHOW01', 'customer_number' => 'C-42'], $product);
+    $selling = salesLaneSelling([
+        'code' => 'SELLSHOW01',
+        'customer_number' => 'C-42',
+    ], $product);
 
     get(route('app.sellings.show', ['record' => $selling->id]))
         ->assertOk()
@@ -129,7 +141,10 @@ test('print actions are hidden without the print permission', function () {
 
 test('print receipt shows with the print permission, print invoice only with the A5 flag', function () {
     $selling = salesLaneSelling([], Product::factory()->create());
-    actingAs(salesLaneUser('printer@toko.test', ['read selling', 'can print selling']));
+    actingAs(salesLaneUser('printer@toko.test', [
+        'read selling',
+        'can print selling',
+    ]));
 
     Feature::deactivate(PrintSellingA5::class);
     Livewire::test(Show::class, ['record' => $selling->id])

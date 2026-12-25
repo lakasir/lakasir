@@ -30,14 +30,22 @@ class Index extends ListScreen
     {
         return Selling::query()
             ->isPaid()
-            ->with(['user:id,name,email', 'member:id,name'])
+            ->with([
+                'user:id,name,email',
+                'member:id,name',
+            ])
             ->latest('created_at')
             ->latest('id');
     }
 
     protected function searchColumns(): array
     {
-        return ['code', 'customer_number', 'user.name', 'user.email'];
+        return [
+            'code',
+            'customer_number',
+            'user.name',
+            'user.email',
+        ];
     }
 
     protected function applyFilters(Builder $query, array $filters): Builder
@@ -62,7 +70,11 @@ class Index extends ListScreen
     public function cashiers(): array
     {
         return User::query()
-            ->get(['id', 'name', 'email'])
+            ->get([
+                'id',
+                'name',
+                'email',
+            ])
             ->mapWithKeys(fn (User $user) => [$user->id => $user->cashier_name])
             ->all();
     }

@@ -31,7 +31,10 @@ trait SelectsRows
     {
         $this->selected = in_array($id, $this->selected, true)
             ? array_values(array_diff($this->selected, [$id]))
-            : [...$this->selected, $id];
+            : [
+                ...$this->selected,
+                $id,
+            ];
     }
 
     public function isSelected(int $id): bool
@@ -105,7 +108,10 @@ trait SelectsRows
 
         $message = count(array_unique($errors)) === 1 && $deleted === 0
             ? $errors[0]
-            : __(':deleted deleted, :failed could not be deleted', ['deleted' => $deleted, 'failed' => count($errors)]);
+            : __(':deleted deleted, :failed could not be deleted', [
+                'deleted' => $deleted,
+                'failed' => count($errors),
+            ]);
 
         $this->dispatch('app-toast', message: $message, type: 'danger');
     }

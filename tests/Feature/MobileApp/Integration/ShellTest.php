@@ -27,7 +27,11 @@ function integrationLaneFakeUpdates(): void
 
 function integrationLaneUser(array $permissions = []): User
 {
-    $user = User::create(['name' => 'Staff', 'email' => 'staff-integration@toko.test', 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => 'Staff',
+        'email' => 'staff-integration@toko.test',
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
 
     if ($permissions !== []) {
@@ -59,7 +63,10 @@ test('the layout renders the offline badge, the barcode scanner and print marker
 test('the shop switcher is reachable from the top bar and more when the user has several shops', function () {
     $user = User::firstOrFail();
     $current = Company::getCurrent();
-    $second = Company::create(['name' => 'Cabang Integrasi', 'enabled' => true]);
+    $second = Company::create([
+        'name' => 'Cabang Integrasi',
+        'enabled' => true,
+    ]);
     $user->companies()->syncWithoutDetaching([$second->id => ['is_owner' => true]]);
     $current->makeCurrent();
     actingAs($user);

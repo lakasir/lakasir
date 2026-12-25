@@ -6,7 +6,12 @@
   Props: submit (Livewire method, required), placeholder, continuous (keep the camera open), add-label (optional
   trailing button that also calls submit). Other attributes go on the <input>.
 --}}
-@props(['submit', 'placeholder' => null, 'continuous' => false, 'addLabel' => null])
+@props([
+    'submit',
+    'placeholder' => null,
+    'continuous' => false,
+    'addLabel' => null,
+])
 @php
   $model = $attributes->wire('model')->value();
 @endphp

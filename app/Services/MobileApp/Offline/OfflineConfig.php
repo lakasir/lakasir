@@ -2,46 +2,96 @@
 
 namespace App\Services\MobileApp\Offline;
 
+use App\Enums\SalesChannel;
+
 /**
  * window.lakasirOffline for resources/js/mobile/offline: the endpoints, the session
  * scope (null when the user may not sell, then only the app shell is cached), a fresh
- * CSRF token and the strings the offline till shows.
+ * CSRF token and the strings the local-first cashier builds in the browser.
  */
 class OfflineConfig
 {
     private const STRINGS = [
-        'Offline',
         ':count unsent',
         'Sending…',
+        'Offline',
+        'A sale was stored with a different total. Check the pending sales.',
+        ':count transactions sent',
+        ':count sent today',
+        'Add discount',
+        'Add note',
+        'Add voucher',
+        'Base unit',
+        'Cart',
+        'Cash in',
+        'Cash movement recorded',
+        'Cash movement saved on this device',
+        'Cash out',
+        'Cash received :received is :short short of the new total',
+        'Cashier',
+        'Change',
+        'Choose a due date',
+        'Choose a member first',
+        'Choose a payment method',
+        'Code',
+        ':count Selected',
+        ':count stock',
+        ':count item',
+        ':count items',
+        'Date',
+        'Discard this cash movement? It was not stored on the server.',
+        'Discard this sale? It was not stored on the server.',
+        'Discount',
+        'Discount per items',
+        'Enter an amount and a reason.',
+        'incl. :amount not sent yet',
+        'Includes :count not sent yet from this device',
+        'Fix the cart first.',
+        'Member',
+        ':name added',
+        'Needs a connection',
+        'No member',
+        'No product with code :code',
+        'No shift is open. Opening a shift needs a connection.',
+        'No table',
+        'Not applied',
+        'Not enough',
+        'Not enough cash',
+        'Not set',
+        'Offline sale, not sent yet',
+        'Out of stock',
+        'Payment',
+        'Payment successful!',
+        'Platform fee',
+        'Price unit not found',
         'Product not found',
         'Quantity must be at least 1',
-        'Price unit not found',
-        'Stock is out',
-        'The cart is empty',
-        'Not enough cash',
-        'Fix the cart first.',
-        'This payment method needs a connection.',
-        ':count offline sales sent',
-        'A sale was stored with a different total. Check the pending sales.',
-        'The sale was not accepted',
-        ':name added',
-        'Sent to the printer',
-        'Finish or clear the offline cart first.',
-        'Total changed from :offline to :server',
-        'Cash received :received is :short short of the new total',
         'Recorded in the current shift',
-        'Code',
-        'Date',
-        'Cashier',
-        'Table',
-        'Member',
-        'Discount',
+        'Sent to the printer',
+        'Set',
+        'Sign in again to send the unsent sales.',
+        'Stock is out',
         'Subtotal',
+        'Table',
         'Tax',
-        'Total',
-        'Change',
+        'Tax (:rate%)',
         'Thank you!',
-        'Offline sale, not sent yet',
+        'The cart is empty',
+        'The cash movement was not accepted',
+        'The sale was not accepted',
+        'The shift was closed. Open a shift to continue selling.',
+        'The total changed',
+        'The voucher no longer applies.',
+        'This item is no longer in the cart.',
+        'This needs a connection.',
+        'This payment method needs a connection.',
+        'Total',
+        'Total change',
+        'Total changed from :offline to :server',
+        'Total payment',
+        'Voucher',
+        'The custom total must be more than 0.',
+        'A friend price cannot be more than the normal total.',
     ];
 
     private const STATUSES = [
@@ -68,6 +118,9 @@ class OfflineConfig
                 'sw' => route('app.offline.sw', absolute: false),
                 'snapshot' => route('app.offline.snapshot', absolute: false),
                 'sync' => route('app.offline.sync', absolute: false),
+                'cashMovements' => route('app.offline.cash-movements', absolute: false),
+                'checkout' => route('app.pos.checkout', absolute: false),
+                'cartForget' => route('app.offline.cart.forget', absolute: false),
                 'ping' => route('app.offline.ping', absolute: false),
                 'offline' => route('app.offline.page', absolute: false),
                 'pos' => route('app.pos', absolute: false),
@@ -90,6 +143,10 @@ class OfflineConfig
 
         foreach (self::STATUSES as $status => $label) {
             $strings['status.'.$status] = __($label);
+        }
+
+        foreach (SalesChannel::cases() as $channel) {
+            $strings['channel.'.$channel->value] = $channel->label();
         }
 
         return $strings;

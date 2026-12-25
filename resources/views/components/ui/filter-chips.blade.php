@@ -4,7 +4,11 @@
   chips: [key => label] (ListScreen::filterChips(); a key may join several filter keys with "|", e.g. a date range).
   clear: Livewire method called with the key (default clearFilter); reset: Livewire method (default resetFilters).
 --}}
-@props(['chips' => [], 'clear' => 'clearFilter', 'reset' => 'resetFilters'])
+@props([
+    'chips' => [],
+    'clear' => 'clearFilter',
+    'reset' => 'resetFilters',
+])
 @if ($chips !== [])
   <x-ui.chip-group {{ $attributes->merge(['data-test' => 'filter-chips']) }}>
     @foreach ($chips as $key => $label)

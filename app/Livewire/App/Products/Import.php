@@ -23,7 +23,10 @@ class Import extends Screen
 {
     use WithFileUploads;
 
-    protected string|array|null $permission = ['read product', 'import product'];
+    protected string|array|null $permission = [
+        'read product',
+        'import product',
+    ];
 
     /** @var TemporaryUploadedFile|null */
     public $file = null;
@@ -67,7 +70,11 @@ class Import extends Screen
         $labels = [];
 
         foreach ($this->columns() as $column) {
-            $rules['columnMap.'.$column->getName()] = [$column->isMappingRequired() ? 'required' : 'nullable', 'string', 'in:'.implode(',', $this->csvColumns)];
+            $rules['columnMap.'.$column->getName()] = [
+                $column->isMappingRequired() ? 'required' : 'nullable',
+                'string',
+                'in:'.implode(',', $this->csvColumns),
+            ];
             $labels['columnMap.'.$column->getName()] = $column->getLabel();
         }
 

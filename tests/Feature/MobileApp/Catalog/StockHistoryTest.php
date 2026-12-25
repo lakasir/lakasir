@@ -54,10 +54,21 @@ function stockHistoryLaneEntries(Product $product, ?string $kind = null): array
 
 test('an approved stock opname shows in the stock history with its sign, quantity, link and user', function () {
     actingAs($user = User::firstOrFail());
-    $short = catalogLaneProduct(['name' => 'Kopi Kurang', 'stock' => 10]);
-    $extra = catalogLaneProduct(['name' => 'Kopi Lebih', 'stock' => 10]);
-    $opname = StockOpname::create(['number' => 'SO-HIST-1', 'pic' => 'Owner', 'user_id' => $user->id,
-        'date' => now()->toDateString(), 'status' => StockOpnameStatus::pending]);
+    $short = catalogLaneProduct([
+        'name' => 'Kopi Kurang',
+        'stock' => 10,
+    ]);
+    $extra = catalogLaneProduct([
+        'name' => 'Kopi Lebih',
+        'stock' => 10,
+    ]);
+    $opname = StockOpname::create([
+        'number' => 'SO-HIST-1',
+        'pic' => 'Owner',
+        'user_id' => $user->id,
+        'date' => now()->toDateString(),
+        'status' => StockOpnameStatus::pending,
+    ]);
     $shortItem = stockHistoryLaneOpnameItem($opname, $short, 7);
     $extraItem = stockHistoryLaneOpnameItem($opname, $extra, 12);
 
@@ -96,8 +107,13 @@ test('an approved stock opname shows in the stock history with its sign, quantit
 test('a pending stock opname is not in the history', function () {
     actingAs(User::firstOrFail());
     $product = catalogLaneProduct(['stock' => 10]);
-    $opname = StockOpname::create(['number' => 'SO-WAIT', 'pic' => 'Owner', 'user_id' => User::firstOrFail()->id,
-        'date' => now()->toDateString(), 'status' => StockOpnameStatus::reviewing]);
+    $opname = StockOpname::create([
+        'number' => 'SO-WAIT',
+        'pic' => 'Owner',
+        'user_id' => User::firstOrFail()->id,
+        'date' => now()->toDateString(),
+        'status' => StockOpnameStatus::reviewing,
+    ]);
     stockHistoryLaneOpnameItem($opname, $product, 4);
 
     expect(stockHistoryLaneEntries($product, ProductStockHistory::OPNAME))->toBe([]);
@@ -109,8 +125,15 @@ test('a purchase shows as pending until approved, then as a purchase with its su
     actingAs(purchasingLaneOwner());
     $product = catalogLaneProduct(['stock' => 10]);
     $purchasing = purchasingLanePurchasing(['number' => 'PO-HIST-1']);
-    $batch = Stock::create(['product_id' => $product->id, 'purchasing_id' => $purchasing->id, 'stock' => 5, 'init_stock' => 5,
-        'initial_price' => 5000, 'selling_price' => 8000, 'date' => now()]);
+    $batch = Stock::create([
+        'product_id' => $product->id,
+        'purchasing_id' => $purchasing->id,
+        'stock' => 5,
+        'init_stock' => 5,
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+        'date' => now(),
+    ]);
 
     $pending = stockHistoryLaneEntries($product)['purchase-'.$batch->id];
     expect($pending['pending'])->toBeTrue()
@@ -144,15 +167,37 @@ test('the timeline is sorted newest first and filters by kind', function () {
     $product = catalogLaneProduct(['stock' => 10]);
     $opening = $product->stocks()->firstOrFail();
     $opening->forceFill(['created_at' => now()->subDays(3)])->save();
-    $purchasing = purchasingLanePurchasing(['number' => 'PO-ORDER', 'status' => PurchasingStatus::approved, 'approved_at' => now()->subDays(2)]);
-    $batch = Stock::create(['product_id' => $product->id, 'purchasing_id' => $purchasing->id, 'stock' => 2, 'init_stock' => 2,
-        'initial_price' => 5000, 'selling_price' => 8000, 'date' => now(), 'is_ready' => true]);
-    $opname = StockOpname::create(['number' => 'SO-ORDER', 'pic' => 'Owner', 'user_id' => $user->id,
-        'date' => now()->toDateString(), 'status' => StockOpnameStatus::approved, 'approved_at' => now()->subDay()]);
+    $purchasing = purchasingLanePurchasing([
+        'number' => 'PO-ORDER',
+        'status' => PurchasingStatus::approved,
+        'approved_at' => now()->subDays(2),
+    ]);
+    $batch = Stock::create([
+        'product_id' => $product->id,
+        'purchasing_id' => $purchasing->id,
+        'stock' => 2,
+        'init_stock' => 2,
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+        'date' => now(),
+        'is_ready' => true,
+    ]);
+    $opname = StockOpname::create([
+        'number' => 'SO-ORDER',
+        'pic' => 'Owner',
+        'user_id' => $user->id,
+        'date' => now()->toDateString(),
+        'status' => StockOpnameStatus::approved,
+        'approved_at' => now()->subDay(),
+    ]);
     $item = stockHistoryLaneOpnameItem($opname, $product, 11);
 
     expect(array_keys(stockHistoryLaneEntries($product)))
-        ->toBe(['opname-'.$item->id, 'purchase-'.$batch->id, 'manual-'.$opening->id]);
+        ->toBe([
+            'opname-'.$item->id,
+            'purchase-'.$batch->id,
+            'manual-'.$opening->id,
+        ]);
 
     Livewire::test(ProductShow::class, ['record' => $product->id])
         ->set('stockKind', ProductStockHistory::PURCHASE)
@@ -172,8 +217,16 @@ test('purchase entries are read only in the product stock history', function () 
     $product = catalogLaneProduct(['stock' => 10]);
     $manual = $product->stocks()->firstOrFail();
     $purchasing = purchasingLanePurchasing(['status' => PurchasingStatus::approved]);
-    $batch = Stock::create(['product_id' => $product->id, 'purchasing_id' => $purchasing->id, 'stock' => 4, 'init_stock' => 4,
-        'initial_price' => 5000, 'selling_price' => 8000, 'date' => now(), 'is_ready' => true]);
+    $batch = Stock::create([
+        'product_id' => $product->id,
+        'purchasing_id' => $purchasing->id,
+        'stock' => 4,
+        'init_stock' => 4,
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+        'date' => now(),
+        'is_ready' => true,
+    ]);
 
     Livewire::test(ProductShow::class, ['record' => $product->id])
         ->assertSee('data-test="stock-delete-'.$manual->id.'"', false)
@@ -190,8 +243,16 @@ test('a purchase entry cannot be deleted from the product screen', function () {
     actingAs(purchasingLaneOwner());
     $product = catalogLaneProduct(['stock' => 10]);
     $purchasing = purchasingLanePurchasing(['status' => PurchasingStatus::approved]);
-    $batch = Stock::create(['product_id' => $product->id, 'purchasing_id' => $purchasing->id, 'stock' => 4, 'init_stock' => 4,
-        'initial_price' => 5000, 'selling_price' => 8000, 'date' => now(), 'is_ready' => true]);
+    $batch = Stock::create([
+        'product_id' => $product->id,
+        'purchasing_id' => $purchasing->id,
+        'stock' => 4,
+        'init_stock' => 4,
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+        'date' => now(),
+        'is_ready' => true,
+    ]);
 
     expect(fn () => Livewire::test(ProductShow::class, ['record' => $product->id])->call('deleteStock', $batch->id))
         ->toThrow(ModelNotFoundException::class);

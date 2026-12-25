@@ -2,28 +2,32 @@
 
 namespace App\Livewire\App\Pos;
 
+use App\Enums\SalesChannel;
+use App\Features\Discount;
 use App\Features\PosV2;
+use App\Features\ProductBarcode;
+use App\Features\ProductStock;
+use App\Features\SellingTax;
+use App\Features\Voucher as VoucherFeature;
+use App\Livewire\App\Pos\Concerns\ServesLocalCart;
 use App\Livewire\App\Screen;
+use App\Livewire\App\Support\Access;
 use App\Services\MobileApp\Pos\PosCart;
-use App\Services\MobileApp\Pos\PosException;
 use App\Services\MobileApp\Pos\PosShift;
 use Livewire\Attributes\Computed;
 
 /**
- * Base of the cashier screens: the POS v2 gate (create selling + PosV2 flag),
- * the server-side cart, the shift, and refusals shown as red toasts.
+ * Base of the cashier screens: the POS v2 gate (create selling + PosV2 flag), the shift gate and
+ * the server-only actions of the local-first cashier. Cart, totals and payment run in the browser
+ * (Alpine.data('appPos'), POS-STATE.md), the same online and offline.
  */
 abstract class PosScreen extends Screen
 {
+    use ServesLocalCart;
+
     protected string|array|null $permission = 'create selling';
 
     protected ?string $feature = PosV2::class;
-
-    #[Computed]
-    public function cart(): PosCart
-    {
-        return app(PosCart::class);
-    }
 
     #[Computed]
     public function shift(): PosShift
@@ -46,19 +50,70 @@ abstract class PosScreen extends Screen
     }
 
     /**
-     * Run a cart action; a PosException becomes a red toast. True when it went through.
+     * An amount typed on the keypad → float ≥ 0 (PosCart::money()).
      */
-    protected function attempt(callable $action): bool
+    protected function money(float|int|string|null $value): float
     {
-        try {
-            $action($this->cart);
-        } catch (PosException $e) {
-            $this->cart->forget();
-            $this->toastError($e->getMessage());
+        return app(PosCart::class)->money($value);
+    }
 
-            return false;
-        }
+    public function showStock(): bool
+    {
+        return (bool) feature(ProductStock::class);
+    }
 
-        return true;
+    public function canScan(): bool
+    {
+        return (bool) feature(ProductBarcode::class);
+    }
+
+    public function discountEnabled(): bool
+    {
+        return (bool) feature(Discount::class);
+    }
+
+    public function voucherEnabled(): bool
+    {
+        return Access::allows(null, VoucherFeature::class);
+    }
+
+    public function taxEnabled(): bool
+    {
+        return (bool) feature(SellingTax::class);
+    }
+
+    public function membersEnabled(): bool
+    {
+        return PosCart::membersEnabled();
+    }
+
+    /**
+     * @return array<int, SalesChannel>
+     */
+    public function channels(): array
+    {
+        return SalesChannel::cases();
+    }
+
+    /**
+     * Options of the cashier's Alpine component (pos.js).
+     *
+     * @return array<string, mixed>
+     */
+    public function posOptions(?array $sale = null): array
+    {
+        return [
+            'urls' => [
+                'pos' => route('app.pos'),
+                'cart' => route('app.pos.cart'),
+                'payment' => route('app.pos.payment'),
+                'success' => route('app.pos.success', ['record' => '__REF__']),
+                'shift' => route('app.shift.open'),
+                'receipt' => route('app.pos.history.show', ['record' => '__ID__']),
+            ],
+            'successShell' => Success::SHELL,
+            'dueDate' => now()->addDays(14)->toDateString(),
+            'sale' => $sale,
+        ];
     }
 }

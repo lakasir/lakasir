@@ -3,7 +3,13 @@
   <x-ui.field label="Name" for="name" error="form.name" hint="Shown on receipts" required> ... </x-ui.field>
   error: the validation key (default: none).
 --}}
-@props(['label' => null, 'for' => null, 'error' => null, 'hint' => null, 'required' => false])
+@props([
+    'label' => null,
+    'for' => null,
+    'error' => null,
+    'hint' => null,
+    'required' => false,
+])
 <div {{ $attributes->class(['space-y-1.5']) }}>
   @if ($label)
     <label @if ($for) for="{{ $for }}" @endif class="block text-sm font-medium text-pos-text">

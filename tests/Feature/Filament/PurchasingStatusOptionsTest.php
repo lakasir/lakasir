@@ -19,7 +19,11 @@ uses(RefreshDatabaseWithTenant::class);
 
 function purchasingStatusStaff(array $permissions): User
 {
-    $user = User::create(['name' => 'Staff', 'email' => 'staff-'.uniqid().'@toko.test', 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => 'Staff',
+        'email' => 'staff-'.uniqid().'@toko.test',
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
     $user->givePermissionTo($permissions);
 
@@ -32,18 +36,31 @@ beforeEach(function () {
 });
 
 test('the approved status is offered only to users who may approve purchasings', function () {
-    actingAs(purchasingStatusStaff(['read purchasing', 'update purchasing']));
+    actingAs(purchasingStatusStaff([
+        'read purchasing',
+        'update purchasing',
+    ]));
 
-    expect(PurchasingResource::statusOptions())->toHaveKeys([PurchasingStatus::pending, PurchasingStatus::reviewing])
+    expect(PurchasingResource::statusOptions())->toHaveKeys([
+        PurchasingStatus::pending,
+        PurchasingStatus::reviewing,
+    ])
         ->not->toHaveKey(PurchasingStatus::approved);
 
-    actingAs(purchasingStatusStaff(['read purchasing', 'update purchasing', 'approve purchasing']));
+    actingAs(purchasingStatusStaff([
+        'read purchasing',
+        'update purchasing',
+        'approve purchasing',
+    ]));
 
     expect(PurchasingResource::statusOptions())->toHaveKey(PurchasingStatus::approved);
 });
 
 test('a user without approve purchasing cannot approve through the status action', function () {
-    actingAs(purchasingStatusStaff(['read purchasing', 'update purchasing']));
+    actingAs(purchasingStatusStaff([
+        'read purchasing',
+        'update purchasing',
+    ]));
     $purchasing = Purchasing::create([
         'supplier_id' => Supplier::create(['name' => 'PT Sumber'])->getKey(),
         'number' => 'PO-STATUS',

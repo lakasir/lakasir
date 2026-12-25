@@ -30,7 +30,13 @@ class PosReceipts
     public function selling(int $sellingId): ?Selling
     {
         return Selling::query()
-            ->with(['sellingDetails.product:id,name', 'user:id,name,email', 'paymentMethod', 'member:id,name', 'table'])
+            ->with([
+                'sellingDetails.product:id,name',
+                'user:id,name,email',
+                'paymentMethod',
+                'member:id,name',
+                'table',
+            ])
             ->find($sellingId);
     }
 
@@ -91,7 +97,10 @@ class PosReceipts
 
         $rows = [['t' => 'title', 'text' => $this->shopName()]];
         if ($about?->shop_location) {
-            $rows[] = ['t' => 'center', 'text' => (string) $about->shop_location];
+            $rows[] = [
+                't' => 'center',
+                'text' => (string) $about->shop_location,
+            ];
         }
         $rows[] = ['t' => 'header'];
         $rows[] = ['t' => 'rule'];
@@ -114,10 +123,16 @@ class PosReceipts
         foreach ($selling->sellingDetails as $detail) {
             $qty = (float) $detail->qty;
             $price = (float) $detail->price;
-            $rows[] = ['t' => 'text', 'text' => (string) ($detail->product?->name ?? '#'.$detail->product_id)];
+            $rows[] = [
+                't' => 'text',
+                'text' => (string) ($detail->product?->name ?? '#'.$detail->product_id),
+            ];
             $rows[] = $this->pair('  '.$number($qty).' x '.price_format($price / max($qty, 0.0001)), price_format($price));
             if ($detail->note) {
-                $rows[] = ['t' => 'text', 'text' => '  * '.$detail->note];
+                $rows[] = [
+                    't' => 'text',
+                    'text' => '  * '.$detail->note,
+                ];
             }
             if ((float) $detail->discount_price > 0) {
                 $rows[] = $this->pair('  '.__('Discount'), '-'.price_format((float) $detail->discount_price));
@@ -184,7 +199,10 @@ class PosReceipts
             $rows[] = $this->pair(__('Closed by'), $who($report['closed_by']));
         }
         $rows[] = ['t' => 'rule'];
-        $rows[] = ['t' => 'text', 'text' => __('Cash in the till')];
+        $rows[] = [
+            't' => 'text',
+            'text' => __('Cash in the till'),
+        ];
         $rows[] = $this->pair(__('Starting cash'), price_format((float) $report['opening_cash']));
         $rows[] = $this->pair(__('Cash sales'), price_format((float) $report['cash_sales']));
         $rows[] = $this->pair(__('Cash in'), price_format((float) $report['cash_in']));
@@ -197,7 +215,10 @@ class PosReceipts
         $rows[] = ['t' => 'rule'];
 
         if (count($report['movements'])) {
-            $rows[] = ['t' => 'text', 'text' => __('Cash in / out')];
+            $rows[] = [
+                't' => 'text',
+                'text' => __('Cash in / out'),
+            ];
             foreach ($report['movements'] as $movement) {
                 $rows[] = $this->pair(
                     (string) $movement['reason'],
@@ -212,8 +233,14 @@ class PosReceipts
 
         if (count($report['non_cash'])) {
             $rows[] = ['t' => 'rule'];
-            $rows[] = ['t' => 'text', 'text' => __('Non-cash')];
-            $rows[] = ['t' => 'text', 'text' => __('Not in the till — the provider settles it to your bank account.')];
+            $rows[] = [
+                't' => 'text',
+                'text' => __('Non-cash'),
+            ];
+            $rows[] = [
+                't' => 'text',
+                'text' => __('Not in the till — the provider settles it to your bank account.'),
+            ];
             foreach ($report['non_cash'] as $row) {
                 $rows[] = $this->pair(($row['name'] ?? __('Other')).' ('.$row['count'].')', price_format((float) $row['gross']));
                 if ((float) $row['fee'] !== 0.0) {
@@ -224,7 +251,10 @@ class PosReceipts
         }
 
         $rows[] = ['t' => 'rule'];
-        $rows[] = ['t' => 'center', 'text' => __('Printed').' '.now($this->shift->timezone())->translatedFormat('j M Y, H:i')];
+        $rows[] = [
+            't' => 'center',
+            'text' => __('Printed').' '.now($this->shift->timezone())->translatedFormat('j M Y, H:i'),
+        ];
 
         return $rows;
     }
@@ -234,6 +264,10 @@ class PosReceipts
      */
     private function pair(string $left, string $right): array
     {
-        return ['t' => 'pair', 'left' => $left, 'right' => $right];
+        return [
+            't' => 'pair',
+            'left' => $left,
+            'right' => $right,
+        ];
     }
 }

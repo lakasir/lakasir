@@ -77,12 +77,18 @@ class Show extends Screen
     public function purchasingSummary(): array
     {
         if (! $this->canSeePurchasings()) {
-            return ['count' => 0, 'total' => 0.0];
+            return [
+                'count' => 0,
+                'total' => 0.0,
+            ];
         }
 
         $query = Purchasing::query()->where('payment_method_id', $this->recordId);
 
-        return ['count' => (clone $query)->count(), 'total' => (float) $query->sum('total_initial_price')];
+        return [
+            'count' => (clone $query)->count(),
+            'total' => (float) $query->sum('total_initial_price'),
+        ];
     }
 
     public function loadMorePurchasings(): void
@@ -93,7 +99,10 @@ class Show extends Screen
 
     public function purchasingSubtitle(Purchasing $purchasing): string
     {
-        return collect(['#'.$purchasing->number, PurchasingPresenter::date($purchasing->date)])->filter()->implode(' · ');
+        return collect([
+            '#'.$purchasing->number,
+            PurchasingPresenter::date($purchasing->date),
+        ])->filter()->implode(' · ');
     }
 
     /**

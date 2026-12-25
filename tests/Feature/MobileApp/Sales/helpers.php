@@ -8,7 +8,11 @@ use App\Models\Tenants\User;
 
 function salesLaneUser(string $email = 'kasir@toko.test', array $permissions = []): User
 {
-    $user = User::create(['name' => $email, 'email' => $email, 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => $email,
+        'email' => $email,
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
 
     if ($permissions !== []) {
@@ -52,5 +56,8 @@ function salesLaneSelling(array $attributes = [], ?Product $product = null): Sel
 
 function salesLaneDrawer(array $attributes = []): CashDrawer
 {
-    return CashDrawer::create(array_merge(['cash' => 100000, 'opened_by' => User::firstOrFail()->id], $attributes));
+    return CashDrawer::create(array_merge([
+        'cash' => 100000,
+        'opened_by' => User::firstOrFail()->id,
+    ], $attributes));
 }

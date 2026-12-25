@@ -30,7 +30,11 @@ beforeEach(function () {
 
 test('the payment method list renders with its usage badges', function () {
     actingAs(adminLaneOwner());
-    PaymentMethod::create(['name' => 'Transfer BCA', 'is_cash' => false, 'is_debit' => true]);
+    PaymentMethod::create([
+        'name' => 'Transfer BCA',
+        'is_cash' => false,
+        'is_debit' => true,
+    ]);
 
     get(route('app.payment-methods.index'))->assertOk()->assertSee('Transfer BCA');
 
@@ -91,7 +95,10 @@ test('a QRIS payment method stores its image', function () {
 
 test('a payment method is deleted and restored', function () {
     actingAs(adminLaneOwner());
-    $method = PaymentMethod::create(['name' => 'Sekali Pakai', 'is_cash' => false]);
+    $method = PaymentMethod::create([
+        'name' => 'Sekali Pakai',
+        'is_cash' => false,
+    ]);
 
     Livewire::test(Index::class)
         ->call('deleteRecord', $method->id)
@@ -122,14 +129,42 @@ test('the last payment method cannot be deleted', function () {
 test('the payment method detail lists its sales and purchases in this shop', function () {
     actingAs(adminLaneOwner());
     Feature::activate(PurchasingFeature::class);
-    $method = PaymentMethod::create(['name' => 'Transfer BCA', 'is_cash' => false, 'is_debit' => true]);
-    $other = PaymentMethod::create(['name' => 'Dompet', 'is_cash' => false, 'is_wallet' => true]);
-    $paid = salesLaneSelling(['code' => 'SELLBCA1', 'payment_method_id' => $method->id]);
-    salesLaneSelling(['code' => 'SELLBCA2', 'payment_method_id' => $method->id, 'total_price' => 20000]);
-    salesLaneSelling(['code' => 'SELLWALLET', 'payment_method_id' => $other->id]);
-    $branch = Company::create(['name' => 'Cabang Bayar', 'enabled' => true]);
-    salesLaneSelling(['code' => 'SELLBRANCHBCA', 'payment_method_id' => $method->id, 'company_id' => $branch->id]);
-    $supplier = Supplier::create(['name' => 'PT Sumber', 'phone_number' => '0811']);
+    $method = PaymentMethod::create([
+        'name' => 'Transfer BCA',
+        'is_cash' => false,
+        'is_debit' => true,
+    ]);
+    $other = PaymentMethod::create([
+        'name' => 'Dompet',
+        'is_cash' => false,
+        'is_wallet' => true,
+    ]);
+    $paid = salesLaneSelling([
+        'code' => 'SELLBCA1',
+        'payment_method_id' => $method->id,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLBCA2',
+        'payment_method_id' => $method->id,
+        'total_price' => 20000,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLWALLET',
+        'payment_method_id' => $other->id,
+    ]);
+    $branch = Company::create([
+        'name' => 'Cabang Bayar',
+        'enabled' => true,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLBRANCHBCA',
+        'payment_method_id' => $method->id,
+        'company_id' => $branch->id,
+    ]);
+    $supplier = Supplier::create([
+        'name' => 'PT Sumber',
+        'phone_number' => '0811',
+    ]);
     $purchasing = Purchasing::create([
         'supplier_id' => $supplier->id,
         'number' => 'PO-BCA-1',
@@ -154,14 +189,27 @@ test('the payment method detail lists its sales and purchases in this shop', fun
         ->assertSee(route('app.purchasings.show', ['record' => $purchasing->id]));
 
     Livewire::test(Show::class, ['record' => $method->id])
-        ->assertSet('sellingSummary', ['count' => 2, 'total' => 70000.0, 'discount' => 0.0])
-        ->assertSet('purchasingSummary', ['count' => 1, 'total' => 75000.0]);
+        ->assertSet('sellingSummary', [
+            'count' => 2,
+            'total' => 70000.0,
+            'discount' => 0.0,
+        ])
+        ->assertSet('purchasingSummary', [
+            'count' => 1,
+            'total' => 75000.0,
+        ]);
 });
 
 test('the payment method transactions need read selling and read purchasing', function () {
     Feature::activate(PurchasingFeature::class);
-    $method = PaymentMethod::create(['name' => 'Transfer BCA', 'is_cash' => false]);
-    salesLaneSelling(['code' => 'SELLHIDDEN', 'payment_method_id' => $method->id]);
+    $method = PaymentMethod::create([
+        'name' => 'Transfer BCA',
+        'is_cash' => false,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLHIDDEN',
+        'payment_method_id' => $method->id,
+    ]);
     actingAs(adminLaneUser(['read payment method']));
 
     get(route('app.payment-methods.show', ['record' => $method->id]))
@@ -174,7 +222,10 @@ test('the payment method transactions need read selling and read purchasing', fu
 
 test('the payment method list links to the detail screen', function () {
     actingAs(adminLaneOwner());
-    $method = PaymentMethod::create(['name' => 'Transfer BCA', 'is_cash' => false]);
+    $method = PaymentMethod::create([
+        'name' => 'Transfer BCA',
+        'is_cash' => false,
+    ]);
 
     get(route('app.payment-methods.index'))->assertOk()->assertSee(route('app.payment-methods.show', ['record' => $method->id]));
 });

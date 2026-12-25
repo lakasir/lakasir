@@ -29,7 +29,12 @@ test('the file input shows the picked csv and clearing it resets the mapping', f
         ->set('file', UploadedFile::fake()->createWithContent('products.csv', $csv))
         ->assertSee('products.csv')
         ->assertSee('data-test="file-clear-file"', false)
-        ->assertSet('csvColumns', ['name', 'category', 'unit', 'selling_price'])
+        ->assertSet('csvColumns', [
+            'name',
+            'category',
+            'unit',
+            'selling_price',
+        ])
         ->assertSet('columnMap.name', 'name')
         ->set('file', null)
         ->assertHasNoErrors()

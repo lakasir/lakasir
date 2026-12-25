@@ -36,7 +36,10 @@ function catalogLaneOpname(array $attributes = []): StockOpname
 test('the stock opname list renders and filters by status', function () {
     actingAs(User::firstOrFail());
     catalogLaneOpname(['number' => 'SO-PENDING']);
-    catalogLaneOpname(['number' => 'SO-REVIEW', 'status' => StockOpnameStatus::reviewing]);
+    catalogLaneOpname([
+        'number' => 'SO-REVIEW',
+        'status' => StockOpnameStatus::reviewing,
+    ]);
 
     get(route('app.stock-opnames.index'))->assertOk()->assertSee('SO-PENDING')->assertSee('SO-REVIEW');
 
@@ -113,7 +116,10 @@ test('approving needs items and the approve permission', function () {
         ->assertDispatched('app-toast', type: 'danger');
     expect($opname->fresh()->status)->toBe(StockOpnameStatus::pending);
 
-    actingAs(catalogLaneUser(['read stock opname', 'update stock opname']));
+    actingAs(catalogLaneUser([
+        'read stock opname',
+        'update stock opname',
+    ]));
 
     Livewire::test(Show::class, ['record' => $opname->id])
         ->set('status', StockOpnameStatus::approved)
@@ -167,7 +173,10 @@ test('only the PIC deletes a stock opname', function () {
     actingAs(User::firstOrFail());
     $opname = catalogLaneOpname();
 
-    actingAs(catalogLaneUser(['read stock opname', 'delete stock opname']));
+    actingAs(catalogLaneUser([
+        'read stock opname',
+        'delete stock opname',
+    ]));
     Livewire::test(Show::class, ['record' => $opname->id])
         ->call('deleteRecord', $opname->id)
         ->assertDispatched('app-toast', type: 'danger');

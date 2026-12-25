@@ -23,7 +23,14 @@ class Index extends ListScreen
 
     protected function searchColumns(): array
     {
-        return ['id', 'name', 'code', 'address', 'email', 'identity_number'];
+        return [
+            'id',
+            'name',
+            'code',
+            'address',
+            'email',
+            'identity_number',
+        ];
     }
 
     public function render()

@@ -8,7 +8,11 @@ use App\Models\Tenants\User;
  */
 function adminLaneUser(array $permissions = [], string $email = 'staff@toko.test'): User
 {
-    $user = User::create(['name' => 'Staff', 'email' => $email, 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => 'Staff',
+        'email' => $email,
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
 
     if ($permissions !== []) {

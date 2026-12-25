@@ -22,8 +22,14 @@ beforeEach(function () {
 
 test('the supplier list renders, counts purchases and searches', function () {
     actingAs(purchasingLaneOwner());
-    $beras = Supplier::create(['name' => 'Toko Beras', 'phone_number' => '081111111111']);
-    Supplier::create(['name' => 'Toko Gula', 'phone_number' => '082222222222']);
+    $beras = Supplier::create([
+        'name' => 'Toko Beras',
+        'phone_number' => '081111111111',
+    ]);
+    Supplier::create([
+        'name' => 'Toko Gula',
+        'phone_number' => '082222222222',
+    ]);
     purchasingLanePurchasing(['supplier' => $beras]);
 
     get(route('app.suppliers.index'))->assertOk()->assertSee('Toko Beras')->assertSee('1 purchase');
@@ -36,7 +42,10 @@ test('the supplier list renders, counts purchases and searches', function () {
 
 test('the supplier screens are forbidden without read supplier', function () {
     actingAs(purchasingLaneUser());
-    $supplier = Supplier::create(['name' => 'Toko A', 'phone_number' => '081111111111']);
+    $supplier = Supplier::create([
+        'name' => 'Toko A',
+        'phone_number' => '081111111111',
+    ]);
 
     get(route('app.suppliers.index'))->assertForbidden();
     get(route('app.suppliers.show', ['record' => $supplier->id]))->assertForbidden();
@@ -52,7 +61,10 @@ test('the supplier screens are forbidden while the feature is off', function () 
 
 test('a reader cannot create, edit or delete suppliers', function () {
     actingAs(purchasingLaneUser(permissions: ['read supplier']));
-    $supplier = Supplier::create(['name' => 'Toko A', 'phone_number' => '081111111111']);
+    $supplier = Supplier::create([
+        'name' => 'Toko A',
+        'phone_number' => '081111111111',
+    ]);
 
     get(route('app.suppliers.show', ['record' => $supplier->id]))->assertOk()
         ->assertDontSee('data-test="supplier-edit"', false)
@@ -69,7 +81,10 @@ test('a supplier is created with validation and then updated', function () {
 
     Livewire::test(Form::class)
         ->call('save')
-        ->assertHasErrors(['form.name', 'form.phone_number'])
+        ->assertHasErrors([
+            'form.name',
+            'form.phone_number',
+        ])
         ->set('form.name', 'Toko Kopi')
         ->set('form.phone_number', 'abc')
         ->call('save')
@@ -95,10 +110,22 @@ test('a supplier is created with validation and then updated', function () {
 
 test('the supplier detail lists its purchasing history', function () {
     actingAs(purchasingLaneOwner());
-    $supplier = Supplier::create(['name' => 'PT Sumber', 'phone_number' => '081111111111']);
-    $other = Supplier::create(['name' => 'CV Lain', 'phone_number' => '081111111112']);
-    purchasingLanePurchasing(['supplier' => $supplier, 'number' => 'PO-MINE']);
-    purchasingLanePurchasing(['supplier' => $other, 'number' => 'PO-THEIRS']);
+    $supplier = Supplier::create([
+        'name' => 'PT Sumber',
+        'phone_number' => '081111111111',
+    ]);
+    $other = Supplier::create([
+        'name' => 'CV Lain',
+        'phone_number' => '081111111112',
+    ]);
+    purchasingLanePurchasing([
+        'supplier' => $supplier,
+        'number' => 'PO-MINE',
+    ]);
+    purchasingLanePurchasing([
+        'supplier' => $other,
+        'number' => 'PO-THEIRS',
+    ]);
 
     get(route('app.suppliers.show', ['record' => $supplier->id]))
         ->assertOk()
@@ -108,7 +135,10 @@ test('the supplier detail lists its purchasing history', function () {
 
 test('a supplier is soft deleted, listed under deleted and restored', function () {
     actingAs(purchasingLaneOwner());
-    $supplier = Supplier::create(['name' => 'Toko Hapus', 'phone_number' => '081111111111']);
+    $supplier = Supplier::create([
+        'name' => 'Toko Hapus',
+        'phone_number' => '081111111111',
+    ]);
 
     Livewire::test(Index::class)
         ->call('confirmDelete', $supplier->id, $supplier->name)
@@ -126,7 +156,10 @@ test('a supplier is soft deleted, listed under deleted and restored', function (
 
 test('a supplier is deleted from its detail screen', function () {
     actingAs(purchasingLaneOwner());
-    $supplier = Supplier::create(['name' => 'Toko Detail', 'phone_number' => '081111111111']);
+    $supplier = Supplier::create([
+        'name' => 'Toko Detail',
+        'phone_number' => '081111111111',
+    ]);
 
     Livewire::test(Show::class, ['record' => $supplier->id])
         ->call('deleteRecord', $supplier->id)

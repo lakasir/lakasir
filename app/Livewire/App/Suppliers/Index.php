@@ -24,7 +24,12 @@ class Index extends ListScreen
 
     protected function searchColumns(): array
     {
-        return ['name', 'phone_number', 'contact_name', 'email'];
+        return [
+            'name',
+            'phone_number',
+            'contact_name',
+            'email',
+        ];
     }
 
     protected function applyFilters(Builder $query, array $filters): Builder

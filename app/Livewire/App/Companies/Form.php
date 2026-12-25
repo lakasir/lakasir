@@ -36,12 +36,22 @@ class Form extends FormScreen
 
     protected function labels(): array
     {
-        return ['name' => __('Name'), 'domain' => __('Domain'), 'enabled' => __('Enabled'), 'users' => __('Users')];
+        return [
+            'name' => __('Name'),
+            'domain' => __('Domain'),
+            'enabled' => __('Enabled'),
+            'users' => __('Users'),
+        ];
     }
 
     protected function defaults(): array
     {
-        return ['name' => null, 'domain' => null, 'enabled' => true, 'users' => []];
+        return [
+            'name' => null,
+            'domain' => null,
+            'enabled' => true,
+            'users' => [],
+        ];
     }
 
     protected function fillFrom(Model $record): array
@@ -87,7 +97,11 @@ class Form extends FormScreen
             ->whereKey(app(UserCompanyAssignment::class)->visibleUserIds($actor))
             ->when($term !== '', fn ($query) => $query->where(fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")))
             ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+            ->get([
+                'id',
+                'name',
+                'email',
+            ]);
     }
 
     protected function persist(array $data, ?Model $record): Model

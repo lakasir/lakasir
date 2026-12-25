@@ -59,7 +59,10 @@ class TodayOverview
         $today = now(Profile::get()->timezone)->startOfDay()->format('Y-m-d H:i:s e');
         $start = Carbon::parse($today)->setTimezone('UTC');
         $end = $start->copy()->addDay();
-        $inWindow = fn ($query) => $query->whereBetween('date', [$start, $end]);
+        $inWindow = fn ($query) => $query->whereBetween('date', [
+            $start,
+            $end,
+        ]);
 
         return (float) Selling::where($inWindow)->sum('discount_price')
             + (float) SellingDetail::whereHas('selling', $inWindow)->sum('discount_price');

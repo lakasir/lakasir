@@ -16,7 +16,11 @@ require_once __DIR__.'/helpers.php';
 uses(RefreshDatabaseWithTenant::class);
 
 beforeEach(function () {
-    fakeMobileAppRoutes(['app.products.index', 'app.suppliers.index', 'app.sellings.index']);
+    fakeMobileAppRoutes([
+        'app.products.index',
+        'app.suppliers.index',
+        'app.sellings.index',
+    ]);
     Feature::activate(Supplier::class);
 });
 

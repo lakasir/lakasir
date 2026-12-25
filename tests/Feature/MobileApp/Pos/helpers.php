@@ -33,7 +33,11 @@ function posLaneActingAs(?User $user = null): User
  */
 function posLaneUser(array $permissions = ['create selling'], string $email = 'kasir-pos@toko.test'): User
 {
-    $user = User::create(['name' => 'Kasir POS', 'email' => $email, 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => 'Kasir POS',
+        'email' => $email,
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
 
     if ($permissions !== []) {

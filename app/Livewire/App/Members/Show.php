@@ -56,7 +56,10 @@ class Show extends Screen
         $term = trim($this->sellingSearch);
 
         return $this->member->sellings()
-            ->with(['user', 'paymentMethod'])
+            ->with([
+                'user',
+                'paymentMethod',
+            ])
             ->when($term !== '', fn (Builder $query) => $query->where('code', 'like', "%{$term}%"))
             ->orderByDesc('date')
             ->orderByDesc('id')
@@ -85,7 +88,11 @@ class Show extends Screen
     {
         $date = $selling->date ? Carbon::parse($selling->date)->timezone(Profile::get()->timezone ?: config('app.timezone'))->translatedFormat('d M Y H:i') : null;
 
-        return collect([$date, $selling->user?->name, $selling->paymentMethod?->name ?? '-'])->filter()->implode(' · ');
+        return collect([
+            $date,
+            $selling->user?->name,
+            $selling->paymentMethod?->name ?? '-',
+        ])->filter()->implode(' · ');
     }
 
     public function joinedDate(): string

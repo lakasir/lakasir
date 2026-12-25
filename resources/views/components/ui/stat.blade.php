@@ -2,7 +2,13 @@
   <x-ui.stat :label="__('Today total revenue')" :value="price_format($today)" :description="'12% ' . __('increase')" trend="up" />
   trend: up (green) | down (red) | flat (amber) | null. icon: optional leading icon.
 --}}
-@props(['label', 'value', 'description' => null, 'trend' => null, 'icon' => null])
+@props([
+    'label',
+    'value',
+    'description' => null,
+    'trend' => null,
+    'icon' => null,
+])
 @php
   $trendIcon = ['up' => 'heroicon-m-arrow-trending-up', 'down' => 'heroicon-m-arrow-trending-down', 'flat' => 'heroicon-m-minus'][$trend] ?? null;
   $trendClass = ['up' => 'text-pos-success', 'down' => 'text-pos-danger', 'flat' => 'text-pos-warning'][$trend] ?? 'text-pos-muted';

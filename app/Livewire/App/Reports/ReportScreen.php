@@ -39,10 +39,10 @@ abstract class ReportScreen extends Screen
     public static function types(): array
     {
         return [
-            'selling' => ['label' => 'Selling Report', 'description' => 'Every item sold, with discounts, profit and sales channels.', 'permission' => 'generate selling report', 'service' => SellingReportService::class],
-            'product' => ['label' => 'Product Report', 'description' => 'Quantity, revenue and profit per product.', 'permission' => 'generate product report', 'service' => ProductReportService::class],
-            'cashier' => ['label' => 'Cashier Report', 'description' => 'Every transaction with its cashier and items.', 'permission' => 'generate cashier report', 'service' => CashierReportService::class],
-            'purchasing' => ['label' => 'Purchasing Report', 'description' => 'Stock purchased per supplier, at cost and selling price.', 'permission' => 'generate purchasing report', 'service' => PurchasingReportService::class],
+            'selling' => ['label' => 'Selling Report', 'tab' => 'Selling', 'description' => 'Every item sold, with discounts, profit and sales channels.', 'permission' => 'generate selling report', 'service' => SellingReportService::class],
+            'product' => ['label' => 'Product Report', 'tab' => 'Product', 'description' => 'Quantity, revenue and profit per product.', 'permission' => 'generate product report', 'service' => ProductReportService::class],
+            'cashier' => ['label' => 'Cashier Report', 'tab' => 'Cashier', 'description' => 'Every transaction with its cashier and items.', 'permission' => 'generate cashier report', 'service' => CashierReportService::class],
+            'purchasing' => ['label' => 'Purchasing Report', 'tab' => 'Purchasing', 'description' => 'Stock purchased per supplier, at cost and selling price.', 'permission' => 'generate purchasing report', 'service' => PurchasingReportService::class],
         ];
     }
 
@@ -95,7 +95,10 @@ abstract class ReportScreen extends Screen
      */
     protected function dates(): array
     {
-        return ['start_date' => $this->startDate, 'end_date' => $this->endDate];
+        return [
+            'start_date' => $this->startDate,
+            'end_date' => $this->endDate,
+        ];
     }
 
     /**
@@ -112,9 +115,15 @@ abstract class ReportScreen extends Screen
     protected function validateDates(): void
     {
         $this->validate(
-            ['startDate' => ['required', 'date'], 'endDate' => ['required', 'date']],
+            [
+                'startDate' => ['required', 'date'],
+                'endDate' => ['required', 'date'],
+            ],
             [],
-            ['startDate' => __('Start date'), 'endDate' => __('End date')],
+            [
+                'startDate' => __('Start date'),
+                'endDate' => __('End date'),
+            ],
         );
     }
 

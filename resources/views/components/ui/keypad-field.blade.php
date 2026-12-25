@@ -4,7 +4,13 @@
   model: an assignable Alpine expression in the surrounding scope (a getter/setter works too).
   money: group the shown value (12.500) and prefix the currency. min: applied when the keypad closes empty.
 --}}
-@props(['model', 'label' => null, 'money' => false, 'min' => null, 'currency' => null])
+@props([
+    'model',
+    'label' => null,
+    'money' => false,
+    'min' => null,
+    'currency' => null,
+])
 @php
   $currency ??= $money ? \App\Models\Tenants\Setting::get('currency', 'IDR') : null;
 @endphp

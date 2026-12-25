@@ -21,10 +21,23 @@ function filterDraftLaneProducts(): array
 {
     $food = Category::factory()->create(['name' => 'Makanan']);
     $drink = Category::factory()->create(['name' => 'Minuman']);
-    Product::factory()->create(['name' => 'Nasi Uduk', 'category_id' => $food->id, 'is_non_stock' => false, 'stock' => 5]);
-    Product::factory()->create(['name' => 'Teh Manis', 'category_id' => $drink->id, 'is_non_stock' => false, 'stock' => 5]);
+    Product::factory()->create([
+        'name' => 'Nasi Uduk',
+        'category_id' => $food->id,
+        'is_non_stock' => false,
+        'stock' => 5,
+    ]);
+    Product::factory()->create([
+        'name' => 'Teh Manis',
+        'category_id' => $drink->id,
+        'is_non_stock' => false,
+        'stock' => 5,
+    ]);
 
-    return [$food, $drink];
+    return [
+        $food,
+        $drink,
+    ];
 }
 
 test('changing a field in the filter sheet does not filter until apply', function () {
@@ -54,7 +67,10 @@ test('a draft that is not applied is discarded and never reaches the list', func
         ->assertSet('filterDraft', ['category_id' => (string) $food->id])
         ->set('filterDraft.category_id', (string) $drink->id)
         ->set('filters.show', '1')
-        ->assertSet('filterDraft', ['category_id' => (string) $food->id, 'show' => '1'])
+        ->assertSet('filterDraft', [
+            'category_id' => (string) $food->id,
+            'show' => '1',
+        ])
         ->assertSee('Nasi Uduk')
         ->assertDontSee('Teh Manis')
         ->assertSeeHtml('$wire.filterDraft = { ...JSON.parse(JSON.stringify($wire.filters');
@@ -83,8 +99,18 @@ test('reset clears the draft and the active filters, a chip removes its filter a
 test('the draft starts from the filters in the URL and apply drops blank values', function () {
     Feature::activate(StockOpnameFeature::class);
     actingAs(User::firstOrFail());
-    StockOpname::create(['number' => 'SO-DRAFT-A', 'pic' => 'Owner', 'date' => now()->toDateString(), 'status' => StockOpnameStatus::pending]);
-    StockOpname::create(['number' => 'SO-DRAFT-B', 'pic' => 'Owner', 'date' => now()->toDateString(), 'status' => StockOpnameStatus::reviewing]);
+    StockOpname::create([
+        'number' => 'SO-DRAFT-A',
+        'pic' => 'Owner',
+        'date' => now()->toDateString(),
+        'status' => StockOpnameStatus::pending,
+    ]);
+    StockOpname::create([
+        'number' => 'SO-DRAFT-B',
+        'pic' => 'Owner',
+        'date' => now()->toDateString(),
+        'status' => StockOpnameStatus::reviewing,
+    ]);
 
     Livewire::withQueryParams(['f' => ['status' => StockOpnameStatus::reviewing]])
         ->test(StockOpnameIndex::class)

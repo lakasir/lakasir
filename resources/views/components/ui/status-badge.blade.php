@@ -4,7 +4,11 @@
   rejected, paid, paid_off, unpaid, active, inactive, expired, deleted, open, closed, non_stock. Unknown: gray.
   label: override the text; icon: false hides the icon.
 --}}
-@props(['status', 'label' => null, 'icon' => true])
+@props([
+    'status',
+    'label' => null,
+    'icon' => true,
+])
 @php
   $badge = \App\Livewire\App\Support\StatusBadge::class;
   $iconName = $icon ? $badge::icon($status) : null;

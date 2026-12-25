@@ -18,7 +18,11 @@
     <x-ui.filter-chips :chips="$this->filterChips()" />
   </x-ui.page>
   <x-ui.tabs wire:model.live="filters.trashed"
-    :options="['' => __('Active'), 'with' => __('With deleted'), 'only' => __('Only deleted')]" />
+    :options="[
+        '' => __('Active'),
+        'with' => __('With deleted'),
+        'only' => __('Only deleted'),
+    ]" />
 
   <div wire:loading.delay wire:target="search,filters,applyFilterDraft"><x-ui.skeleton variant="list" :count="4" /></div>
 

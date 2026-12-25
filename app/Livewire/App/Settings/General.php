@@ -19,7 +19,14 @@ class General extends Screen
     use StoresUploadedFile;
     use WithFileUploads;
 
-    public const FEATURES = ['supplier', 'purchasing', 'receivable', 'stock-opname', 'voucher', 'pos-v2'];
+    public const FEATURES = [
+        'supplier',
+        'purchasing',
+        'receivable',
+        'stock-opname',
+        'voucher',
+        'pos-v2',
+    ];
 
     protected string|array|null $permission = 'access general setting';
 
@@ -183,7 +190,10 @@ class General extends Screen
         ]);
 
         foreach ($this->setting as $key => $value) {
-            if (in_array($key, ['cash_drawer_enabled', 'shift_reminder_hours'], true) && ! $this->canManageCashDrawer()) {
+            if (in_array($key, [
+                'cash_drawer_enabled',
+                'shift_reminder_hours',
+            ], true) && ! $this->canManageCashDrawer()) {
                 continue;
             }
 

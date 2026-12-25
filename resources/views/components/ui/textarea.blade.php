@@ -1,5 +1,11 @@
 {{-- <x-ui.textarea wire:model="form.note" label="Note" rows="3" /> --}}
-@props(['label' => null, 'hint' => null, 'error' => null, 'required' => false, 'rows' => 3])
+@props([
+    'label' => null,
+    'hint' => null,
+    'error' => null,
+    'required' => false,
+    'rows' => 3,
+])
 @php
   $model = $attributes->wire('model')->value();
   $errorKey = $error ?? $model;

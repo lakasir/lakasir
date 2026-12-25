@@ -27,8 +27,15 @@ class SnapshotController extends Controller
         ];
 
         $body = $request->query('version') === $version
-            ? ['unchanged' => true, ...$meta]
-            : ['unchanged' => false, ...$snapshot->payload(), ...$meta];
+            ? [
+                'unchanged' => true,
+                ...$meta,
+            ]
+            : [
+                'unchanged' => false,
+                ...$snapshot->payload(),
+                ...$meta,
+            ];
 
         return response()->json($body)->header('Cache-Control', 'no-store, private');
     }

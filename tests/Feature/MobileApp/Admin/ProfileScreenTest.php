@@ -36,7 +36,10 @@ test('the profile saves name, locale, timezone, default shop and password', func
     Livewire::test(Edit::class)
         ->set('form.timezone', null)
         ->call('save')
-        ->assertHasErrors(['form.timezone', 'form.locale'])
+        ->assertHasErrors([
+            'form.timezone',
+            'form.locale',
+        ])
         ->set('form.name', 'Nama Baru')
         ->set('form.timezone', 'Asia/Jakarta')
         ->set('form.locale', 'id')
@@ -57,7 +60,10 @@ test('the profile saves name, locale, timezone, default shop and password', func
 test('the profile rejects a shop the user does not belong to and a taken email', function () {
     $user = adminLaneUser(['access general setting']);
     adminLaneUser([], 'taken@toko.test');
-    $foreign = Company::create(['name' => 'Asing', 'enabled' => true]);
+    $foreign = Company::create([
+        'name' => 'Asing',
+        'enabled' => true,
+    ]);
     actingAs($user);
 
     Livewire::test(Edit::class)
@@ -66,7 +72,10 @@ test('the profile rejects a shop the user does not belong to and a taken email',
         ->set('form.email', 'taken@toko.test')
         ->set('form.default_company_id', (string) $foreign->id)
         ->call('save')
-        ->assertHasErrors(['form.email', 'form.default_company_id']);
+        ->assertHasErrors([
+            'form.email',
+            'form.default_company_id',
+        ]);
 });
 
 test('the photo field follows the edit-profile feature', function () {

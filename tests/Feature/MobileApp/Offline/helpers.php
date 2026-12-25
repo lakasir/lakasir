@@ -27,7 +27,11 @@ function offlineLaneActingAs(?User $user = null): User
 
 function offlineLaneUser(array $permissions = ['create selling'], string $email = 'kasir-offline@toko.test'): User
 {
-    $user = User::create(['name' => 'Kasir Offline', 'email' => $email, 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => 'Kasir Offline',
+        'email' => $email,
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
 
     if ($permissions !== []) {

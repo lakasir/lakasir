@@ -2,7 +2,11 @@
   <x-ui.card :title="__('Today')"> ... <x-slot:footer>...</x-slot:footer></x-ui.card>
   padding=false for edge-to-edge content (a list inside a card). href makes the whole card a link.
 --}}
-@props(['title' => null, 'padding' => true, 'href' => null])
+@props([
+    'title' => null,
+    'padding' => true,
+    'href' => null,
+])
 @php
   $tag = $href ? 'a' : 'div';
 @endphp

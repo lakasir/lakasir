@@ -1,12 +1,14 @@
 import { createStore, readConfig } from './store.js'
-import { offlinePos } from './pos.js'
+import { appPos } from './pos.js'
+import { appCash } from './cash.js'
 
 /**
  * Offline support of the mobile app (/app), imported by resources/js/mobile.js.
  *
  * - Registers the /app/sw.js service worker (scope /app/) and tells it the session scope.
- * - Alpine.store('appOffline') (store.js) and Alpine.data('appOfflinePos') (pos.js).
- * - A Livewire request that fails on the network switches the POS screens to offline mode.
+ * - Alpine.store('appOffline') (store.js, the local cart and outbox), Alpine.data('appPos')
+ *   (pos.js, the cashier screens) and Alpine.data('appCash') (cash.js, cash in / out), the same in both modes.
+ * - A Livewire request that fails on the network switches the cashier to offline mode.
  * - The offline badge in the top bar (layout) reads Alpine.store('appOffline').
  *
  * Config: window.lakasirOffline, rendered by resources/views/mobile/offline/head.blade.php
@@ -41,8 +43,9 @@ const watchLivewire = (store) => {
   window.Livewire?.hook('request', ({ fail }) => {
     fail(({ status, content, preventDefault }) => {
       if (status === 503 && content === null) {
+        if (document.querySelector('[data-app-pos]')) preventDefault()
         store.goOffline('request')
-      } else if ([502, 503, 504].includes(status) && document.querySelector('[data-app-offline-pos]')) {
+      } else if ([502, 503, 504].includes(status) && document.querySelector('[data-app-pos]')) {
         preventDefault()
         store.goOffline('server')
       }
@@ -55,7 +58,8 @@ const boot = () => {
   if (!Alpine || !config?.scope || Alpine.store('appOffline')) return
 
   Alpine.store('appOffline', createStore(config))
-  Alpine.data('appOfflinePos', offlinePos)
+  Alpine.data('appPos', appPos)
+  Alpine.data('appCash', appCash)
 }
 
 if (config?.scope) {

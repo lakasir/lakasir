@@ -97,6 +97,9 @@ abstract class ListScreen extends Screen
      */
     public function yesNoOptions(): array
     {
-        return ['1' => __('Yes'), '0' => __('No')];
+        return [
+            '1' => __('Yes'),
+            '0' => __('No'),
+        ];
     }
 }

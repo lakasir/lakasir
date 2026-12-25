@@ -13,5 +13,12 @@
     "This item is no longer in the cart.": "This item is no longer in the cart.",
     "View receipt": "View receipt",
     "Vouchers are turned off for this store.": "Vouchers are turned off for this store.",
-    "Tap a product to add it.": "Tap a product to add it."
+    "Tap a product to add it.": "Tap a product to add it.",
+    ":count item": ":count item",
+    ":count items": ":count items",
+    "This needs a connection.": "This needs a connection.",
+    "Pages that need a connection are disabled.": "Pages that need a connection are disabled.",
+    "This sale is not on this device.": "This sale is not on this device.",
+    "This page needs a connection. The cashier keeps working on this device.": "This page needs a connection. The cashier keeps working on this device.",
+    "Open the cashier": "Open the cashier"
 }

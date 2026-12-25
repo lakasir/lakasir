@@ -38,7 +38,10 @@ class MobileAppFlaggedProbeScreen extends Screen
 }
 
 beforeEach(function () {
-    Route::middleware(['web', AuthenticateMobileApp::class.':web'])->group(function () {
+    Route::middleware([
+        'web',
+        AuthenticateMobileApp::class.':web',
+    ])->group(function () {
         Route::get('/app/__probe', MobileAppProbeScreen::class);
         Route::get('/app/__flagged-probe', MobileAppFlaggedProbeScreen::class);
     });

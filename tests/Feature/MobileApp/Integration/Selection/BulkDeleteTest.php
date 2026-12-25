@@ -30,15 +30,29 @@ require_once __DIR__.'/helpers.php';
 uses(RefreshDatabaseWithTenant::class);
 
 beforeEach(function () {
-    foreach ([MemberFeature::class, PaymentMethodFeature::class, PermissionFeature::class, RoleFeature::class, SupplierFeature::class, UserFeature::class, VoucherFeature::class] as $feature) {
+    foreach ([
+        MemberFeature::class,
+        PaymentMethodFeature::class,
+        PermissionFeature::class,
+        RoleFeature::class,
+        SupplierFeature::class,
+        UserFeature::class,
+        VoucherFeature::class,
+    ] as $feature) {
         Feature::activate($feature);
     }
 });
 
 test('roles are bulk deleted', function () {
     actingAs(selectionLaneOwner());
-    $a = Role::create(['name' => 'sel-a', 'guard_name' => 'web']);
-    $b = Role::create(['name' => 'sel-b', 'guard_name' => 'web']);
+    $a = Role::create([
+        'name' => 'sel-a',
+        'guard_name' => 'web',
+    ]);
+    $b = Role::create([
+        'name' => 'sel-b',
+        'guard_name' => 'web',
+    ]);
 
     Livewire::test(RoleIndex::class)
         ->call('toggleSelecting')
@@ -51,7 +65,10 @@ test('roles are bulk deleted', function () {
         ->assertSet('selecting', false)
         ->assertSet('selected', []);
 
-    expect(Role::whereKey([$a->id, $b->id])->count())->toBe(0);
+    expect(Role::whereKey([
+        $a->id,
+        $b->id,
+    ])->count())->toBe(0);
 });
 
 test('suppliers are bulk deleted', function () {
@@ -66,14 +83,26 @@ test('suppliers are bulk deleted', function () {
         ->call('deleteSelected')
         ->assertDispatched('app-toast', type: 'success');
 
-    expect(Supplier::whereKey([$a->id, $b->id])->count())->toBe(0)
-        ->and(Supplier::onlyTrashed()->whereKey([$a->id, $b->id])->count())->toBe(2);
+    expect(Supplier::whereKey([
+        $a->id,
+        $b->id,
+    ])->count())->toBe(0)
+        ->and(Supplier::onlyTrashed()->whereKey([
+            $a->id,
+            $b->id,
+        ])->count())->toBe(2);
 });
 
 test('payment methods are bulk deleted and the selection is hidden for only trashed', function () {
     actingAs(selectionLaneOwner());
-    $a = PaymentMethod::create(['name' => 'Sel Transfer A', 'is_cash' => false]);
-    $b = PaymentMethod::create(['name' => 'Sel Transfer B', 'is_cash' => false]);
+    $a = PaymentMethod::create([
+        'name' => 'Sel Transfer A',
+        'is_cash' => false,
+    ]);
+    $b = PaymentMethod::create([
+        'name' => 'Sel Transfer B',
+        'is_cash' => false,
+    ]);
 
     Livewire::test(PaymentMethodIndex::class)
         ->call('toggleSelecting')
@@ -86,13 +115,22 @@ test('payment methods are bulk deleted and the selection is hidden for only tras
         ->call('toggleSelecting')
         ->assertSet('selecting', false);
 
-    expect(PaymentMethod::onlyTrashed()->whereKey([$a->id, $b->id])->count())->toBe(2);
+    expect(PaymentMethod::onlyTrashed()->whereKey([
+        $a->id,
+        $b->id,
+    ])->count())->toBe(2);
 });
 
 test('vouchers are bulk deleted from the selection UI', function () {
     actingAs(selectionLaneOwner());
-    $a = Voucher::factory()->create(['name' => 'Sel Voucher A', 'code' => 'SELA']);
-    $b = Voucher::factory()->create(['name' => 'Sel Voucher B', 'code' => 'SELB']);
+    $a = Voucher::factory()->create([
+        'name' => 'Sel Voucher A',
+        'code' => 'SELA',
+    ]);
+    $b = Voucher::factory()->create([
+        'name' => 'Sel Voucher B',
+        'code' => 'SELB',
+    ]);
 
     Livewire::test(VoucherIndex::class)
         ->assertSeeHtml('data-test="vouchers-select"')
@@ -106,12 +144,18 @@ test('vouchers are bulk deleted from the selection UI', function () {
         ->call('toggleSelected', $b->id)
         ->call('deleteSelected');
 
-    expect(Voucher::whereKey([$a->id, $b->id])->count())->toBe(0);
+    expect(Voucher::whereKey([
+        $a->id,
+        $b->id,
+    ])->count())->toBe(0);
 });
 
 test('a member still used by a sale is skipped by bulk delete with a red toast', function () {
     actingAs(selectionLaneOwner());
-    $free = Member::create(['name' => 'Sel Free', 'code' => 'M-FREE']);
+    $free = Member::create([
+        'name' => 'Sel Free',
+        'code' => 'M-FREE',
+    ]);
     $used = selectionLaneMemberInUse('Sel Used');
 
     Livewire::test(MemberIndex::class)
@@ -148,13 +192,19 @@ test('users are bulk deleted by the owner', function () {
         ->call('deleteSelected')
         ->assertDispatched('app-toast', type: 'success');
 
-    expect(User::whereKey([$a->id, $b->id])->count())->toBe(0);
+    expect(User::whereKey([
+        $a->id,
+        $b->id,
+    ])->count())->toBe(0);
 });
 
 test('bulk delete skips the owner for a staff member allowed to delete users', function () {
     $other = selectionLaneStaff('sel-other@toko.test');
     $owner = selectionLaneOwner();
-    actingAs(selectionLaneStaff('sel-admin@toko.test', ['read user', 'delete user']));
+    actingAs(selectionLaneStaff('sel-admin@toko.test', [
+        'read user',
+        'delete user',
+    ]));
 
     Livewire::test(UserIndex::class)
         ->call('toggleSelecting')
@@ -169,7 +219,10 @@ test('bulk delete skips the owner for a staff member allowed to delete users', f
 
 test('selection mode is not offered without the delete permission', function () {
     actingAs(selectionLaneStaff('sel-reader@toko.test', ['read voucher']));
-    Voucher::factory()->create(['name' => 'Sel Voucher', 'code' => 'SELR']);
+    Voucher::factory()->create([
+        'name' => 'Sel Voucher',
+        'code' => 'SELR',
+    ]);
 
     Livewire::test(VoucherIndex::class)
         ->assertSee('Sel Voucher')

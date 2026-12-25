@@ -3,19 +3,24 @@
 namespace App\Http\Controllers\MobileApp\Offline;
 
 use App\Http\Controllers\Controller;
+use App\Livewire\App\Pos\Success;
 use Illuminate\Http\Response;
 
 /**
  * GET /app/sw.js: the service worker of the mobile app, scoped to /app/. Its precache
  * list is read from the Vite manifest (the mobile entries and their fonts), so a deploy
  * that changes the assets gets a new cache name and an unchanged build keeps its cache.
+ * The cashier pages, the cash in / out page (and one success page shell for any sale) are cached for offline use.
  * The /member worker (/serviceworker.js, scope /) is not touched.
  */
 class ServiceWorkerController extends Controller
 {
     public const SCOPE = '/app/';
 
-    private const ENTRIES = ['resources/js/mobile.js', 'resources/css/mobile.css'];
+    private const ENTRIES = [
+        'resources/js/mobile.js',
+        'resources/css/mobile.css',
+    ];
 
     public function __invoke(): Response
     {
@@ -32,15 +37,22 @@ class ServiceWorkerController extends Controller
         return response()
             ->view('mobile.offline.sw', [
                 'precache' => [...$shell, ...$assets],
-                'buildId' => substr(sha1(implode('|', [...$shell, ...$assets])), 0, 12),
+                'buildId' => substr(sha1(implode('|', [
+                    ...$shell,
+                    ...$assets,
+                ])), 0, 12),
                 'offlineUrl' => route('app.offline.page', absolute: false),
                 'posUrl' => route('app.pos', absolute: false),
                 'pageUrls' => [
                     route('app.pos', absolute: false),
                     route('app.pos.cart', absolute: false),
                     route('app.pos.payment', absolute: false),
+                    route('app.shift.movement', absolute: false),
                 ],
+                'successPrefix' => str(route('app.pos.success', ['record' => 'x'], absolute: false))->beforeLast('x')->toString(),
+                'successShell' => route('app.pos.success', ['record' => Success::SHELL], absolute: false),
                 'syncUrl' => route('app.offline.sync', absolute: false),
+                'cashUrl' => route('app.offline.cash-movements', absolute: false),
                 'logoutUrl' => route('app.logout', absolute: false),
                 'scope' => self::SCOPE,
             ])

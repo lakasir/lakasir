@@ -5,7 +5,11 @@
     <x-ui.textarea wire:model="data.header" :label="__('Header')" rows="4" />
     <x-ui.input wire:model="data.name" :label="__('Name')" required />
     <x-ui.select wire:model.live="data.driver" :label="__('Driver')"
-      :options="['usb' => 'USB', 'bluetooth' => 'Bluetooth (BLE)', 'browser' => __('Browser print dialog')]"
+      :options="[
+          'usb' => 'USB',
+          'bluetooth' => 'Bluetooth (BLE)',
+          'browser' => __('Browser print dialog'),
+      ]"
       :hint="__('Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser. Browser print dialog uses the printers of this device (Android print service, RawBT, desktop printers) and needs no printer here.')" />
     <x-ui.select wire:model="data.paperWidth" :label="__('Paper width')" :options="['58mm' => '58 mm', '80mm' => '80 mm']"
       :hint="__('Used by POS v2 receipts and shift reports, for the browser print dialog and for USB / Bluetooth.')" />

@@ -103,7 +103,10 @@ class Form extends FormScreen
     protected function persist(array $data, ?Model $record): Model
     {
         $user = $record ?? new User;
-        $user->fill(['name' => $data['name'], 'email' => $data['email']]);
+        $user->fill([
+            'name' => $data['name'],
+            'email' => $data['email'],
+        ]);
 
         if (filled($data['password'] ?? null)) {
             $user->password = Hash::make($data['password']);

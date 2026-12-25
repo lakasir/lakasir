@@ -31,7 +31,10 @@ test('tables are forbidden without read table', function () {
 
 test('editing a table needs update table', function () {
     $table = Table::create(['number' => 'C3']);
-    actingAs(adminLaneUser(['read table', 'create table']));
+    actingAs(adminLaneUser([
+        'read table',
+        'create table',
+    ]));
 
     get(route('app.tables.create'))->assertOk();
     get(route('app.tables.edit', ['record' => $table->id]))->assertForbidden();

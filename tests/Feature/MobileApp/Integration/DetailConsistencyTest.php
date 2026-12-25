@@ -135,7 +135,11 @@ test('the stock opname item sheet picks the product with the product picker and 
     actingAs(purchasingLaneOwner());
     $opname = consistencyLaneOpname();
     $opname->update(['user_id' => User::firstOrFail()->id]);
-    $product = purchasingLaneProduct(['name' => 'Kopi Picker', 'sku' => 'KOPI-PICK', 'stock' => 9]);
+    $product = purchasingLaneProduct([
+        'name' => 'Kopi Picker',
+        'sku' => 'KOPI-PICK',
+        'stock' => 9,
+    ]);
 
     $component = Livewire::test(StockOpnameShow::class, ['record' => $opname->id])
         ->call('openItemSheet')
@@ -144,7 +148,10 @@ test('the stock opname item sheet picks the product with the product picker and 
 
     $options = $component->instance()->searchProducts('KOPI-PICK');
     expect($options)->toHaveCount(1)
-        ->and($options[0])->toMatchArray(['value' => $product->id, 'label' => 'Kopi Picker'])
+        ->and($options[0])->toMatchArray([
+            'value' => $product->id,
+            'label' => 'Kopi Picker',
+        ])
         ->and($options[0]['description'])->toContain('KOPI-PICK')->toContain(price_format((float) $product->selling_price));
 
     $component->set('itemForm.product_id', $product->id)

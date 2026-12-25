@@ -34,7 +34,13 @@ class Show extends Screen
     use SearchesProducts;
     use WithFileUploads;
 
-    public const ADJUSTMENT_TYPES = ['broken', 'lost', 'expired', 'manual_input', 'match'];
+    public const ADJUSTMENT_TYPES = [
+        'broken',
+        'lost',
+        'expired',
+        'manual_input',
+        'match',
+    ];
 
     protected string|array|null $permission = 'read stock opname';
 
@@ -204,7 +210,10 @@ class Show extends Screen
         $item->save();
 
         unset($this->items);
-        $this->toast(__(':product counted: :qty', ['product' => $product->name, 'qty' => (float) $actualStock]));
+        $this->toast(__(':product counted: :qty', [
+            'product' => $product->name,
+            'qty' => (float) $actualStock,
+        ]));
     }
 
     public function openItemSheet(?int $itemId = null): void

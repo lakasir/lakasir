@@ -65,13 +65,19 @@ beforeEach(function () {
     rangeLaneSale('SELL-LAST', '2026-03-10 10:00:00', $this->product);
     rangeLaneSale('SELL-AFTER', '2026-03-10 18:00:00', $this->product);
 
-    $this->range = ['start_date' => '2026-03-08', 'end_date' => '2026-03-10'];
+    $this->range = [
+        'start_date' => '2026-03-08',
+        'end_date' => '2026-03-10',
+    ];
 });
 
 test('the selling report includes the first and the last day of the window in the shop time zone', function () {
     $report = app(SellingReportService::class)->generate($this->range);
 
-    expect(array_column($report['reports'], 'code'))->toEqualCanonicalizing(['SELL-FIRST', 'SELL-LAST'])
+    expect(array_column($report['reports'], 'code'))->toEqualCanonicalizing([
+        'SELL-FIRST',
+        'SELL-LAST',
+    ])
         ->and($report['header']['start_date'])->toBe('08 March 2026')
         ->and($report['header']['end_date'])->toBe('10 March 2026');
 });
@@ -79,7 +85,10 @@ test('the selling report includes the first and the last day of the window in th
 test('the cashier report includes the first and the last day of the window in the shop time zone', function () {
     $report = app(CashierReportService::class)->generate($this->range);
 
-    expect(array_column($report['reports'], 'number'))->toEqualCanonicalizing(['SELL-FIRST', 'SELL-LAST'])
+    expect(array_column($report['reports'], 'number'))->toEqualCanonicalizing([
+        'SELL-FIRST',
+        'SELL-LAST',
+    ])
         ->and($report['header']['start_date'])->toBe('08 March 2026')
         ->and($report['header']['end_date'])->toBe('10 March 2026');
 });
@@ -93,9 +102,21 @@ test('the product report counts the whole window and shows its real end date', f
 });
 
 test('the purchasing report includes purchases on the last day and shows its real end date', function () {
-    $supplier = Supplier::create(['name' => 'Toko Beras', 'phone_number' => '081111111111']);
-    foreach (['2026-03-07' => 'before', '2026-03-08' => 'first', '2026-03-10' => 'last', '2026-03-11' => 'after'] as $date => $label) {
-        purchasingLanePurchasing(['supplier' => $supplier, 'date' => $date, 'number' => 'PO-'.$label]);
+    $supplier = Supplier::create([
+        'name' => 'Toko Beras',
+        'phone_number' => '081111111111',
+    ]);
+    foreach ([
+        '2026-03-07' => 'before',
+        '2026-03-08' => 'first',
+        '2026-03-10' => 'last',
+        '2026-03-11' => 'after',
+    ] as $date => $label) {
+        purchasingLanePurchasing([
+            'supplier' => $supplier,
+            'date' => $date,
+            'number' => 'PO-'.$label,
+        ]);
     }
 
     $report = app(PurchasingReportService::class)->generate($this->range);

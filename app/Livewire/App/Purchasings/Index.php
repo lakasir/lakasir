@@ -25,7 +25,10 @@ class Index extends ListScreen
     protected function query(): Builder
     {
         return Purchasing::query()
-            ->with(['supplier', 'paymentMethod'])
+            ->with([
+                'supplier',
+                'paymentMethod',
+            ])
             ->withCount('stocks')
             ->latest('created_at')
             ->latest('id');
@@ -33,7 +36,11 @@ class Index extends ListScreen
 
     protected function searchColumns(): array
     {
-        return ['number', 'supplier.name', 'paymentMethod.name'];
+        return [
+            'number',
+            'supplier.name',
+            'paymentMethod.name',
+        ];
     }
 
     protected function applyFilters(Builder $query, array $filters): Builder
@@ -81,7 +88,10 @@ class Index extends ListScreen
      */
     public function paymentStatuses(): array
     {
-        return ['0' => __('Unpaid'), '1' => __('Paid')];
+        return [
+            '0' => __('Unpaid'),
+            '1' => __('Paid'),
+        ];
     }
 
     /**

@@ -60,7 +60,10 @@ class OfflineSync
                 return $this->refused('held', 409, $errors, __('Open a shift to send this sale.'));
             }
 
-            if (array_diff(array_keys($errors), ['expected_total', 'payed_money']) !== []) {
+            if (array_diff(array_keys($errors), [
+                'expected_total',
+                'payed_money',
+            ]) !== []) {
                 return $this->refused('rejected', 422, $errors);
             }
 
@@ -81,8 +84,9 @@ class OfflineSync
     }
 
     /**
-     * Only the fields an offline sale can carry. Voucher, friend price, delivery channel
-     * and credit are online-only, so they are forced off whatever the till sent.
+     * Only the fields an offline sale can carry. Voucher, friend price and credit are
+     * online-only, so they are forced off whatever the till sent. The sales channel is kept;
+     * SellingService checks its payment method and computes its fee from the shop settings.
      *
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
@@ -113,12 +117,15 @@ class OfflineSync
             'voucher' => null,
             'note' => $note !== '' ? mb_substr($note, 0, 255) : null,
             'friend_price' => false,
-            'channel' => SalesChannel::Direct->value,
+            'channel' => (SalesChannel::tryFrom((string) ($input['channel'] ?? '')) ?? SalesChannel::Direct)->value,
             'payment_method_id' => $input['payment_method_id'] ?? null,
             'payed_money' => (float) ($input['payed_money'] ?? 0),
             'expected_total' => isset($input['expected_total']) && is_numeric($input['expected_total']) ? (float) $input['expected_total'] : null,
             'date' => $this->soldAt($soldAt),
-        ], fn ($value, $key) => $value !== null || in_array($key, ['voucher', 'payment_method_id'], true), ARRAY_FILTER_USE_BOTH);
+        ], fn ($value, $key) => $value !== null || in_array($key, [
+            'voucher',
+            'payment_method_id',
+        ], true), ARRAY_FILTER_USE_BOTH);
     }
 
     /**
@@ -141,10 +148,19 @@ class OfflineSync
 
         $differences = [];
         if ($offlineTotal !== null && abs((float) $offlineTotal - $due) > 0.009) {
-            $differences[] = ['type' => 'total_changed', 'offline' => (float) $offlineTotal, 'server' => $due];
+            $differences[] = [
+                'type' => 'total_changed',
+                'offline' => (float) $offlineTotal,
+                'server' => $due,
+            ];
         }
         if ($isCash && $received + 0.0001 < $due) {
-            $differences[] = ['type' => 'cash_short', 'received' => $received, 'recorded' => $due, 'short' => $due - $received];
+            $differences[] = [
+                'type' => 'cash_short',
+                'received' => $received,
+                'recorded' => $due,
+                'short' => $due - $received,
+            ];
         }
 
         try {
@@ -164,7 +180,11 @@ class OfflineSync
         $selling = $this->sellings->checkout($input, $reference);
 
         if ($shiftId !== null && $selling->cash_drawer_id !== null && (int) $selling->cash_drawer_id !== $shiftId) {
-            $differences[] = ['type' => 'shift_changed', 'offline' => $shiftId, 'server' => (int) $selling->cash_drawer_id];
+            $differences[] = [
+                'type' => 'shift_changed',
+                'offline' => $shiftId,
+                'server' => (int) $selling->cash_drawer_id,
+            ];
         }
 
         $this->clearServerCart($serverCartIds);

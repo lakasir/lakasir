@@ -38,8 +38,16 @@ function adminLaneVoucher(array $attributes = []): Voucher
 
 test('the voucher list renders, searches and filters expired', function () {
     actingAs(adminLaneOwner());
-    adminLaneVoucher(['name' => 'Promo Natal', 'code' => 'XMAS']);
-    adminLaneVoucher(['name' => 'Promo Lama', 'code' => 'OLD', 'start_date' => '2025-01-01', 'expired' => '2025-02-01']);
+    adminLaneVoucher([
+        'name' => 'Promo Natal',
+        'code' => 'XMAS',
+    ]);
+    adminLaneVoucher([
+        'name' => 'Promo Lama',
+        'code' => 'OLD',
+        'start_date' => '2025-01-01',
+        'expired' => '2025-02-01',
+    ]);
 
     get(route('app.vouchers.index'))->assertOk()->assertSee('Promo Natal')->assertSee('Promo Lama');
 
@@ -83,7 +91,11 @@ test('a voucher is created with the Filament rules', function () {
         ->set('form.expired', '2026-12-01')
         ->set('form.minimal_buying', 50000)
         ->call('save')
-        ->assertHasErrors(['form.code', 'form.nominal', 'form.expired'])
+        ->assertHasErrors([
+            'form.code',
+            'form.nominal',
+            'form.expired',
+        ])
         ->set('form.code', 'HEMAT')
         ->set('form.nominal', 15)
         ->set('form.expired', '2026-12-31')
@@ -126,12 +138,30 @@ test('deleting a voucher needs delete voucher', function () {
 
 test('the voucher detail lists the sales that used the voucher in this shop', function () {
     actingAs(adminLaneOwner());
-    $voucher = adminLaneVoucher(['name' => 'Promo Natal', 'code' => 'XMAS']);
-    $used = salesLaneSelling(['code' => 'SELLXMAS1', 'voucher' => 'XMAS', 'discount_price' => 5000]);
-    salesLaneSelling(['code' => 'SELLOTHERVOUCHER', 'voucher' => 'OTHER', 'discount_price' => 3000]);
+    $voucher = adminLaneVoucher([
+        'name' => 'Promo Natal',
+        'code' => 'XMAS',
+    ]);
+    $used = salesLaneSelling([
+        'code' => 'SELLXMAS1',
+        'voucher' => 'XMAS',
+        'discount_price' => 5000,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLOTHERVOUCHER',
+        'voucher' => 'OTHER',
+        'discount_price' => 3000,
+    ]);
     salesLaneSelling(['code' => 'SELLNOVOUCHER']);
-    $branch = Company::create(['name' => 'Cabang Voucher', 'enabled' => true]);
-    salesLaneSelling(['code' => 'SELLBRANCHXMAS', 'voucher' => 'XMAS', 'company_id' => $branch->id]);
+    $branch = Company::create([
+        'name' => 'Cabang Voucher',
+        'enabled' => true,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLBRANCHXMAS',
+        'voucher' => 'XMAS',
+        'company_id' => $branch->id,
+    ]);
 
     get(route('app.vouchers.show', ['record' => $voucher->id]))
         ->assertOk()
@@ -144,14 +174,21 @@ test('the voucher detail lists the sales that used the voucher in this shop', fu
         ->assertDontSee('SELLBRANCHXMAS');
 
     Livewire::test(Show::class, ['record' => $voucher->id])
-        ->assertSet('sellingSummary', ['count' => 1, 'total' => 45000.0, 'discount' => 5000.0])
+        ->assertSet('sellingSummary', [
+            'count' => 1,
+            'total' => 45000.0,
+            'discount' => 5000.0,
+        ])
         ->set('sellingSearch', 'NOPE')
         ->assertDontSee('SELLXMAS1');
 });
 
 test('the voucher sales need read selling', function () {
     $voucher = adminLaneVoucher();
-    salesLaneSelling(['code' => 'SELLHIDDEN', 'voucher' => 'DISC10']);
+    salesLaneSelling([
+        'code' => 'SELLHIDDEN',
+        'voucher' => 'DISC10',
+    ]);
     actingAs(adminLaneUser(['read voucher']));
 
     get(route('app.vouchers.show', ['record' => $voucher->id]))

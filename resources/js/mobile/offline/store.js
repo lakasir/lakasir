@@ -1,17 +1,27 @@
 import { OfflineDb, meta } from './db.js'
-import { calculate, issues, unitOf, uuid } from './calc.js'
+import { calculate, channelFeeOf, channelOf, issues, unitOf, uuid } from './calc.js'
 
 /**
- * The offline till state, registered as Alpine.store('appOffline').
+ * The cashier state, registered as Alpine.store('appOffline'). The cashier screens render from it
+ * in both modes (resources/views/livewire/app/pos, Alpine.data('appPos') in pos.js).
  *
  * - Snapshot: GET config.urls.snapshot?version=… on start, on 'online', every 5 minutes
- *   and after a sync; kept in IndexedDB (kv + products).
- * - Offline mode (active): set when the network goes away or a Livewire request fails;
- *   the POS screens then show the Alpine till (resources/views/mobile/offline/pos.blade.php).
- * - Cart: the offline cart, seeded from the server cart when offline mode starts.
- * - Outbox: queued sales with a client reference, replayed one by one to
- *   config.urls.sync (OfflineSync on the server). Statuses: pending, syncing, synced,
- *   held (shift closed, retried on every sync), rejected (waits for the cashier).
+ *   and after a sale; kept in IndexedDB (kv + products). The QRIS images of its payment methods
+ *   are handed to the service worker to keep for offline (message 'qris').
+ * - Cart: the local cart (lines + order) in IndexedDB. The server cart of the cashier is moved
+ *   into it once (migrateServerCart) and then deleted on the server.
+ * - Offline mode (active): set when the network goes away or a Livewire request fails; cleared
+ *   when the ping answers again. Online-only order fields (voucher, friend price) are dropped
+ *   when it starts. Sales channels and their fees come from the snapshot and work offline.
+ * - Checkout: online, POST config.urls.checkout (PosCheckout, refused when the total changed);
+ *   offline or when that request fails on the network, the sale goes to the outbox.
+ * - Outbox: sales and cash movements (kind 'cash') with a client reference, replayed one by one,
+ *   oldest first, to config.urls.sync (OfflineSync) or config.urls.cashMovements (OfflineCashMovements).
+ *   Statuses: pending, syncing, synced, held (shift closed, retried on every sync; sales only), rejected
+ *   (waits for the cashier). Online sales and movements are kept there as synced for 3 days; the outbox
+ *   sheet lists only the unsent ones (unsentEntries) and counts what was sent today (sentToday).
+ * - Till: expected cash of the open shift = the snapshot's till + this device's cash sales and
+ *   movements the server does not have yet (matched by client reference).
  */
 export const CONFIG_KEY = 'lakasir.app.offline'
 export const SYNC_TAG = 'app-offline-outbox'
@@ -40,12 +50,16 @@ export const readConfig = () => {
 
 const index = { byId: new Map(), byCode: new Map(), pendingStock: new Map() }
 
+const emptyOrder = () => ({ member_id: null, table_id: null, discount_price: 0, note: '', voucher: null, friend: null, channel: 'direct' })
+
 const emptyCart = () => ({
   lines: [],
-  order: { member_id: null, table_id: null, discount_price: 0, note: '' },
+  order: emptyOrder(),
   server_cart_ids: [],
   dropped: [],
 })
+
+const normalizeCart = (cart) => ({ ...emptyCart(), ...(cart || {}), order: { ...emptyOrder(), ...(cart?.order || {}) } })
 
 const isNetworkError = (error) => error instanceof TypeError || error?.name === 'AbortError'
 
@@ -71,12 +85,13 @@ export const createStore = (config) => ({
   categories: [],
   products: [],
   paymentMethods: [],
+  channels: [],
   members: [],
   tables: [],
   vouchers: [],
   outbox: [],
   cart: emptyCart(),
-  serverCart: null,
+  migratedIds: [],
   syncing: false,
   refreshing: false,
   authNeeded: false,
@@ -100,11 +115,24 @@ export const createStore = (config) => ({
   },
 
   get unsent () {
-    return this.outbox.filter((sale) => OPEN_STATUSES.includes(sale.status)).length
+    return this.unsentEntries.length
+  },
+
+  get unsentEntries () {
+    return this.outbox.filter((entry) => OPEN_STATUSES.includes(entry.status))
+  },
+
+  get sentToday () {
+    const today = new Date().toDateString()
+    return this.outbox.filter((entry) => entry.status === 'synced' && new Date(entry.synced_at || entry.created_at).toDateString() === today).length
   },
 
   get canSell () {
     return this.hasData && this.shift.open !== false
+  },
+
+  get serverReady () {
+    return !this.active && this.online && !!this.config.authenticated
   },
 
   product (id) {
@@ -128,6 +156,7 @@ export const createStore = (config) => ({
         scope: this.config.scope,
         dbName: this.db.name,
         syncUrl: this.config.urls.sync,
+        cashUrl: this.config.urls.cashMovements,
         csrf: this.csrf,
         updatedAt: new Date().toISOString(),
       }).catch(() => {})
@@ -153,7 +182,7 @@ export const createStore = (config) => ({
     }, REFRESH_EVERY)
 
     setInterval(() => {
-      if (this.active || !this.online) this.probe().then((up) => up && this.sync())
+      if (this.active || !this.online) this.cameOnline()
     }, 20000)
   },
 
@@ -161,7 +190,9 @@ export const createStore = (config) => ({
     const snapshot = await this.db.getValue('snapshot')
     const products = await this.db.all('products')
     this.applySnapshot(snapshot, products)
-    this.cart = { ...emptyCart(), ...(await this.db.getValue('cart', emptyCart())) }
+    if (snapshot) this.keepQrisImages(false)
+    this.cart = normalizeCart(await this.db.getValue('cart', emptyCart()))
+    this.migratedIds = await this.db.getValue('migrated_ids', [])
     await this.loadOutbox()
   },
 
@@ -177,6 +208,7 @@ export const createStore = (config) => ({
     this.shift = snapshot.shift || this.shift
     this.categories = snapshot.categories || []
     this.paymentMethods = snapshot.payment_methods || []
+    this.channels = snapshot.channels || []
     this.members = snapshot.members || []
     this.tables = snapshot.tables || []
     this.vouchers = snapshot.vouchers || []
@@ -215,6 +247,142 @@ export const createStore = (config) => ({
     })
   },
 
+  isCash (entry) {
+    return entry?.kind === 'cash'
+  },
+
+  urlFor (entry) {
+    return this.isCash(entry) ? this.config.urls.cashMovements : this.config.urls.sync
+  },
+
+  get movements () {
+    const shift = this.shift
+    if (!shift?.id) return []
+    const stored = (shift.movements || []).map((m) => ({ ...m, key: 'server-' + m.id, status: null }))
+    const known = new Set(stored.map((m) => m.client_reference).filter(Boolean))
+    const local = this.outbox
+      .filter((entry) => this.isCash(entry) && Number(entry.payload.shift_id) === Number(shift.id) && !known.has(entry.client_reference))
+      .map((entry) => ({ ...entry.payload, key: entry.client_reference, status: entry.status }))
+
+    return [...stored, ...local].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+  },
+
+  get till () {
+    const shift = this.shift
+    const base = shift?.id ? shift.till : null
+    if (!base) return null
+
+    const known = new Set([...(base.sales || []), ...(shift.movements || []).map((m) => m.client_reference).filter(Boolean)])
+    const unsent = { count: 0, cash_sales: 0, cash_in: 0, cash_out: 0 }
+
+    this.outbox
+      .filter((entry) => Number(entry.payload?.shift_id) === Number(shift.id) && !known.has(entry.client_reference))
+      .forEach((entry) => {
+        if (this.isCash(entry)) {
+          unsent.count++
+          unsent[entry.payload.type === 'out' ? 'cash_out' : 'cash_in'] += Number(entry.payload.amount || 0)
+          return
+        }
+        if (!entry.local?.is_cash || this.channel(entry.payload.input?.channel)?.delivery) return
+        const stored = entry.result?.selling
+        const received = stored
+          ? Number(stored.payed_money || 0) - Number(stored.money_changes || 0)
+          : Number(entry.local.totals?.payed_money || 0) - Number(entry.local.totals?.money_changes || 0)
+        unsent.count++
+        unsent.cash_sales += received
+      })
+
+    const cashSales = Number(base.cash_sales || 0) + unsent.cash_sales
+    const cashIn = Number(base.cash_in || 0) + unsent.cash_in
+    const cashOut = Number(base.cash_out || 0) + unsent.cash_out
+
+    return {
+      opening_cash: Number(base.opening_cash || 0),
+      cash_sales: cashSales,
+      cash_in: cashIn,
+      cash_out: cashOut,
+      expected_cash: Number(base.opening_cash || 0) + cashSales + cashIn - cashOut,
+      unsent,
+    }
+  },
+
+  /**
+   * Cash put in or taken out of the open shift. Online it is sent now (POST config.urls.cashMovements);
+   * offline, or when that request fails on the network, it waits in the outbox like a sale.
+   * Returns {record} (stored or queued) or {refused: message} (nothing kept).
+   */
+  async moveCash (type, amount, reason) {
+    amount = Number(amount || 0)
+    reason = String(reason || '').trim().slice(0, 255)
+    if (!this.shift?.id) return { refused: this.t('No shift is open. Opening a shift needs a connection.') }
+    if (!(amount > 0) || reason === '') return { refused: this.t('Enter an amount and a reason.') }
+
+    const reference = uuid()
+    const createdAt = new Date().toISOString()
+    const record = {
+      client_reference: reference,
+      kind: 'cash',
+      created_at: createdAt,
+      status: 'pending',
+      attempts: 0,
+      payload: { client_reference: reference, type: type === 'in' ? 'in' : 'out', amount, reason, created_at: createdAt, shift_id: this.shift.id },
+      local: { number: 'CASH-' + reference.slice(0, 8).toUpperCase(), cashier: this.cashier.name || '' },
+      result: null,
+    }
+
+    if (!this.serverReady) {
+      await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+      await this.loadOutbox()
+      this.requestBackgroundSync()
+      return { record }
+    }
+
+    record.status = 'syncing'
+    record.last_attempt_at = createdAt
+    await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+    await this.loadOutbox()
+
+    let response
+    try {
+      response = await fetch(this.config.urls.cashMovements, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': this.csrf || '' },
+        body: JSON.stringify(record.payload),
+        signal: timeout(30000),
+      })
+    } catch (error) {
+      record.status = 'pending'
+      await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+      await this.loadOutbox()
+      this.goOffline('request')
+      this.requestBackgroundSync()
+      return { record }
+    }
+
+    const body = await response.json().catch(() => null)
+
+    if (response.status === 200 || response.status === 201) {
+      record.status = 'synced'
+      record.synced_at = new Date().toISOString()
+      record.result = body
+      await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+      await this.loadOutbox()
+      this.refresh()
+      return { record }
+    }
+
+    await this.db.delete('outbox', reference)
+    await this.loadOutbox()
+
+    if (response.status === 401 || response.status === 419) {
+      this.authNeeded = true
+      return { refused: this.t('Sign in again to send the unsent sales.') }
+    }
+
+    return { refused: body?.message || this.t('The cash movement was not accepted') }
+  },
+
   async refresh () {
     if (!this.config.authenticated || this.refreshing) return
 
@@ -232,7 +400,7 @@ export const createStore = (config) => ({
       const body = await response.json()
       this.online = true
       this.csrf = body.csrf_token || this.csrf
-      await meta.put({ key: 'current', scope: this.config.scope, dbName: this.db.name, syncUrl: this.config.urls.sync, csrf: this.csrf, updatedAt: new Date().toISOString() }).catch(() => {})
+      await meta.put({ key: 'current', scope: this.config.scope, dbName: this.db.name, syncUrl: this.config.urls.sync, cashUrl: this.config.urls.cashMovements, csrf: this.csrf, updatedAt: new Date().toISOString() }).catch(() => {})
 
       if (body.unchanged) {
         const snapshot = await this.db.getValue('snapshot')
@@ -246,8 +414,9 @@ export const createStore = (config) => ({
         await this.db.replaceProducts(products || [])
         await this.db.setValue('snapshot', snapshot)
         this.applySnapshot(snapshot, products || [])
+        this.keepQrisImages(true)
       }
-      if (!this.active) this.rememberServerCart(body.cart)
+      if (!this.active) await this.migrateServerCart(body.cart)
     } catch (error) {
       if (isNetworkError(error)) this.online = false
     } finally {
@@ -255,8 +424,67 @@ export const createStore = (config) => ({
     }
   },
 
-  rememberServerCart (cart) {
-    if (cart && Array.isArray(cart.lines)) this.serverCart = cart
+  async migrateServerCart (server) {
+    if (!server || !Array.isArray(server.lines) || server.lines.length === 0) return
+
+    const done = new Set(this.migratedIds || [])
+    const fresh = server.lines.filter((line) => !done.has(line.id))
+    const lines = fresh.filter((line) => this.product(line.product_id))
+
+    if (lines.length > 0) {
+      const order = server.order || {}
+      const wasEmpty = this.cart.lines.length === 0
+      for (const line of lines.slice().reverse()) {
+        const unitId = line.price_unit_id ? Number(line.price_unit_id) : null
+        const key = Number(line.product_id) + ':' + (unitId || '')
+        const existing = this.cart.lines.find((l) => l.key === key)
+        if (existing) {
+          existing.qty += Number(line.qty)
+        } else {
+          this.cart.lines.unshift({
+            key,
+            product_id: Number(line.product_id),
+            price_unit_id: unitId,
+            qty: Number(line.qty),
+            discount_price: this.settings.features?.discount ? Number(line.discount_price || 0) : 0,
+            note: line.note || '',
+          })
+        }
+      }
+      if (wasEmpty) {
+        const voucher = order.voucher ? (this.vouchers.find((v) => String(v.code) === String(order.voucher)) || null) : null
+        this.cart.order = {
+          ...emptyOrder(),
+          member_id: this.settings.features?.members ? (order.member_id || null) : null,
+          table_id: order.table_id || null,
+          discount_price: this.settings.features?.discount && !order.voucher ? Number(order.discount_price || 0) : 0,
+          note: order.note || '',
+          voucher: voucher ? { code: voucher.code, type: voucher.type, nominal: voucher.nominal, minimal_buying: voucher.minimal_buying } : null,
+          friend: order.friend_price && Number(order.custom_total) > 0 ? { total: Number(order.custom_total), reason: order.friend_reason || '' } : null,
+          channel: order.channel || 'direct',
+        }
+      }
+      await this.saveCart()
+    }
+
+    const ids = fresh.map((line) => Number(line.id))
+    const migrated = [...done, ...ids].slice(-500)
+    this.migratedIds = migrated
+    await this.db.setValue('migrated_ids', [...migrated])
+    await this.forgetServerCart(ids)
+  },
+
+  async forgetServerCart (ids) {
+    if (!ids.length || !this.config.urls.cartForget) return
+    try {
+      await fetch(this.config.urls.cartForget, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': this.csrf || '' },
+        body: JSON.stringify({ ids }),
+        signal: timeout(15000),
+      })
+    } catch (error) {}
   },
 
   async probe () {
@@ -282,13 +510,30 @@ export const createStore = (config) => ({
     this.reason = reason
     this.active = true
     document.documentElement.classList.add('app-offline-mode')
-    this.seedFromServerCart()
+    this.dropOnlineOnly()
     window.dispatchEvent(new CustomEvent('app-offline-mode', { detail: { active: true, reason } }))
   },
 
+  async dropOnlineOnly () {
+    const order = this.cart.order
+    const dropped = []
+    if (order.voucher) dropped.push('voucher')
+    if (order.friend) dropped.push('friend_price')
+    if (dropped.length === 0) return
+
+    this.cart.order = { ...order, voucher: null, friend: null }
+    this.cart.dropped = [...new Set([...(this.cart.dropped || []), ...dropped])]
+    await this.saveCart()
+  },
+
   async cameOnline () {
+    if (this.config.standalone || !this.config.authenticated) {
+      await this.probe()
+      return
+    }
     if (await this.probe()) {
       await this.refresh()
+      if (this.online) this.leaveOfflineMode()
       await this.sync()
     }
   },
@@ -297,52 +542,6 @@ export const createStore = (config) => ({
     this.active = false
     document.documentElement.classList.remove('app-offline-mode')
     window.dispatchEvent(new CustomEvent('app-offline-mode', { detail: { active: false } }))
-  },
-
-  serverCartFromPage () {
-    const el = [...document.querySelectorAll('script[data-app-offline-cart]')].pop()
-    if (!el) return this.serverCart || null
-
-    try {
-      return JSON.parse(el.textContent || 'null')
-    } catch (e) {
-      return this.serverCart || null
-    }
-  },
-
-  async seedFromServerCart () {
-    const server = this.serverCartFromPage()
-    if (!server || !Array.isArray(server.lines) || server.lines.length === 0 || this.cart.lines.length > 0) return
-
-    const known = new Set(this.outbox.flatMap((sale) => sale.payload?.server_cart_ids || []))
-    const lines = server.lines.filter((line) => !known.has(line.id) && this.product(line.product_id))
-    if (lines.length === 0) return
-
-    const order = server.order || {}
-    const dropped = []
-    if (order.voucher) dropped.push('voucher')
-    if (order.friend_price) dropped.push('friend_price')
-    if (order.channel && order.channel !== 'direct') dropped.push('channel')
-
-    this.cart = {
-      lines: lines.map((line) => ({
-        key: line.product_id + ':' + (line.price_unit_id || ''),
-        product_id: Number(line.product_id),
-        price_unit_id: line.price_unit_id ? Number(line.price_unit_id) : null,
-        qty: Number(line.qty),
-        discount_price: this.settings.features?.discount ? Number(line.discount_price || 0) : 0,
-        note: line.note || '',
-      })).reverse(),
-      order: {
-        member_id: this.settings.features?.members ? (order.member_id || null) : null,
-        table_id: order.table_id || null,
-        discount_price: this.settings.features?.discount && !order.voucher ? Number(order.discount_price || 0) : 0,
-        note: order.note || '',
-      },
-      server_cart_ids: lines.map((line) => line.id),
-      dropped,
-    }
-    await this.saveCart()
   },
 
   async saveCart () {
@@ -445,40 +644,75 @@ export const createStore = (config) => ({
   async setOrder (changes) {
     this.cart.order = { ...this.cart.order, ...changes }
     if (!this.settings.features?.discount) this.cart.order.discount_price = 0
+    if ('discount_price' in changes && Number(changes.discount_price) > 0) this.cart.order.voucher = null
+    if ('voucher' in changes && changes.voucher) this.cart.order.discount_price = 0
     await this.saveCart()
   },
 
-  checkoutInput (payment = {}) {
-    const note = String(this.cart.order.note || '').trim()
+  channel (value) {
+    return channelOf(this.channels, value)
+  },
 
-    return {
+  methodsFor (channel) {
+    if (!channel || channel === 'direct') return this.paymentMethods
+    return this.channel(channel)?.methods || []
+  },
+
+  qrisImages () {
+    const methods = [...this.paymentMethods, ...this.channels.flatMap((c) => c.methods || [])]
+    return [...new Set(methods.filter((m) => m.type === 'qr' && m.qris_image_url).map((m) => m.qris_image_url))]
+  },
+
+  keepQrisImages (refresh) {
+    const urls = this.qrisImages()
+    navigator.serviceWorker?.ready
+      .then((registration) => registration.active?.postMessage({ type: 'qris', urls, refresh }))
+      .catch(() => {})
+  },
+
+  extras (credit = false) {
+    return { voucher: this.cart.order.voucher, fee: channelFeeOf(this.channels, this.cart.order.channel), credit }
+  },
+
+  checkoutInput (payment = {}) {
+    const order = this.cart.order
+    let note = String(order.note || '').trim()
+    const friend = !!order.friend
+    if (friend) {
+      const reason = String(order.friend.reason || '').trim()
+      note = note !== '' ? reason + ' — ' + note : reason
+    }
+
+    const input = {
       products: this.cart.lines.slice().reverse().map((line) => {
         const row = { product_id: line.product_id, qty: line.qty, discount_price: Number(line.discount_price || 0) }
         if (line.price_unit_id) row.price_unit_id = line.price_unit_id
         if (line.note) row.note = line.note
         return row
       }),
-      member_id: this.cart.order.member_id || null,
-      table_id: this.cart.order.table_id || null,
-      discount_price: Number(this.cart.order.discount_price || 0),
-      voucher: null,
+      member_id: order.member_id || null,
+      table_id: order.table_id || null,
+      discount_price: order.voucher ? 0 : Number(order.discount_price || 0),
+      voucher: order.voucher ? order.voucher.code : null,
       note: note !== '' ? note.slice(0, 255) : null,
-      friend_price: false,
-      channel: 'direct',
+      friend_price: friend,
+      channel: order.channel || 'direct',
       payment_method_id: null,
-      ...payment,
     }
+    if (friend) input.total_price = Number(order.friend.total)
+
+    return { ...input, ...payment }
   },
 
   get totals () {
     if (this.cart.lines.length === 0) {
-      return { products: [], subtotal: 0, total_discount_per_item: 0, discount_price: 0, tax: 0, tax_price: 0, total_price: 0, total_qty: 0, amount_due: 0, payed_money: 0, money_changes: 0 }
+      return { products: [], subtotal: 0, total_discount_per_item: 0, discount_price: 0, voucher_applied: false, voucher_base_price: 0, tax: 0, tax_price: 0, total_price: 0, total_qty: 0, normal_amount_due: 0, amount_due: 0, payed_money: 0, money_changes: 0, friend_price: false, channel: this.cart.order.channel || 'direct', fee: 0, fee_percent: 0 }
     }
-    return calculate(this.checkoutInput(), index.byId, this.settings)
+    return calculate(this.checkoutInput(), index.byId, this.settings, this.extras())
   },
 
   get issues () {
-    return this.cart.lines.length === 0 ? {} : issues(this.totals)
+    return this.cart.lines.length === 0 ? {} : issues(this.totals, this.checkoutInput())
   },
 
   get count () {
@@ -486,28 +720,91 @@ export const createStore = (config) => ({
   },
 
   /**
-   * Queue the sale. Cash needs the received amount to cover the total; other offline
-   * methods pay the total. Returns the outbox record.
+   * Take the payment. Online the server stores the sale now (POST config.urls.checkout);
+   * offline, or when that request fails on the network, the sale is queued in the outbox.
+   * Returns {record} (stored or queued), {rejection} (the server total differs, nothing stored),
+   * {shift: true} (no open shift) or {refused: message}.
    */
-  async checkout (methodId, received) {
-    const method = this.paymentMethods.find((m) => Number(m.id) === Number(methodId))
-    if (!method || !method.offline) throw new Error(this.t('This payment method needs a connection.'))
+  async checkout (methodId, received, dueDate = null, methods = null) {
+    const method = (methods || this.paymentMethods).find((m) => Number(m.id) === Number(methodId))
+    const online = this.serverReady
+    if (!method) throw new Error(this.t('Choose a payment method'))
+    if (!online && !method.offline) throw new Error(this.t('This payment method needs a connection.'))
     if (this.cart.lines.length === 0) throw new Error(this.t('The cart is empty'))
     if (Object.keys(this.issues).length > 0) throw new Error(this.t('Fix the cart first.'))
 
+    const credit = !!method.is_credit
     const due = this.totals.amount_due
-    const isCash = method.type === 'cash'
-    const payed = isCash ? Number(received || 0) : due
+    const isCash = method.type === 'cash' && !credit
+    const payed = credit ? 0 : (isCash ? Number(received || 0) : due)
     if (isCash && payed + 0.0001 < due) throw new Error(this.t('Not enough cash'))
+    if (credit && !this.cart.order.member_id) throw new Error(this.t('Choose a member first'))
+    if (credit && !dueDate) throw new Error(this.t('Choose a due date'))
 
     const reference = uuid()
-    const input = this.checkoutInput({ payment_method_id: method.id, payed_money: payed, expected_total: due })
-    const totals = calculate(input, index.byId, this.settings)
+    const payment = { payment_method_id: method.id, payed_money: payed, expected_total: due }
+    if (credit) payment.due_date = dueDate
+    const input = this.checkoutInput(payment)
+    const record = this.saleRecord(reference, input, method)
+
+    if (!online) {
+      await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+      await this.finishSale()
+      return { record }
+    }
+
+    record.status = 'syncing'
+    record.last_attempt_at = new Date().toISOString()
+    await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+
+    let response
+    try {
+      response = await fetch(this.config.urls.checkout, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': this.csrf || '' },
+        body: JSON.stringify({ client_reference: reference, input }),
+        signal: timeout(30000),
+      })
+    } catch (error) {
+      record.status = 'pending'
+      await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+      this.goOffline('request')
+      await this.finishSale()
+      return { record }
+    }
+
+    const body = await response.json().catch(() => null)
+
+    if (response.status === 200 || response.status === 201) {
+      record.status = 'synced'
+      record.synced_at = new Date().toISOString()
+      record.result = body
+      await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+      await this.finishSale()
+      this.refresh()
+      return { record }
+    }
+
+    await this.db.delete('outbox', reference)
+
+    if (response.status === 401 || response.status === 419) {
+      this.authNeeded = true
+      return { refused: this.t('Sign in again to send the unsent sales.') }
+    }
+    if (response.status === 409) return { shift: true, refused: body?.message }
+    if (response.status === 422 && body?.status === 'rejected') return { rejection: body }
+
+    return { refused: body?.message || this.t('The sale was not accepted') }
+  },
+
+  saleRecord (reference, input, method) {
+    const totals = calculate(input, index.byId, this.settings, this.extras(!!method.is_credit))
     const createdAt = new Date().toISOString()
     const member = this.members.find((m) => Number(m.id) === Number(input.member_id))
     const table = this.tables.find((m) => Number(m.id) === Number(input.table_id))
 
-    const record = {
+    return {
       client_reference: reference,
       created_at: createdAt,
       status: 'pending',
@@ -517,7 +814,7 @@ export const createStore = (config) => ({
         input,
         sold_at: createdAt,
         shift_id: this.shift.id || null,
-        server_cart_ids: this.cart.server_cart_ids || [],
+        server_cart_ids: [],
       },
       local: {
         number: 'OFF-' + reference.slice(0, 8).toUpperCase(),
@@ -525,8 +822,9 @@ export const createStore = (config) => ({
         shop: this.shop,
         member: member?.name || null,
         table: table?.number || null,
-        method: { id: method.id, name: method.name, type: method.type },
-        is_cash: isCash,
+        method: { id: method.id, name: method.name, type: method.type, is_credit: !!method.is_credit },
+        is_cash: method.type === 'cash' && !method.is_credit,
+        is_credit: !!method.is_credit,
         lines: input.products.map((row, i) => {
           const product = this.product(row.product_id)
           const unit = unitOf(product, row.price_unit_id)
@@ -547,14 +845,17 @@ export const createStore = (config) => ({
       },
       result: null,
     }
+  },
 
-    await this.db.put('outbox', JSON.parse(JSON.stringify(record)))
+  async finishSale () {
     await this.clearCart()
     await this.loadOutbox()
     this.requestBackgroundSync()
     if (navigator.onLine) this.sync()
+  },
 
-    return record
+  sale (reference) {
+    return this.outbox.find((sale) => sale.client_reference === reference) || null
   },
 
   requestBackgroundSync () {
@@ -586,7 +887,7 @@ export const createStore = (config) => ({
 
     if (stored > 0) {
       this.lastSyncAt = new Date().toISOString()
-      this.toast(this.t(':count offline sales sent', { count: stored }), 'success')
+      this.toast(this.t(':count transactions sent', { count: stored }), 'success')
       this.refresh()
     }
   },
@@ -600,7 +901,7 @@ export const createStore = (config) => ({
 
     let response
     try {
-      response = await fetch(this.config.urls.sync, {
+      response = await fetch(this.urlFor(record), {
         method: 'POST',
         credentials: 'same-origin',
         headers: {

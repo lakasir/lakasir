@@ -10,7 +10,11 @@ use App\Models\Tenants\User;
  */
 function catalogLaneUser(array $permissions = [], string $email = 'catalog@toko.test'): User
 {
-    $user = User::create(['name' => 'Catalog', 'email' => $email, 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => 'Catalog',
+        'email' => $email,
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
 
     if ($permissions !== []) {

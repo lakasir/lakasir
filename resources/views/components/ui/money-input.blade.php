@@ -3,21 +3,37 @@
   Shows the amount grouped (12.500) while the Livewire property holds the plain number (12500).
   Decimal comma or dot accepted. Add .live on wire:model to send on every key.
   `keypad`: no on-screen keyboard; tapping the field opens an inline <x-ui.keypad> (cashier screens).
+  model: an assignable Alpine expression instead of wire:model (local-first cashier).
 --}}
-@props(['label' => null, 'hint' => null, 'error' => null, 'required' => false, 'currency' => null, 'keypad' => false, 'placeholder' => null])
+@props([
+    'label' => null,
+    'hint' => null,
+    'error' => null,
+    'required' => false,
+    'currency' => null,
+    'keypad' => false,
+    'placeholder' => null,
+    'model' => null,
+])
 @php
   $wireModel = $attributes->wire('model');
-  $model = $wireModel->value();
+  $alpine = $model;
+  $model = $alpine ? null : $wireModel->value();
   $live = $wireModel->hasModifier('live');
   $errorKey = $error ?? $model;
-  $id = $attributes->get('id') ?? 'f-' . str_replace('.', '-', (string) $model);
+  $id = $attributes->get('id') ?? 'f-' . str_replace(['.', ' '], '-', (string) ($model ?? $alpine));
   $currency ??= \App\Models\Tenants\Setting::get('currency', 'IDR');
   $invalid = $errorKey && $errors->has($errorKey);
 @endphp
 <x-ui.field :label="$label" :for="$id" :error="$errorKey" :hint="$hint" :required="$required">
   <div x-data="{
+      @if ($alpine)
+      get value() { return {{ $alpine }} },
+      set value(v) { {{ $alpine }} = v },
+      @else
       get value() { return this.$wire.get(@js($model)) },
       set value(v) { this.$wire.set(@js($model), v, @js($live)) },
+      @endif
       display: '',
       open: false,
       buffer: '',
@@ -41,7 +57,10 @@
       },
       init() {
           this.display = this.format(this.value);
-          this.$watch('value', v => { if (this.open || document.activeElement !== this.$refs.input) this.display = this.format(v); });
+          this.$watch('value', v => {
+              if (this.open && Number(this.buffer || 0) !== Number(v || 0)) this.buffer = v === null || v === undefined || Number(v) === 0 ? '' : String(Number(v));
+              if (this.open || document.activeElement !== this.$refs.input) this.display = this.format(v);
+          });
           this.$watch('buffer', b => { if (this.open) this.value = b === '' ? null : Number(b); });
       },
   }" @app-keypad-open.window="if ($event.detail !== uid) open = false">

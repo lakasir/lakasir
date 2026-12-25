@@ -3,7 +3,11 @@
   <x-ui.money :amount="-5000" signed />                    colours: negative red, positive green when signed
   <x-ui.money :amount="1250000" abbreviate />              1.3M (Number::abbreviate, like the Filament stats)
 --}}
-@props(['amount' => 0, 'signed' => false, 'abbreviate' => false])
+@props([
+    'amount' => 0,
+    'signed' => false,
+    'abbreviate' => false,
+])
 @php
   $amount = (float) $amount;
   $text = $abbreviate ? \Illuminate\Support\Number::abbreviate($amount, maxPrecision: 1) : price_format($amount);

@@ -18,12 +18,18 @@ class Index extends ListScreen
 
     protected function query(): Builder
     {
-        return Receivable::query()->with(['member', 'selling'])->latest('created_at')->latest('id');
+        return Receivable::query()->with([
+            'member',
+            'selling',
+        ])->latest('created_at')->latest('id');
     }
 
     protected function searchColumns(): array
     {
-        return ['selling.code', 'member.name'];
+        return [
+            'selling.code',
+            'member.name',
+        ];
     }
 
     protected function applyFilters(Builder $query, array $filters): Builder

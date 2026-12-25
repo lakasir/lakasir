@@ -40,20 +40,24 @@ test('a cashier without open cash drawer sees the ask-a-supervisor gate and cann
     expect(CashDrawer::count())->toBe(0);
 });
 
-test('cash movements are recorded and need the permission', function () {
+test('the cash in / out page needs an open shift', function () {
     $user = posLaneActingAs();
-    CashDrawer::create(['cash' => 50000, 'opened_by' => $user->id]);
 
-    Livewire::test(Movement::class)
-        ->call('save')
-        ->assertHasErrors(['amount', 'reason'])
-        ->set('type', 'out')
-        ->set('amount', 5000)
-        ->set('reason', 'parkir')
-        ->call('save')
-        ->assertHasNoErrors()
-        ->assertDispatched('app-toast')
-        ->assertSee('parkir');
+    Livewire::test(Movement::class)->assertRedirect(route('app.pos'));
+
+    CashDrawer::create([
+        'cash' => 50000,
+        'opened_by' => $user->id,
+    ]);
+    get(route('app.shift.movement'))->assertOk()->assertSee('data-test="pos-cash-movement"', false);
+});
+
+test('the cash in / out page needs the movement permission', function () {
+    $user = posLaneActingAs();
+    CashDrawer::create([
+        'cash' => 50000,
+        'opened_by' => $user->id,
+    ]);
 
     posLaneActingAs(posLaneUser(['create selling'], 'nomove@toko.test'));
     get(route('app.shift.movement'))->assertForbidden();
@@ -61,7 +65,10 @@ test('cash movements are recorded and need the permission', function () {
 
 test('the shift is closed with the counted cash and the summary is shown', function () {
     $user = posLaneActingAs();
-    $drawer = CashDrawer::create(['cash' => 50000, 'opened_by' => $user->id]);
+    $drawer = CashDrawer::create([
+        'cash' => 50000,
+        'opened_by' => $user->id,
+    ]);
 
     get(route('app.shift.close'))->assertOk();
 
@@ -84,7 +91,10 @@ test('close and report need close cash drawer', function () {
 
 test('the shift report shows a drawer summary with escpos rows', function () {
     $user = posLaneActingAs();
-    $drawer = CashDrawer::create(['cash' => 50000, 'opened_by' => $user->id]);
+    $drawer = CashDrawer::create([
+        'cash' => 50000,
+        'opened_by' => $user->id,
+    ]);
 
     get(route('app.shift.report', ['record' => $drawer->id]))->assertOk()->assertSee('data-test="pos-shift-summary"', false);
 
@@ -94,7 +104,10 @@ test('the shift report shows a drawer summary with escpos rows', function () {
 test('the reminder endpoint answers and the snooze is stored', function () {
     $user = posLaneActingAs();
     Setting::set('shift_reminder_hours', 1);
-    $drawer = CashDrawer::create(['cash' => 0, 'opened_by' => $user->id]);
+    $drawer = CashDrawer::create([
+        'cash' => 0,
+        'opened_by' => $user->id,
+    ]);
     $drawer->forceFill(['created_at' => now()->subHours(3)])->save();
 
     getJson(route('app.shift.reminder'))->assertOk()->assertJson(['due' => true]);

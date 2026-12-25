@@ -2,7 +2,14 @@
   <x-ui.select wire:model="form.category_id" label="Category" :options="$categories" placeholder="Choose" />
   options: [value => label] (or pass <option>s in the slot).
 --}}
-@props(['label' => null, 'hint' => null, 'error' => null, 'required' => false, 'options' => [], 'placeholder' => null])
+@props([
+    'label' => null,
+    'hint' => null,
+    'error' => null,
+    'required' => false,
+    'options' => [],
+    'placeholder' => null,
+])
 @php
   $model = $attributes->wire('model')->value();
   $errorKey = $error ?? $model;

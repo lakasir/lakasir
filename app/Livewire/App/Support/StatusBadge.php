@@ -31,7 +31,10 @@ class StatusBadge
 
     public static function normalize(string|bool|null $status): string
     {
-        return strtolower(str_replace([' ', '-'], '_', trim((string) $status)));
+        return strtolower(str_replace([
+            ' ',
+            '-',
+        ], '_', trim((string) $status)));
     }
 
     public static function known(string|bool|null $status): bool

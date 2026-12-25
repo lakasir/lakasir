@@ -4,7 +4,11 @@
   <x-ui.page>
     <x-ui.search-bar wire:model.live.debounce.400ms="search" :placeholder="__('Search')" />
   </x-ui.page>
-  <x-ui.tabs wire:model.live="filters.guard" :options="['' => __('All'), 'web' => __('Web'), 'sanctum' => __('Mobile app')]" />
+  <x-ui.tabs wire:model.live="filters.guard" :options="[
+      '' => __('All'),
+      'web' => __('Web'),
+      'sanctum' => __('Mobile app'),
+  ]" />
 
   <div wire:loading.delay wire:target="search,filters"><x-ui.skeleton variant="list" :count="6" /></div>
 

@@ -28,7 +28,12 @@ class Form extends FormScreen
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:255', Rule::unique(Voucher::class, 'code')->where('company_id', Company::currentId())->ignore($this->recordId)],
             'type' => ['required', Rule::in(array_keys($this->types()))],
-            'nominal' => array_values(array_filter(['required', 'numeric', 'min:0', ($this->form['type'] ?? null) === 'percentage' ? 'max:100' : null])),
+            'nominal' => array_values(array_filter([
+                'required',
+                'numeric',
+                'min:0',
+                ($this->form['type'] ?? null) === 'percentage' ? 'max:100' : null,
+            ])),
             'kuota' => ['required', 'integer', 'min:0'],
             'start_date' => ['required', 'date'],
             'expired' => ['required', 'date', 'after_or_equal:form.start_date'],
@@ -55,7 +60,10 @@ class Form extends FormScreen
      */
     public function types(): array
     {
-        return ['percentage' => __('Percentage'), 'flat' => __('Flat')];
+        return [
+            'percentage' => __('Percentage'),
+            'flat' => __('Flat'),
+        ];
     }
 
     protected function fillFrom(Model $record): array

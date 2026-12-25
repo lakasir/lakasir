@@ -38,7 +38,10 @@ class Show extends Screen
     #[Computed]
     public function drawer(): CashDrawer
     {
-        return CashDrawer::query()->with(['openedBy:id,name', 'closedBy:id,name'])->findOrFail($this->recordId);
+        return CashDrawer::query()->with([
+            'openedBy:id,name',
+            'closedBy:id,name',
+        ])->findOrFail($this->recordId);
     }
 
     /**
@@ -69,7 +72,10 @@ class Show extends Screen
         $term = trim($this->sellingSearch);
 
         return $this->drawer->sellings()
-            ->with(['user:id,name', 'paymentMethod:id,name'])
+            ->with([
+                'user:id,name',
+                'paymentMethod:id,name',
+            ])
             ->where('is_paid', true)
             ->when($term !== '', fn ($query) => $query->where('code', 'like', "%{$term}%"))
             ->latest('date')

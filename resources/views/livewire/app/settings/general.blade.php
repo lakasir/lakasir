@@ -23,9 +23,19 @@
       <x-ui.confirm-sheet name="confirm-about" :title="__('Save changes?')" action="saveAbout" :confirm-label="__('Save')" />
     @elseif ($tab === 'app')
       <div class="space-y-4" data-test="settings-app">
-        <x-ui.select wire:model="setting.currency" :label="__('Currency')" :options="['IDR' => 'IDR', 'MXN' => 'MXN', 'USD' => 'USD']" :placeholder="__('Choose')" />
+        <x-ui.select wire:model="setting.currency" :label="__('Currency')" :options="[
+            'IDR' => 'IDR',
+            'MXN' => 'MXN',
+            'USD' => 'USD',
+        ]" :placeholder="__('Choose')" />
         <x-ui.select wire:model="setting.minimum_stock_nofication" :label="__('Minimum stock nofication')"
-          :options="[0 => 0, 5 => 5, 10 => 10, 20 => 20, 50 => 50]" :placeholder="__('Choose')" />
+          :options="[
+              0 => 0,
+              5 => 5,
+              10 => 10,
+              20 => 20,
+              50 => 50,
+          ]" :placeholder="__('Choose')" />
         <x-ui.input wire:model="setting.default_tax" type="number" inputmode="decimal" step="any" suffix="%" :label="__('Default tax')" />
         @if ($this->canManageCashDrawer())
           <x-ui.select wire:model="setting.cash_drawer_enabled" :label="__('Cash drawer')" :options="['0' => __('Inactive'), '1' => __('Active')]" />

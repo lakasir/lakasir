@@ -22,7 +22,10 @@
       <x-ui.list>
         @foreach ($this->rows as $company)
           <x-ui.list-item wire:key="company-{{ $company->id }}" data-test="company-{{ $company->id }}" :title="$company->name"
-            :subtitle="collect([$company->domain ?: '-', $company->trial_ends_at ? __('Trial ends :date', ['date' => $company->trial_ends_at->translatedFormat('d M Y H:i')]) : __('No trial')])->implode(' · ')"
+            :subtitle="collect([
+                $company->domain ?: '-',
+                $company->trial_ends_at ? __('Trial ends :date', ['date' => $company->trial_ends_at->translatedFormat('d M Y H:i')]) : __('No trial'),
+            ])->implode(' · ')"
             icon="heroicon-o-building-storefront" :href="route('app.companies.edit', ['record' => $company->id])">
             <x-slot:trailing>
               <span class="flex items-center gap-2">

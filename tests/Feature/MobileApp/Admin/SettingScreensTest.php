@@ -23,7 +23,11 @@ test('settings screens are forbidden without their Filament permissions', functi
     actingAs(adminLaneUser());
 
     get(route($route))->assertForbidden();
-})->with(['app.settings.general', 'app.settings.channel', 'app.settings.printer']);
+})->with([
+    'app.settings.general',
+    'app.settings.channel',
+    'app.settings.printer',
+]);
 
 test('settings screens open with their Filament permissions', function (string $route, string $permission) {
     actingAs(adminLaneUser([$permission]));
@@ -128,7 +132,10 @@ test('the printer form validates like the Filament page', function () {
 
     Livewire::test(Printer::class)
         ->call('validateInput')
-        ->assertHasErrors(['data.name', 'data.printer'])
+        ->assertHasErrors([
+            'data.name',
+            'data.printer',
+        ])
         ->set('data.name', 'Kasir 1')
         ->set('data.driver', 'browser')
         ->call('validateInput')

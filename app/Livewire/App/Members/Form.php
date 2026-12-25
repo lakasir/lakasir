@@ -57,7 +57,11 @@ class Form extends FormScreen
      */
     public function identityTypes(): array
     {
-        return ['sim' => 'Sim', 'ktp' => 'Ktp', 'other' => __('Other')];
+        return [
+            'sim' => 'Sim',
+            'ktp' => 'Ktp',
+            'other' => __('Other'),
+        ];
     }
 
     protected function persist(array $data, ?Model $record): Model

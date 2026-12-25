@@ -21,7 +21,7 @@ class Open extends PosScreen
     {
         $this->authorizeTo('open cash drawer');
 
-        $opened = $this->shift->open($this->cart->money($cash));
+        $opened = $this->shift->open($this->money($cash));
 
         $this->flashToast($opened ? __('Shift opened') : __('Someone already opened the shift'), $opened ? 'success' : 'info');
         $this->redirect(route('app.pos'), navigate: true);

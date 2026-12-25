@@ -71,7 +71,13 @@ class Form extends FormScreen
         $data = parent::fillFrom($record);
         $data['channel'] = $record->channel?->value;
 
-        foreach (['is_cash', 'is_debit', 'is_credit', 'is_wallet', 'is_qris'] as $flag) {
+        foreach ([
+            'is_cash',
+            'is_debit',
+            'is_credit',
+            'is_wallet',
+            'is_qris',
+        ] as $flag) {
             $data[$flag] = (bool) $record->{$flag};
         }
 

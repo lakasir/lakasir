@@ -20,6 +20,9 @@ trait DispatchesToasts
 
     protected function flashToast(string $message, string $type = 'success'): void
     {
-        session()->flash('app-toast', ['message' => $message, 'type' => $type]);
+        session()->flash('app-toast', [
+            'message' => $message,
+            'type' => $type,
+        ]);
     }
 }

@@ -14,7 +14,10 @@ class Close extends PosScreen
 {
     use PrintsReceipts;
 
-    protected string|array|null $permission = ['create selling', 'close cash drawer'];
+    protected string|array|null $permission = [
+        'create selling',
+        'close cash drawer',
+    ];
 
     #[Locked]
     public ?int $drawerId = null;
@@ -38,7 +41,7 @@ class Close extends PosScreen
 
     public function closeShift(float|int|string|null $counted = null): void
     {
-        $result = $this->shift->close($this->cart->money($counted), $this->drawerId);
+        $result = $this->shift->close($this->money($counted), $this->drawerId);
 
         if ($result === null) {
             $this->drawerId = null;

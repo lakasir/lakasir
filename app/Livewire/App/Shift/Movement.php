@@ -2,26 +2,22 @@
 
 namespace App\Livewire\App\Shift;
 
-use App\Enums\CashMovementType;
 use App\Livewire\App\Pos\PosScreen;
-use App\Services\MobileApp\Pos\PosException;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
-use Livewire\Attributes\Computed;
 
 /**
- * Cash in / out (POS v2 shift/movement, Cashier v1 cash movement): money put in or taken
- * out of the open drawer outside a sale, through CashDrawerService::recordMovement().
+ * Cash in / out (POS v2 shift/movement, Cashier v1 cash movement): money put in or taken out of the
+ * open drawer outside a sale. Local-first like the cashier: the screen (Alpine.data('appCash'),
+ * resources/js/mobile/offline/cash.js) renders the shift's movements and the till from IndexedDB and
+ * records through the outbox (sent right away online, later offline) to POST app.offline.cash-movements
+ * (OfflineCashMovements → CashDrawerService::recordMovement()). The service worker keeps this page
+ * for offline use.
  */
 class Movement extends PosScreen
 {
-    protected string|array|null $permission = ['create selling', 'movement cash drawer'];
-
-    public string $type = 'out';
-
-    public float|int|string|null $amount = null;
-
-    public string $reason = '';
+    protected string|array|null $permission = [
+        'create selling',
+        'movement cash drawer',
+    ];
 
     public function mount(): void
     {
@@ -32,41 +28,16 @@ class Movement extends PosScreen
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<string, mixed>
      */
-    #[Computed]
-    public function movements(): array
+    public function cashOptions(): array
     {
-        $drawer = $this->shift->openDrawer();
-
-        return $drawer ? array_reverse($this->shift->summary($drawer)['movements']) : [];
-    }
-
-    public function save(): void
-    {
-        $this->validate([
-            'type' => ['required', Rule::in(array_column(CashMovementType::cases(), 'value'))],
-            'amount' => ['required', 'numeric', 'gt:0'],
-            'reason' => ['required', 'string', 'max:255'],
-        ], [], ['type' => __('Type'), 'amount' => __('Amount'), 'reason' => __('Reason')]);
-
-        try {
-            $this->shift->recordMovement($this->type, $this->cart->money($this->amount), trim($this->reason));
-        } catch (PosException $e) {
-            $this->flashToast($e->getMessage(), 'info');
-            $this->redirect(route('app.pos'), navigate: true);
-
-            return;
-        } catch (ValidationException $e) {
-            $this->toastError((string) collect($e->errors())->flatten()->first());
-
-            return;
-        }
-
-        $this->amount = null;
-        $this->reason = '';
-        unset($this->movements);
-        $this->toast(__('Cash movement recorded'));
+        return [
+            'urls' => [
+                'pos' => route('app.pos'),
+                'shift' => route('app.shift.open'),
+            ],
+        ];
     }
 
     public function render()

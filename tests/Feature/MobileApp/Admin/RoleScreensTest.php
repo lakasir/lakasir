@@ -25,7 +25,10 @@ beforeEach(function () {
 
 test('the role list renders with its user count', function () {
     actingAs(adminLaneOwner());
-    Role::create(['name' => 'gudang', 'guard_name' => 'web']);
+    Role::create([
+        'name' => 'gudang',
+        'guard_name' => 'web',
+    ]);
 
     get(route('app.roles.index'))->assertOk()->assertSee('gudang');
 
@@ -48,7 +51,10 @@ test('roles are forbidden while the feature is off', function () {
 test('a role is created with web and mobile permissions', function () {
     actingAs(adminLaneOwner());
     $web = Permission::where('guard_name', 'web')->where('name', 'read product')->firstOrFail();
-    $mobile = Permission::firstOrCreate(['name' => 'adminlane mobile', 'guard_name' => 'sanctum']);
+    $mobile = Permission::firstOrCreate([
+        'name' => 'adminlane mobile',
+        'guard_name' => 'sanctum',
+    ]);
 
     Livewire::test(Form::class)
         ->call('save')
@@ -90,7 +96,10 @@ test('toggle all selects every visible permission of a guard', function () {
 
 test('a role is deleted', function () {
     actingAs(adminLaneOwner());
-    $role = Role::create(['name' => 'sementara', 'guard_name' => 'web']);
+    $role = Role::create([
+        'name' => 'sementara',
+        'guard_name' => 'web',
+    ]);
 
     Livewire::test(Index::class)
         ->call('deleteRecord', $role->id)
@@ -101,7 +110,10 @@ test('a role is deleted', function () {
 
 test('the permission list filters by guard and is gated', function () {
     actingAs(adminLaneOwner());
-    Permission::firstOrCreate(['name' => 'adminlane mobile', 'guard_name' => 'sanctum']);
+    Permission::firstOrCreate([
+        'name' => 'adminlane mobile',
+        'guard_name' => 'sanctum',
+    ]);
 
     get(route('app.permissions.index'))->assertOk();
 

@@ -7,9 +7,14 @@
   Selection: selectable + selected + value render a checkbox as the leading visual and turn the row into a
   toggle calling toggleSelected(value) (href, chevron and the actions slot are ignored while selectable).
   Slot actions: buttons beside the row, outside the link/button (e.g. <x-ui.icon-button>), never trigger the row.
+  Alpine rows (local-first cashier): bind-title / bind-subtitle / bind-meta are Alpine expressions shown with x-text.
+  Slot below: extra controls under the row, inside the same <li> (the cart's quantity buttons).
 --}}
 @props([
-    'title',
+    'title' => null,
+    'bindTitle' => null,
+    'bindSubtitle' => null,
+    'bindMeta' => null,
     'subtitle' => null,
     'meta' => null,
     'href' => null,
@@ -37,7 +42,12 @@
 <li {{ $attributes->only(['wire:key', 'data-test'])->class(['flex items-center' => $hasActions]) }}>
   <{{ $tag }} @if ($href) href="{{ $href }}" @if ($navigate) wire:navigate @endif @endif @if ($tag === 'button') type="button" @endif
     @if ($selectable) role="checkbox" aria-checked="{{ $selected ? 'true' : 'false' }}" @endif
-    {{ $rowAttributes->class(['flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left', 'flex-1 pr-2' => $hasActions, 'hover:bg-pos-fill active:bg-pos-fill' => $clickable, 'bg-pos-fill' => $selectable && $selected]) }}>
+    {{ $rowAttributes->class([
+        'flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left',
+        'flex-1 pr-2' => $hasActions,
+        'hover:bg-pos-fill active:bg-pos-fill' => $clickable,
+        'bg-pos-fill' => $selectable && $selected,
+    ]) }}>
     @if ($selectable)
       <span @class([
           'flex h-6 w-6 shrink-0 items-center justify-center border-2',
@@ -59,14 +69,24 @@
     @endif
     <span class="min-w-0 flex-1">
       <span class="flex items-baseline gap-2">
-        <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ $title }}</span>
-        @if ($meta !== null)
+        @if ($bindTitle)
+          <span class="min-w-0 flex-1 truncate text-sm font-semibold" x-text="{{ $bindTitle }}"></span>
+        @else
+          <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ $title }}</span>
+        @endif
+        @if ($bindMeta)
+          <span class="pos-num shrink-0 text-sm font-semibold" x-text="{{ $bindMeta }}"></span>
+        @elseif ($meta !== null)
           <span class="pos-num shrink-0 text-sm font-semibold">{{ $meta }}</span>
         @endif
       </span>
-      @if ($subtitle !== null || isset($trailing))
+      @if ($subtitle !== null || $bindSubtitle || isset($trailing))
         <span class="mt-0.5 flex items-center gap-2">
-          <span class="min-w-0 flex-1 truncate text-xs text-pos-muted">{{ $subtitle }}</span>
+          @if ($bindSubtitle)
+            <span class="min-w-0 flex-1 truncate text-xs text-pos-muted" x-text="{{ $bindSubtitle }}"></span>
+          @else
+            <span class="min-w-0 flex-1 truncate text-xs text-pos-muted">{{ $subtitle }}</span>
+          @endif
           @isset($trailing)
             <span class="max-w-[55%] shrink-0 truncate text-xs">{{ $trailing }}</span>
           @endisset
@@ -83,4 +103,7 @@
       {{ $actions }}
     </div>
   @endif
+  @isset($below)
+    <div {{ $below->attributes }}>{{ $below }}</div>
+  @endisset
 </li>

@@ -8,6 +8,7 @@ use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\CashMovement;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Selling;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -126,6 +127,7 @@ class CashDrawerService
                 'type' => $movement->type->value,
                 'amount' => $movement->amount,
                 'reason' => $movement->reason,
+                'client_reference' => $movement->client_reference,
                 'created_by' => $movement->createdBy?->only(['id', 'name']),
                 'created_at' => $movement->created_at,
             ])->all(),
@@ -137,11 +139,15 @@ class CashDrawerService
      * a lock through the company scope, so a shift closed meanwhile, or another
      * company's drawer, is refused instead of receiving the movement.
      *
+     * A client reference (the offline till's id) makes it idempotent: the movement already
+     * stored with it is returned (wasRecentlyCreated false), even when the shift has closed since.
+     * The till's time is kept as created_at, never before the shift opened nor in the future.
+     *
      * @param  array{type?: mixed, amount?: mixed, reason?: mixed}  $data
      *
      * @throws ValidationException
      */
-    public function recordMovement(CashDrawer $cashDrawer, array $data): CashMovement
+    public function recordMovement(CashDrawer $cashDrawer, array $data, ?string $clientReference = null, ?CarbonInterface $createdAt = null): CashMovement
     {
         $data = Validator::make($data, [
             'type' => ['required', Rule::enum(CashMovementType::class)],
@@ -149,8 +155,15 @@ class CashDrawerService
             'reason' => ['required', 'string', 'max:255'],
         ])->validate();
 
-        return DB::transaction(function () use ($cashDrawer, $data): CashMovement {
+        return DB::transaction(function () use ($cashDrawer, $data, $clientReference, $createdAt): CashMovement {
             $drawer = CashDrawer::lockForUpdate()->find($cashDrawer->id);
+
+            if ($clientReference !== null) {
+                $existing = CashMovement::query()->where('client_reference', $clientReference)->first();
+                if ($existing !== null) {
+                    return $existing;
+                }
+            }
 
             if ($drawer === null || $drawer->closed_at !== null || $drawer->closed_by !== null) {
                 throw ValidationException::withMessages([
@@ -159,15 +172,29 @@ class CashDrawerService
             }
 
             /** @var CashMovement $movement */
-            $movement = $drawer->movements()->create([
+            $movement = $drawer->movements()->create(array_filter([
                 'type' => $data['type'],
                 'amount' => (float) $data['amount'],
                 'reason' => trim($data['reason']),
+                'client_reference' => $clientReference,
                 'created_by' => auth()->id(),
-            ]);
+                'created_at' => $createdAt ? $this->movedAt($drawer, $createdAt) : null,
+            ], fn ($value): bool => $value !== null));
 
             return $movement;
         });
+    }
+
+    private function movedAt(CashDrawer $drawer, CarbonInterface $at): CarbonInterface
+    {
+        $now = now();
+        $openedAt = $drawer->created_at;
+
+        return match (true) {
+            $at->greaterThan($now) => $now,
+            $openedAt !== null && $at->lessThan($openedAt) => $openedAt,
+            default => $at,
+        };
     }
 
     private function isDelivery(Selling $selling): bool

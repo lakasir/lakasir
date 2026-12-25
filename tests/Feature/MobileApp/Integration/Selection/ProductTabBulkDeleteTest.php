@@ -28,9 +28,21 @@ function productTabBulkProduct(): Product
 test('price units are bulk deleted from the product tab', function () {
     actingAs(User::firstOrFail());
     $product = productTabBulkProduct();
-    $dus = $product->priceUnits()->create(['unit' => 'Dus', 'selling_price' => 90000, 'stock' => 12]);
-    $pak = $product->priceUnits()->create(['unit' => 'Pak', 'selling_price' => 45000, 'stock' => 6]);
-    $keep = $product->priceUnits()->create(['unit' => 'Box', 'selling_price' => 20000, 'stock' => 2]);
+    $dus = $product->priceUnits()->create([
+        'unit' => 'Dus',
+        'selling_price' => 90000,
+        'stock' => 12,
+    ]);
+    $pak = $product->priceUnits()->create([
+        'unit' => 'Pak',
+        'selling_price' => 45000,
+        'stock' => 6,
+    ]);
+    $keep = $product->priceUnits()->create([
+        'unit' => 'Box',
+        'selling_price' => 20000,
+        'stock' => 2,
+    ]);
 
     Livewire::test(Show::class, ['record' => $product->id])
         ->set('tab', 'price-units')
@@ -52,7 +64,12 @@ test('stock entries are bulk deleted and the product stock is recalculated', fun
     actingAs(User::firstOrFail());
     $product = productTabBulkProduct();
     $extra = $product->stocks()->create([
-        'stock' => 5, 'init_stock' => 5, 'initial_price' => 5000, 'selling_price' => 8000, 'type' => 'in', 'date' => now(),
+        'stock' => 5,
+        'init_stock' => 5,
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+        'type' => 'in',
+        'date' => now(),
     ]);
 
     Livewire::test(Show::class, ['record' => $product->id])
@@ -66,7 +83,11 @@ test('stock entries are bulk deleted and the product stock is recalculated', fun
 });
 
 test('tab selection needs the delete permission', function () {
-    $user = User::create(['name' => 'Tab', 'email' => 'tab@toko.test', 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => 'Tab',
+        'email' => 'tab@toko.test',
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
     $user->givePermissionTo(['read product']);
     actingAs($user->fresh());

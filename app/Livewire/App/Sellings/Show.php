@@ -34,7 +34,13 @@ class Show extends Screen
     public function selling(): Selling
     {
         return Selling::query()
-            ->with(['sellingDetails.product', 'user', 'paymentMethod', 'member', 'table'])
+            ->with([
+                'sellingDetails.product',
+                'user',
+                'paymentMethod',
+                'member',
+                'table',
+            ])
             ->findOrFail($this->recordId);
     }
 

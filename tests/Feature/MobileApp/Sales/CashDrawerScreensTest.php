@@ -16,7 +16,11 @@ uses(RefreshDatabaseWithTenant::class);
 test('the cash drawer list renders every shift', function () {
     actingAs(User::firstOrFail());
     $open = salesLaneDrawer();
-    $closed = salesLaneDrawer(['closed_by' => User::firstOrFail()->id, 'closed_at' => now(), 'counted_cash' => 100000]);
+    $closed = salesLaneDrawer([
+        'closed_by' => User::firstOrFail()->id,
+        'closed_at' => now(),
+        'counted_cash' => 100000,
+    ]);
 
     get(route('app.cash-drawers.index'))
         ->assertOk()
@@ -27,7 +31,10 @@ test('the cash drawer list renders every shift', function () {
 test('the still open filter hides closed shifts', function () {
     actingAs(User::firstOrFail());
     $open = salesLaneDrawer();
-    $closed = salesLaneDrawer(['closed_by' => User::firstOrFail()->id, 'closed_at' => now()]);
+    $closed = salesLaneDrawer([
+        'closed_by' => User::firstOrFail()->id,
+        'closed_at' => now(),
+    ]);
 
     Livewire::test(Index::class)
         ->set('filters.open', true)
@@ -48,10 +55,18 @@ test('the cash drawer screens are forbidden without read selling', function () {
 test('the cash drawer detail shows the summary, movements and paid sales', function () {
     actingAs(User::firstOrFail());
     $drawer = salesLaneDrawer();
-    $drawer->movements()->create(['type' => 'out', 'amount' => 5000, 'reason' => 'Parkir motor', 'created_by' => User::firstOrFail()->id]);
+    $drawer->movements()->create([
+        'type' => 'out',
+        'amount' => 5000,
+        'reason' => 'Parkir motor',
+        'created_by' => User::firstOrFail()->id,
+    ]);
     $paid = salesLaneSelling(['code' => 'SELLDRAWER1']);
     $paid->forceFill(['cash_drawer_id' => $drawer->id])->save();
-    $unpaid = salesLaneSelling(['code' => 'SELLDRAWER2', 'is_paid' => false]);
+    $unpaid = salesLaneSelling([
+        'code' => 'SELLDRAWER2',
+        'is_paid' => false,
+    ]);
     $unpaid->forceFill(['cash_drawer_id' => $drawer->id])->save();
 
     get(route('app.cash-drawers.show', ['record' => $drawer->id]))

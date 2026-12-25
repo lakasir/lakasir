@@ -1,5 +1,9 @@
 {{-- <x-ui.toggle wire:model.live="form.is_active" label="Active" description="Shown in the POS" /> --}}
-@props(['label' => null, 'description' => null, 'error' => null])
+@props([
+    'label' => null,
+    'description' => null,
+    'error' => null,
+])
 @php
   $model = $attributes->wire('model')->value();
   $id = $attributes->get('id') ?? ($model ? 't-' . str_replace('.', '-', $model) : 't-' . uniqid());

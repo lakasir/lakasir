@@ -81,7 +81,12 @@ class Edit extends Screen
      */
     public function locales(): array
     {
-        return ['id' => 'Bahasa Indonesia', 'en' => 'English', 'es' => 'Español', 'ar' => 'العربية'];
+        return [
+            'id' => 'Bahasa Indonesia',
+            'en' => 'English',
+            'es' => 'Español',
+            'ar' => 'العربية',
+        ];
     }
 
     /**
@@ -132,7 +137,10 @@ class Edit extends Screen
         $uploadedFileId = $this->photoEnabled() && $this->photo ? $this->storeAsUploadedFile($this->photo) : null;
 
         DB::transaction(function () use ($user, $data, $uploadedFileId) {
-            $user->fill(['name' => $data['name'], 'email' => $data['email']]);
+            $user->fill([
+                'name' => $data['name'],
+                'email' => $data['email'],
+            ]);
             $user->default_company_id = filled($data['default_company_id'] ?? null) ? (int) $data['default_company_id'] : null;
 
             if (filled($data['password'] ?? null)) {

@@ -22,8 +22,16 @@ beforeEach(function () {
 
 test('the member list renders and searches', function () {
     actingAs(adminLaneOwner());
-    Member::create(['name' => 'Budi Santoso', 'identity_number' => '111', 'code' => 'M-1']);
-    Member::create(['name' => 'Siti Aminah', 'identity_number' => '222', 'code' => 'M-2']);
+    Member::create([
+        'name' => 'Budi Santoso',
+        'identity_number' => '111',
+        'code' => 'M-1',
+    ]);
+    Member::create([
+        'name' => 'Siti Aminah',
+        'identity_number' => '222',
+        'code' => 'M-2',
+    ]);
 
     get(route('app.members.index'))->assertOk()->assertSee('Budi Santoso');
 
@@ -57,7 +65,10 @@ test('a member is created, validated and updated', function () {
 
     Livewire::test(Form::class)
         ->call('save')
-        ->assertHasErrors(['form.name', 'form.identity_number'])
+        ->assertHasErrors([
+            'form.name',
+            'form.identity_number',
+        ])
         ->set('form.name', 'Andi')
         ->set('form.identity_number', '3201')
         ->set('form.identity_type', 'ktp')
@@ -87,14 +98,20 @@ test('a member is created, validated and updated', function () {
 });
 
 test('the member detail shows the transaction history', function () {
-    $member = Member::create(['name' => 'Rina', 'identity_number' => '9']);
+    $member = Member::create([
+        'name' => 'Rina',
+        'identity_number' => '9',
+    ]);
     actingAs(adminLaneOwner());
 
     get(route('app.members.show', ['record' => $member->id]))->assertOk()->assertSee('Rina')->assertSee('data-test="member-sellings"', false);
 });
 
 test('the member transaction history needs read selling', function () {
-    $member = Member::create(['name' => 'Rina', 'identity_number' => '9']);
+    $member = Member::create([
+        'name' => 'Rina',
+        'identity_number' => '9',
+    ]);
     actingAs(adminLaneUser(['read member']));
 
     get(route('app.members.show', ['record' => $member->id]))->assertOk()->assertDontSee('data-test="member-sellings"', false);
@@ -102,7 +119,10 @@ test('the member transaction history needs read selling', function () {
 
 test('a member is deleted from the detail screen', function () {
     actingAs(adminLaneOwner());
-    $member = Member::create(['name' => 'Hapus', 'identity_number' => '5']);
+    $member = Member::create([
+        'name' => 'Hapus',
+        'identity_number' => '5',
+    ]);
 
     Livewire::test(Show::class, ['record' => $member->id])
         ->call('confirmDelete', $member->id, $member->name)

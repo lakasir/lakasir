@@ -4,7 +4,11 @@
   `app-barcode-scanned` {code}), or a Livewire method name called by the button. continuous: keep the
   scanner open after a code (POS). Omit scan for no button. Slot `actions`: extra buttons (filters).
 --}}
-@props(['placeholder' => null, 'scan' => null, 'continuous' => false])
+@props([
+    'placeholder' => null,
+    'scan' => null,
+    'continuous' => false,
+])
 @php
   $model = $attributes->wire('model')->value();
 @endphp

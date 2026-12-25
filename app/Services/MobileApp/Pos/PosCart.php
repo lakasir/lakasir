@@ -77,7 +77,10 @@ class PosCart
     public function lines(): Collection
     {
         return $this->lines ??= $this->ownLines()
-            ->with(['product.priceUnits', 'priceUnit'])
+            ->with([
+                'product.priceUnits',
+                'priceUnit',
+            ])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->get();
@@ -270,7 +273,10 @@ class PosCart
 
         $this->ensureSellable($product, $newQty, $priceUnit);
 
-        $line ??= new CartItem(['product_id' => $productId, 'user_id' => auth()->id()]);
+        $line ??= new CartItem([
+            'product_id' => $productId,
+            'user_id' => auth()->id(),
+        ]);
         $line->qty = $newQty;
         $line->price_unit_id = $priceUnit?->getKey();
         $line->price = (float) ($priceUnit?->selling_price ?? $product->selling_price) * $newQty;
@@ -376,6 +382,24 @@ class PosCart
         }
     }
 
+    /**
+     * Delete these lines of the signed-in cashier (moved into the browser's local cart).
+     *
+     * @param  list<int>  $ids
+     */
+    public function forgetLines(array $ids): void
+    {
+        if ($ids !== []) {
+            $this->ownLines()->whereIn('id', $ids)->delete();
+        }
+
+        $this->forget();
+
+        if ($this->ownLines()->doesntExist()) {
+            $this->resetOrder();
+        }
+    }
+
     public function clear(): void
     {
         $this->ownLines()->delete();
@@ -388,7 +412,10 @@ class PosCart
             throw new PosException(__('Discounts are turned off for this store.'));
         }
 
-        $this->putOrder(['discount_price' => $this->money($amount), 'voucher' => null]);
+        $this->putOrder([
+            'discount_price' => $this->money($amount),
+            'voucher' => null,
+        ]);
     }
 
     /**
@@ -415,7 +442,10 @@ class PosCart
             return $reason;
         }
 
-        $this->putOrder(['voucher' => $code, 'discount_price' => 0]);
+        $this->putOrder([
+            'voucher' => $code,
+            'discount_price' => 0,
+        ]);
 
         return null;
     }
@@ -470,7 +500,12 @@ class PosCart
             }))
             ->orderBy('name')
             ->limit(20)
-            ->get(['id', 'name', 'code', 'email']);
+            ->get([
+                'id',
+                'name',
+                'code',
+                'email',
+            ]);
     }
 
     public function selectMember(?int $memberId): void
@@ -493,7 +528,10 @@ class PosCart
      */
     public function tables(): Collection
     {
-        return Table::query()->orderBy('number')->get(['id', 'number']);
+        return Table::query()->orderBy('number')->get([
+            'id',
+            'number',
+        ]);
     }
 
     public function selectTable(?int $tableId): void
@@ -535,7 +573,11 @@ class PosCart
         }
 
         if ($errors === []) {
-            $this->putOrder(['friend_price' => true, 'custom_total' => $value, 'friend_reason' => $reason]);
+            $this->putOrder([
+                'friend_price' => true,
+                'custom_total' => $value,
+                'friend_reason' => $reason,
+            ]);
         }
 
         return $errors;
@@ -543,7 +585,11 @@ class PosCart
 
     public function clearCustomTotal(): void
     {
-        $this->putOrder(['friend_price' => false, 'custom_total' => null, 'friend_reason' => null]);
+        $this->putOrder([
+            'friend_price' => false,
+            'custom_total' => null,
+            'friend_reason' => null,
+        ]);
     }
 
     public function saveNote(?string $note): void
@@ -601,7 +647,10 @@ class PosCart
 
     private function findLine(int $cartItemId): CartItem
     {
-        $line = $this->ownLines()->with(['product', 'priceUnit'])->find($cartItemId);
+        $line = $this->ownLines()->with([
+            'product',
+            'priceUnit',
+        ])->find($cartItemId);
 
         if (! $line || ! $line->product) {
             throw new PosException(__('This item is no longer in the cart.'));

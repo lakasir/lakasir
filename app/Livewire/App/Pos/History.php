@@ -24,7 +24,10 @@ class History extends ListScreen
 
     public function mount(): void
     {
-        $this->filters = array_merge(['range' => $this->drawer ? 'shift' : 'today', 'date' => null], $this->filters);
+        $this->filters = array_merge([
+            'range' => $this->drawer ? 'shift' : 'today',
+            'date' => null,
+        ], $this->filters);
         $this->updatedFilters();
     }
 
@@ -49,14 +52,20 @@ class History extends ListScreen
     public function resetList(): void
     {
         parent::resetList();
-        $this->filters = ['range' => $this->drawer ? 'shift' : 'today', 'date' => null];
+        $this->filters = [
+            'range' => $this->drawer ? 'shift' : 'today',
+            'date' => null,
+        ];
     }
 
     protected function query(): Builder
     {
         return Selling::query()
             ->isPaid()
-            ->with(['paymentMethod:id,name', 'member:id,name'])
+            ->with([
+                'paymentMethod:id,name',
+                'member:id,name',
+            ])
             ->orderByDesc('date')
             ->orderByDesc('id');
     }

@@ -11,7 +11,11 @@
     <x-ui.search-bar wire:model.live.debounce.400ms="search" :placeholder="__('Search')" />
   </x-ui.page>
   <x-ui.tabs wire:model.live="filters.trashed"
-    :options="['' => __('Active'), 'with' => __('With deleted'), 'only' => __('Only deleted')]" />
+    :options="[
+        '' => __('Active'),
+        'with' => __('With deleted'),
+        'only' => __('Only deleted'),
+    ]" />
 
   <div wire:loading.delay wire:target="search,filters"><x-ui.skeleton variant="list" :count="4" /></div>
 
@@ -27,7 +31,11 @@
       <x-ui.list>
         @foreach ($this->rows as $user)
           <x-ui.list-item wire:key="user-{{ $user->id }}" data-test="user-{{ $user->id }}" :title="$user->name ?: $user->email"
-            :subtitle="collect([$user->email, $user->profile?->phone, $user->profile?->address])->filter()->implode(' · ')"
+            :subtitle="collect([
+                $user->email,
+                $user->profile?->phone,
+                $user->profile?->address,
+            ])->filter()->implode(' · ')"
             :meta="$this->showsRoles() ? $user->roles->first()?->name : null"
             :href="$this->canEditRow($user) ? route('app.users.edit', ['record' => $user->id]) : null" avatar
             :selectable="$selecting && $this->canDeleteRow($user)" :selected="$this->isSelected($user->id)" :value="$user->id">

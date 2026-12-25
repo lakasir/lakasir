@@ -13,7 +13,11 @@ function selectionLaneOwner(): User
 
 function selectionLaneStaff(string $email, array $permissions = []): User
 {
-    $user = User::create(['name' => $email, 'email' => $email, 'password' => bcrypt('password')]);
+    $user = User::create([
+        'name' => $email,
+        'email' => $email,
+        'password' => bcrypt('password'),
+    ]);
     $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
 
     if ($permissions !== []) {
@@ -43,7 +47,10 @@ function selectionLaneSelling(array $attributes = []): Selling
 
 function selectionLaneMemberInUse(string $name): Member
 {
-    $member = Member::create(['name' => $name, 'code' => 'M-'.uniqid()]);
+    $member = Member::create([
+        'name' => $name,
+        'code' => 'M-'.uniqid(),
+    ]);
     selectionLaneSelling(['member_id' => $member->id]);
 
     return $member;

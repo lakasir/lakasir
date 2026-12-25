@@ -29,7 +29,11 @@ class ProductStockHistory
      */
     public static function kinds(): array
     {
-        return [self::MANUAL, self::PURCHASE, self::OPNAME];
+        return [
+            self::MANUAL,
+            self::PURCHASE,
+            self::OPNAME,
+        ];
     }
 
     /**
@@ -48,7 +52,13 @@ class ProductStockHistory
             ->merge(in_array(self::MANUAL, $kinds, true) ? $this->manual($product, $limit) : [])
             ->merge(in_array(self::PURCHASE, $kinds, true) ? $this->purchases($product, $limit) : [])
             ->merge(in_array(self::OPNAME, $kinds, true) ? $this->opnames($product, $limit) : [])
-            ->sort(fn (array $a, array $b) => [$b['at']->getTimestamp(), $b['order']] <=> [$a['at']->getTimestamp(), $a['order']])
+            ->sort(fn (array $a, array $b) => [
+                $b['at']->getTimestamp(),
+                $b['order'],
+            ] <=> [
+                $a['at']->getTimestamp(),
+                $a['order'],
+            ])
             ->take($limit)
             ->values();
     }

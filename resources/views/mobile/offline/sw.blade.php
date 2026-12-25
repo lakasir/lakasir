@@ -2,18 +2,23 @@ const BUILD_ID = '{{ $buildId }}';
 const STATIC_CACHE = 'app-static-' + BUILD_ID;
 const RUNTIME_CACHE = 'app-runtime';
 const PAGES_CACHE = 'app-pages';
+const QRIS_CACHE = 'app-qris';
 const PRECACHE = @json($precache);
 const OFFLINE_URL = @json($offlineUrl);
 const POS_URL = @json($posUrl);
 const PAGE_URLS = @json($pageUrls);
+const SUCCESS_PREFIX = @json($successPrefix);
+const SUCCESS_SHELL = @json($successShell);
 const SYNC_URL = @json($syncUrl);
+const CASH_URL = @json($cashUrl);
 const LOGOUT_URL = @json($logoutUrl);
 const SCOPE = @json($scope);
 const SCOPE_KEY = '/__app-offline-scope';
+const WARM_KEY = '/__app-offline-warm';
 const SYNC_TAG = 'app-offline-outbox';
 const META_DB = 'lakasir-app-offline-meta';
 const STATIC_DESTINATIONS = ['image', 'font', 'style', 'script', 'manifest'];
-const NEVER_CACHE = ['/app/offline/ping', '/app/offline/snapshot', '/app/offline/sales', '/app/sw.js'];
+const NEVER_CACHE = ['/app/offline/ping', '/app/offline/snapshot', '/app/offline/sales', '/app/offline/cash-movements', '/app/sw.js'];
 
 /*
  * Service worker of the mobile app, scoped to /app/ (the /member worker at
@@ -21,11 +26,19 @@ const NEVER_CACHE = ['/app/offline/ping', '/app/offline/snapshot', '/app/offline
  *
  * - Build assets: cache first (hashed names). Scripts, styles, fonts, images: stale
  *   while revalidate. Livewire updates, POSTs and the offline JSON endpoints: network only.
- * - Pages: network first. The cashier screens (PAGE_URLS) are kept for one session
- *   scope at a time, so an offline reload still opens the cashier; any other /app page
- *   offline falls back to the cached cashier, then to OFFLINE_URL.
+ * - Pages: network first. The cashier screens (PAGE_URLS: catalog, cart, payment, cash in / out, and every success page under one
+ *   key, SUCCESS_SHELL: the browser renders the sale from IndexedDB) are kept for one session
+ *   scope at a time and fetched once when the scope is set, so the cashier works offline even
+ *   for a screen not opened yet; any other /app page offline falls back to the cached
+ *   cashier, then to OFFLINE_URL. A page held under its own key (one success shell for every sale)
+ *   is served as a fresh response: a cached response keeps the URL it was fetched from, and
+ *   Livewire navigate would take that URL as a redirect (the success page would lose its sale).
+ * - QRIS images: the page sends the QRIS image URLs of the snapshot (message 'qris'); they are
+ *   fetched ahead of time into QRIS_CACHE (same origin or not) and served from it when the
+ *   network fails, so QRIS payment works offline. URLs no longer in the snapshot are removed.
  * - Background Sync (SYNC_TAG): an open tab sends the queue itself; with no tab open the
- *   worker replays the outbox from IndexedDB with the same request the page makes.
+ *   worker replays the outbox (sales and cash movements, oldest first) from IndexedDB with the
+ *   same request the page makes.
  */
 
 const keyOf = (url) => {
@@ -34,6 +47,10 @@ const keyOf = (url) => {
 };
 
 const isHtml = (response) => (response.headers.get('Content-Type') || '').includes('text/html');
+
+const asRequested = async (response) => (response
+  ? new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers: response.headers })
+  : undefined);
 
 const precache = async (cache, url) => {
   try {
@@ -117,11 +134,81 @@ const staleWhileRevalidate = async (event) => {
   return cached;
 };
 
-const isCashierPage = (url) => PAGE_URLS.includes(url.pathname);
+const fetchQris = async (url) => {
+  const sameOrigin = new URL(url, self.location.origin).origin === self.location.origin;
+  if (sameOrigin) {
+    return fetch(url, { cache: 'reload', credentials: 'same-origin' });
+  }
+  try {
+    return await fetch(url, { cache: 'reload', mode: 'cors', credentials: 'omit' });
+  } catch (error) {
+    return fetch(url, { cache: 'reload', mode: 'no-cors', credentials: 'omit' });
+  }
+};
+
+const keepQris = async (urls, refresh) => {
+  const cache = await caches.open(QRIS_CACHE);
+  const wanted = new Set(urls.map((url) => new URL(url, self.location.origin).href));
+  const keys = await cache.keys();
+  await Promise.all(keys.filter((request) => !wanted.has(request.url)).map((request) => cache.delete(request)));
+  await Promise.all([...wanted].map(async (url) => {
+    if (!refresh && await cache.match(url)) {
+      return;
+    }
+    try {
+      const response = await fetchQris(url);
+      if (response.ok || response.type === 'opaque') {
+        await cache.put(url, response);
+      }
+    } catch (error) {
+      return;
+    }
+  }));
+};
+
+const qrisImage = async (request, otherwise) => {
+  const cache = await caches.open(QRIS_CACHE);
+  const held = await cache.match(request.url, { ignoreVary: true });
+  if (!held) {
+    return otherwise();
+  }
+  try {
+    return await fetch(request);
+  } catch (error) {
+    return held;
+  }
+};
+
+const isSuccessPage = (url) => url.pathname.startsWith(SUCCESS_PREFIX);
+
+const isCashierPage = (url) => PAGE_URLS.includes(url.pathname) || isSuccessPage(url);
+
+const pageKey = (url) => (isSuccessPage(url) ? keyOf(SUCCESS_SHELL) : keyOf(url.href));
+
+const warmPages = async () => {
+  const pages = await caches.open(PAGES_CACHE);
+  const marker = await pages.match(WARM_KEY);
+  const paths = [...PAGE_URLS, SUCCESS_SHELL];
+  const missing = await Promise.all(paths.map(async (path) => !(await pages.match(pageKey(new URL(path, self.location.origin))))));
+  if (marker && (await marker.text()) === BUILD_ID && !missing.includes(true)) {
+    return;
+  }
+  await pages.put(WARM_KEY, new Response(BUILD_ID));
+  await Promise.all([...PAGE_URLS, SUCCESS_SHELL].map(async (path) => {
+    try {
+      const response = await fetch(path, { credentials: 'same-origin', headers: { Accept: 'text/html' } });
+      if (response.ok && !response.redirected && isHtml(response)) {
+        await pages.put(pageKey(new URL(path, self.location.origin)), response);
+      }
+    } catch (error) {
+      return;
+    }
+  }));
+};
 
 const networkFirstPage = async (request) => {
   const url = new URL(request.url);
-  const key = keyOf(request.url);
+  const key = pageKey(url);
 
   try {
     const response = await fetch(request);
@@ -132,7 +219,7 @@ const networkFirstPage = async (request) => {
     return response;
   } catch (error) {
     const pages = await caches.open(PAGES_CACHE);
-    return (await pages.match(key, { ignoreVary: true }))
+    return (await asRequested(await pages.match(key, { ignoreVary: true })))
       || (url.pathname.startsWith(POS_URL) ? await pages.match(keyOf(POS_URL), { ignoreVary: true }) : undefined)
       || (await caches.match(OFFLINE_URL, { ignoreVary: true }))
       || Response.error();
@@ -144,6 +231,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) {
+    if (request.method === 'GET' && request.destination === 'image') {
+      event.respondWith(qrisImage(request, () => fetch(request)));
+    }
     return;
   }
 
@@ -162,6 +252,8 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith(SCOPE) || url.pathname === SCOPE.replace(/\/$/, '')) {
       event.respondWith(networkFirstPage(request));
     }
+  } else if (request.destination === 'image') {
+    event.respondWith(qrisImage(request, () => staleWhileRevalidate(event)));
   } else if (STATIC_DESTINATIONS.includes(request.destination)) {
     event.respondWith(staleWhileRevalidate(event));
   }
@@ -179,6 +271,7 @@ self.addEventListener('message', (event) => {
         const fresh = await caches.open(PAGES_CACHE);
         await fresh.put(SCOPE_KEY, new Response(data.scope));
       }
+      await warmPages();
     })());
   }
 
@@ -200,6 +293,10 @@ self.addEventListener('message', (event) => {
           }
         })
     )));
+  }
+
+  if (data.type === 'qris' && Array.isArray(data.urls)) {
+    event.waitUntil(keepQris(data.urls.filter((url) => typeof url === 'string' && url !== ''), !!data.refresh));
   }
 
   if (data.type === 'clear-pages') {
@@ -245,7 +342,8 @@ const replayOutbox = async () => {
 
       let response;
       try {
-        response = await fetch(current.syncUrl || SYNC_URL, {
+        const url = row.kind === 'cash' ? (current.cashUrl || CASH_URL) : (current.syncUrl || SYNC_URL);
+        response = await fetch(url, {
           method: 'POST',
           credentials: 'same-origin',
           headers: {

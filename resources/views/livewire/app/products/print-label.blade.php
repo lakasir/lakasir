@@ -26,7 +26,12 @@
 
     <x-ui.card :title="__('Print setting')">
       <div class="space-y-4">
-        <x-ui.tabs variant="segmented" wire:model="data.items_per_row" :options="[1 => '1', 2 => '2', 3 => '3', 4 => '4']" />
+        <x-ui.tabs variant="segmented" wire:model="data.items_per_row" :options="[
+            1 => '1',
+            2 => '2',
+            3 => '3',
+            4 => '4',
+        ]" />
         <p class="text-xs text-pos-muted">{{ __('Items per row') }}</p>
         <x-ui.input wire:model="data.vertical_gap" type="number" inputmode="numeric" :label="__('Vertical gap')" suffix="px" />
         <x-ui.input wire:model="data.horizontal_gap" type="number" inputmode="numeric" :label="__('Horizontal gap')" suffix="px" />

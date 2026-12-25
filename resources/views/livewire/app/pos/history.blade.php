@@ -36,7 +36,11 @@
             $at = $selling->date ? \Illuminate\Support\Carbon::parse($selling->date, 'UTC')->setTimezone($tz) : null;
           @endphp
           <x-ui.list-item wire:key="pos-sale-{{ $selling->id }}" data-test="pos-sale-{{ $selling->id }}" :title="$selling->code"
-            :subtitle="collect([$at?->format('d M H:i'), $selling->paymentMethod?->name, $selling->member?->name])->filter()->join(' · ')"
+            :subtitle="collect([
+                $at?->format('d M H:i'),
+                $selling->paymentMethod?->name,
+                $selling->member?->name,
+            ])->filter()->join(' · ')"
             :meta="price_format((float) $selling->grand_total_price)" icon="heroicon-o-receipt-percent"
             :href="route('app.pos.history.show', ['record' => $selling->id])" />
         @endforeach

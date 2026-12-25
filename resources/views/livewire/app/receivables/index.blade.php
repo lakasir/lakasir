@@ -21,7 +21,11 @@
     </x-ui.search-bar>
 
     <x-ui.tabs wire:model.live="filters.status"
-      :options="['' => __('All'), 'unpaid' => __('Unpaid'), 'paid' => __('Paid off')]" />
+      :options="[
+          '' => __('All'),
+          'unpaid' => __('Unpaid'),
+          'paid' => __('Paid off'),
+      ]" />
 
     <x-ui.filter-chips :chips="$this->filterChips()" />
   </x-ui.page>

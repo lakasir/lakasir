@@ -49,7 +49,10 @@ test('users are forbidden while the feature is off', function () {
 
 test('a user is created in the current shop with a role', function () {
     actingAs(adminLaneOwner());
-    $role = Role::create(['name' => 'kasir', 'guard_name' => 'web']);
+    $role = Role::create([
+        'name' => 'kasir',
+        'guard_name' => 'web',
+    ]);
 
     Livewire::test(Form::class)
         ->set('form.name', 'Kasir Baru')
@@ -88,13 +91,20 @@ test('editing keeps the password when left empty and owners cannot be edited', f
 
     expect($staff->fresh())->name->toBe('Staff Ganti')->password->toBe($hash);
 
-    actingAs(adminLaneUser(['read user', 'update user'], 'manager@toko.test'));
+    actingAs(adminLaneUser([
+        'read user',
+        'update user',
+    ], 'manager@toko.test'));
     get(route('app.users.edit', ['record' => $owner->id]))->assertForbidden();
 });
 
 test('a user from another shop cannot be opened', function () {
     actingAs(adminLaneOwner());
-    $stranger = User::create(['name' => 'Asing', 'email' => 'asing@lain.test', 'password' => bcrypt('x')]);
+    $stranger = User::create([
+        'name' => 'Asing',
+        'email' => 'asing@lain.test',
+        'password' => bcrypt('x'),
+    ]);
 
     get(route('app.users.edit', ['record' => $stranger->id]))->assertNotFound();
 });

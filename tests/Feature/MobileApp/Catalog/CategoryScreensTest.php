@@ -80,5 +80,8 @@ test('categories are bulk deleted', function () {
         ->call('deleteSelected')
         ->assertDispatched('app-toast');
 
-    expect(Category::whereKey([$a->id, $b->id])->count())->toBe(0);
+    expect(Category::whereKey([
+        $a->id,
+        $b->id,
+    ])->count())->toBe(0);
 });

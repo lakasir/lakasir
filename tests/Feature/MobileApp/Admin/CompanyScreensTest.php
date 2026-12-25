@@ -58,7 +58,10 @@ test('a shop is edited and its members synced through the assignment service', f
 
 test('a shop the user does not belong to cannot be edited', function () {
     actingAs(adminLaneOwner());
-    $other = Company::create(['name' => 'Toko Lain', 'enabled' => true]);
+    $other = Company::create([
+        'name' => 'Toko Lain',
+        'enabled' => true,
+    ]);
 
     get(route('app.companies.edit', ['record' => $other->id]))->assertNotFound();
 });
@@ -86,10 +89,22 @@ test('a new shop is provisioned and becomes current', function () {
 test('the shop switcher puts an enabled shop of mine in the session', function () {
     $owner = adminLaneOwner();
     $current = Company::getCurrent();
-    $second = Company::create(['name' => 'Cabang B', 'enabled' => true]);
-    $disabled = Company::create(['name' => 'Cabang Mati', 'enabled' => false]);
-    $foreign = Company::create(['name' => 'Bukan Saya', 'enabled' => true]);
-    $owner->companies()->syncWithoutDetaching([$second->id => ['is_owner' => true], $disabled->id => ['is_owner' => true]]);
+    $second = Company::create([
+        'name' => 'Cabang B',
+        'enabled' => true,
+    ]);
+    $disabled = Company::create([
+        'name' => 'Cabang Mati',
+        'enabled' => false,
+    ]);
+    $foreign = Company::create([
+        'name' => 'Bukan Saya',
+        'enabled' => true,
+    ]);
+    $owner->companies()->syncWithoutDetaching([
+        $second->id => ['is_owner' => true],
+        $disabled->id => ['is_owner' => true],
+    ]);
     $current->makeCurrent();
     actingAs($owner);
 

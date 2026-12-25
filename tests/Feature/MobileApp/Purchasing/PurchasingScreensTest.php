@@ -27,15 +27,32 @@ beforeEach(function () {
 
 test('the purchasing list renders with stats, searches and filters by status', function () {
     actingAs(purchasingLaneOwner());
-    $beras = Supplier::create(['name' => 'Toko Beras', 'phone_number' => '081111111111']);
-    $gula = Supplier::create(['name' => 'Toko Gula', 'phone_number' => '081111111112']);
-    purchasingLanePurchasing(['supplier' => $beras, 'number' => 'PO-BERAS']);
-    purchasingLanePurchasing(['supplier' => $gula, 'number' => 'PO-GULA', 'status' => PurchasingStatus::approved]);
+    $beras = Supplier::create([
+        'name' => 'Toko Beras',
+        'phone_number' => '081111111111',
+    ]);
+    $gula = Supplier::create([
+        'name' => 'Toko Gula',
+        'phone_number' => '081111111112',
+    ]);
+    purchasingLanePurchasing([
+        'supplier' => $beras,
+        'number' => 'PO-BERAS',
+    ]);
+    purchasingLanePurchasing([
+        'supplier' => $gula,
+        'number' => 'PO-GULA',
+        'status' => PurchasingStatus::approved,
+    ]);
 
     get(route('app.purchasings.index'))->assertOk()->assertSee('PO-BERAS')->assertSee('PO-GULA');
 
     $list = Livewire::test(Index::class);
-    expect($list->instance()->stats)->toBe(['approved' => 1, 'reviewing' => 0, 'pending' => 1]);
+    expect($list->instance()->stats)->toBe([
+        'approved' => 1,
+        'reviewing' => 0,
+        'pending' => 1,
+    ]);
 
     $list->set('search', 'Gula')->assertSee('PO-GULA')->assertDontSee('PO-BERAS')
         ->set('search', '')
@@ -46,8 +63,14 @@ test('the purchasing list renders with stats, searches and filters by status', f
 
 test('the purchasing list filters by date range', function () {
     actingAs(purchasingLaneOwner());
-    purchasingLanePurchasing(['number' => 'PO-OLD', 'date' => now()->subMonth()->toDateString()]);
-    purchasingLanePurchasing(['number' => 'PO-NEW', 'date' => now()->toDateString()]);
+    purchasingLanePurchasing([
+        'number' => 'PO-OLD',
+        'date' => now()->subMonth()->toDateString(),
+    ]);
+    purchasingLanePurchasing([
+        'number' => 'PO-NEW',
+        'date' => now()->toDateString(),
+    ]);
 
     Livewire::test(Index::class)
         ->set('filters.start_date', now()->subDay()->toDateString())
@@ -89,13 +112,20 @@ test('a reader cannot create, edit or delete purchases', function () {
 
 test('a purchase is created through the purchasing service', function () {
     actingAs(purchasingLaneOwner());
-    $supplier = Supplier::create(['name' => 'PT Sumber', 'phone_number' => '081234567890']);
+    $supplier = Supplier::create([
+        'name' => 'PT Sumber',
+        'phone_number' => '081234567890',
+    ]);
     $method = purchasingLanePaymentMethod();
 
     Livewire::test(Form::class)
         ->assertSet('form.date', now()->toDateString())
         ->call('save')
-        ->assertHasErrors(['form.supplier_id', 'form.payment_method_id', 'form.due_date'])
+        ->assertHasErrors([
+            'form.supplier_id',
+            'form.payment_method_id',
+            'form.due_date',
+        ])
         ->set('form.supplier_id', $supplier->id)
         ->assertSee('081234567890')
         ->set('form.payment_method_id', $method->id)
@@ -117,7 +147,10 @@ test('a supplier can be created inline from the purchase form', function () {
     Livewire::test(Form::class)
         ->call('openSupplierSheet')
         ->call('createSupplier')
-        ->assertHasErrors(['newSupplier.name', 'newSupplier.phone_number'])
+        ->assertHasErrors([
+            'newSupplier.name',
+            'newSupplier.phone_number',
+        ])
         ->set('newSupplier.name', 'CV Baru')
         ->set('newSupplier.phone_number', '081234567890')
         ->call('createSupplier')
@@ -228,8 +261,15 @@ test('approving a purchase readies its stock and locks it', function () {
     actingAs(purchasingLaneOwner());
     $purchasing = purchasingLanePurchasing();
     $product = purchasingLaneProduct();
-    Stock::create(['product_id' => $product->id, 'purchasing_id' => $purchasing->id, 'stock' => 3, 'init_stock' => 3,
-        'initial_price' => 5000, 'selling_price' => 8000, 'date' => now()]);
+    Stock::create([
+        'product_id' => $product->id,
+        'purchasing_id' => $purchasing->id,
+        'stock' => 3,
+        'init_stock' => 3,
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+        'date' => now(),
+    ]);
 
     Livewire::test(Show::class, ['record' => $purchasing->id])
         ->set('status', PurchasingStatus::approved)
@@ -250,8 +290,15 @@ test('approving a purchase readies its stock and locks it', function () {
 test('only approvers may pick the approved status', function () {
     $purchasing = purchasingLanePurchasing();
     $product = purchasingLaneProduct();
-    Stock::create(['product_id' => $product->id, 'purchasing_id' => $purchasing->id, 'stock' => 1, 'init_stock' => 1,
-        'initial_price' => 5000, 'selling_price' => 8000, 'date' => now()]);
+    Stock::create([
+        'product_id' => $product->id,
+        'purchasing_id' => $purchasing->id,
+        'stock' => 1,
+        'init_stock' => 1,
+        'initial_price' => 5000,
+        'selling_price' => 8000,
+        'date' => now(),
+    ]);
     actingAs(purchasingLaneUser(permissions: ['read purchasing']));
 
     Livewire::test(Show::class, ['record' => $purchasing->id])

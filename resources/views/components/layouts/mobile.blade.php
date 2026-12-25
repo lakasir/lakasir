@@ -91,7 +91,7 @@
             }"
             :title="store?.syncing ? store.t('Sending…') : text"
             :class="store && (!store.online || store.attention > 0) ? 'bg-pos-danger' : 'bg-pos-warning'"
-            @click="if (document.querySelector('[data-app-offline-pos]')) { $event.preventDefault(); window.dispatchEvent(new CustomEvent('app-offline-outbox')) }"
+            @click="if (document.querySelector('[data-app-pos]')) { $event.preventDefault(); window.dispatchEvent(new CustomEvent('app-pos-outbox')) }"
             class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-2 py-0.5 text-xs font-semibold text-white"
             data-app-offline-badge data-test="app-offline-badge"></a>
         @endif

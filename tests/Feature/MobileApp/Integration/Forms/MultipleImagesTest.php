@@ -41,7 +41,10 @@ test('a product is created with several images stored like the filament upload',
         ->set('form.unit', 'bks')
         ->set('form.stock', 5)
         ->set('form.selling_price', 12000)
-        ->set('photos', [UploadedFile::fake()->image('depan.jpg'), UploadedFile::fake()->image('belakang.png')])
+        ->set('photos', [
+            UploadedFile::fake()->image('depan.jpg'),
+            UploadedFile::fake()->image('belakang.png'),
+        ])
         ->assertSee('data-test="image-remove-new-1"', false)
         ->call('save')
         ->assertHasNoErrors()
@@ -53,7 +56,10 @@ test('a product is created with several images stored like the filament upload',
         ->and($product->hero_images[0])->toStartWith('product/')
         ->and($product->hero_images[1])->toEndWith('.png')
         ->and(StoredFile::whereIn('relative_path', $product->hero_images)->pluck('original_name', 'relative_path')->all())
-        ->toBe([$product->hero_images[0] => 'depan.jpg', $product->hero_images[1] => 'belakang.png'])
+        ->toBe([
+            $product->hero_images[0] => 'depan.jpg',
+            $product->hero_images[1] => 'belakang.png',
+        ])
         ->and(StoredFile::where('relative_path', $product->hero_images[0])->value('disk'))->toBe('public');
 
     foreach ($product->hero_images as $path) {
@@ -82,7 +88,11 @@ test('editing a product removes and adds images and keeps the saved order', func
     $second = formsIntegrationStoredImage('product/second.jpg', 'second.jpg');
     $third = formsIntegrationStoredImage('product/third.jpg', 'third.jpg');
     $product = formsIntegrationProduct();
-    $product->hero_images = [$first, $second, $third];
+    $product->hero_images = [
+        $first,
+        $second,
+        $third,
+    ];
     $product->save();
 
     get(route('app.products.edit', ['record' => $product->id]))
@@ -91,9 +101,16 @@ test('editing a product removes and adds images and keeps the saved order', func
         ->assertSee(Storage::disk('public')->url($second), false);
 
     Livewire::test(Form::class, ['record' => $product->id])
-        ->assertSet('images', [$first, $second, $third])
+        ->assertSet('images', [
+            $first,
+            $second,
+            $third,
+        ])
         ->call('removeImage', $second)
-        ->assertSet('images', [$first, $third])
+        ->assertSet('images', [
+            $first,
+            $third,
+        ])
         ->set('photos', [UploadedFile::fake()->image('baru.jpg')])
         ->call('save')
         ->assertHasNoErrors()
@@ -102,7 +119,10 @@ test('editing a product removes and adds images and keeps the saved order', func
     $images = $product->fresh()->hero_images;
 
     expect($images)->toHaveCount(3)
-        ->and(array_slice($images, 0, 2))->toBe([$first, $third])
+        ->and(array_slice($images, 0, 2))->toBe([
+            $first,
+            $third,
+        ])
         ->and(StoredFile::where('relative_path', $second)->exists())->toBeFalse()
         ->and(StoredFile::where('relative_path', $images[2])->value('original_name'))->toBe('baru.jpg');
 

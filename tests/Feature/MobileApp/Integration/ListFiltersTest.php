@@ -48,8 +48,17 @@ test('products filter by category, non stock and expired, with removable chips',
     actingAs(User::firstOrFail());
     $food = Category::factory()->create(['name' => 'Makanan']);
     $drink = Category::factory()->create(['name' => 'Minuman']);
-    $rice = Product::factory()->create(['name' => 'Nasi Uduk', 'category_id' => $food->id, 'is_non_stock' => false, 'stock' => 5]);
-    Product::factory()->create(['name' => 'Teh Manis', 'category_id' => $drink->id, 'is_non_stock' => true]);
+    $rice = Product::factory()->create([
+        'name' => 'Nasi Uduk',
+        'category_id' => $food->id,
+        'is_non_stock' => false,
+        'stock' => 5,
+    ]);
+    Product::factory()->create([
+        'name' => 'Teh Manis',
+        'category_id' => $drink->id,
+        'is_non_stock' => true,
+    ]);
     $rice->stocks()->update(['expired' => now()->addDays(3)->toDateString()]);
 
     Livewire::test(ProductIndex::class)
@@ -74,9 +83,22 @@ test('sellings filter by channel, member and payment method', function () {
     actingAs(User::firstOrFail());
     $member = Member::factory()->create(['name' => 'Pelanggan Setia']);
     $qris = filtersLaneMethod('QRIS Toko', ['is_qris' => true]);
-    salesLaneSelling(['code' => 'SELLGOFOOD1', 'channel' => 'gofood', 'member_id' => null]);
-    salesLaneSelling(['code' => 'SELLMEMBER1', 'channel' => 'direct', 'member_id' => $member->id]);
-    salesLaneSelling(['code' => 'SELLQRIS001', 'channel' => 'direct', 'member_id' => null, 'payment_method_id' => $qris->id]);
+    salesLaneSelling([
+        'code' => 'SELLGOFOOD1',
+        'channel' => 'gofood',
+        'member_id' => null,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLMEMBER1',
+        'channel' => 'direct',
+        'member_id' => $member->id,
+    ]);
+    salesLaneSelling([
+        'code' => 'SELLQRIS001',
+        'channel' => 'direct',
+        'member_id' => null,
+        'payment_method_id' => $qris->id,
+    ]);
 
     Livewire::test(SellingIndex::class)
         ->set('filters.channel', 'gofood')
@@ -94,11 +116,26 @@ test('purchasings filter by payment status, supplier and payment method', functi
     Feature::activate(PurchasingFeature::class);
     Feature::activate(SupplierFeature::class);
     actingAs(purchasingLaneOwner());
-    $rice = Supplier::create(['name' => 'Toko Beras', 'phone_number' => '081111111111']);
-    $sugar = Supplier::create(['name' => 'Toko Gula', 'phone_number' => '081111111112']);
+    $rice = Supplier::create([
+        'name' => 'Toko Beras',
+        'phone_number' => '081111111111',
+    ]);
+    $sugar = Supplier::create([
+        'name' => 'Toko Gula',
+        'phone_number' => '081111111112',
+    ]);
     $transfer = filtersLaneMethod('Transfer Bank', ['is_debit' => true]);
-    purchasingLanePurchasing(['supplier' => $rice, 'number' => 'PO-PAID', 'payment_status' => true]);
-    purchasingLanePurchasing(['supplier' => $sugar, 'number' => 'PO-UNPAID', 'payment_status' => false, 'payment_method_id' => $transfer->id]);
+    purchasingLanePurchasing([
+        'supplier' => $rice,
+        'number' => 'PO-PAID',
+        'payment_status' => true,
+    ]);
+    purchasingLanePurchasing([
+        'supplier' => $sugar,
+        'number' => 'PO-UNPAID',
+        'payment_status' => false,
+        'payment_method_id' => $transfer->id,
+    ]);
 
     Livewire::test(PurchasingIndex::class)
         ->set('filters.payment_status', '1')
@@ -135,10 +172,32 @@ test('receivables filter by member and due date window', function () {
 test('vouchers filter by type, active, expired and period', function () {
     Feature::activate(VoucherFeature::class);
     actingAs(User::firstOrFail());
-    $base = ['nominal' => 10, 'kuota' => 5, 'minimal_buying' => 0];
-    Voucher::create($base + ['name' => 'Promo Jalan', 'code' => 'JALAN', 'type' => 'percentage', 'start_date' => today()->subDay(), 'expired' => today()->addDays(5)]);
-    Voucher::create($base + ['name' => 'Promo Lewat', 'code' => 'LEWAT', 'type' => 'flat', 'start_date' => today()->subMonth(), 'expired' => today()->subDays(3)]);
-    Voucher::create($base + ['name' => 'Promo Nanti', 'code' => 'NANTI', 'type' => 'flat', 'start_date' => today()->addMonth(), 'expired' => today()->addMonths(2)]);
+    $base = [
+        'nominal' => 10,
+        'kuota' => 5,
+        'minimal_buying' => 0,
+    ];
+    Voucher::create($base + [
+        'name' => 'Promo Jalan',
+        'code' => 'JALAN',
+        'type' => 'percentage',
+        'start_date' => today()->subDay(),
+        'expired' => today()->addDays(5),
+    ]);
+    Voucher::create($base + [
+        'name' => 'Promo Lewat',
+        'code' => 'LEWAT',
+        'type' => 'flat',
+        'start_date' => today()->subMonth(),
+        'expired' => today()->subDays(3),
+    ]);
+    Voucher::create($base + [
+        'name' => 'Promo Nanti',
+        'code' => 'NANTI',
+        'type' => 'flat',
+        'start_date' => today()->addMonth(),
+        'expired' => today()->addMonths(2),
+    ]);
 
     Livewire::test(VoucherIndex::class)
         ->set('filters.type', 'percentage')
@@ -163,7 +222,10 @@ test('payment methods filter by each flag', function () {
     Feature::activate(PaymentMethodFeature::class);
     actingAs(User::firstOrFail());
     filtersLaneMethod('Kas Laci', ['is_cash' => true]);
-    filtersLaneMethod('Dompet Digital', ['is_wallet' => true, 'is_qris' => true]);
+    filtersLaneMethod('Dompet Digital', [
+        'is_wallet' => true,
+        'is_qris' => true,
+    ]);
     filtersLaneMethod('Kartu Debit', ['is_debit' => true]);
 
     Livewire::test(PaymentMethodIndex::class)
@@ -182,7 +244,11 @@ test('payment methods filter by each flag', function () {
 test('cash drawers filter still open yes and no', function () {
     actingAs(User::firstOrFail());
     $open = salesLaneDrawer();
-    $closed = salesLaneDrawer(['closed_by' => User::firstOrFail()->id, 'closed_at' => now(), 'counted_cash' => 100000]);
+    $closed = salesLaneDrawer([
+        'closed_by' => User::firstOrFail()->id,
+        'closed_at' => now(),
+        'counted_cash' => 100000,
+    ]);
 
     Livewire::test(CashDrawerIndex::class)
         ->set('filters.open', '1')

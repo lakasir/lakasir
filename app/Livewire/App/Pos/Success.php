@@ -3,48 +3,54 @@
 namespace App\Livewire\App\Pos;
 
 use App\Livewire\App\Pos\Concerns\PrintsReceipts;
-use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Selling;
+use App\Services\MobileApp\Pos\PosCheckout;
 use App\Services\MobileApp\Pos\PosReceipts;
-use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 
 /**
- * The recorded sale after payment (POS v2 payment success step): change or total,
- * reference, method, time, cashier; print the receipt or start a new sale. With `pane` it is the
- * last step of the app.pos right pane and "New sale" swaps the pane back to the cart.
+ * The recorded sale after payment (app.pos.success/{record}). record is the sale's client reference
+ * (a local-first sale, also one still waiting in the outbox) or a sale id. The browser renders it
+ * from its outbox; a stored sale the device does not hold comes from the server (summary).
  */
 class Success extends PosScreen
 {
     use PrintsReceipts;
 
-    public int $recordId;
+    /**
+     * Record of the one success page the service worker keeps for offline use (any sale renders in it).
+     */
+    public const SHELL = 'local';
 
     #[Locked]
-    public bool $pane = false;
+    public string $record;
 
-    public function mount(int $record, bool $pane = false): void
+    #[Locked]
+    public ?array $sale = null;
+
+    public function mount(string $record): void
     {
-        $this->recordId = $record;
-        $this->pane = $pane;
-        abort_unless($this->selling, 404);
-    }
+        abort_unless(preg_match('/^[A-Za-z0-9-]{1,64}$/', $record) === 1, 404);
 
-    #[Computed]
-    public function selling(): ?Selling
-    {
-        return app(PosReceipts::class)->printable($this->recordId);
-    }
+        $this->record = $record;
+        $selling = ctype_digit($record)
+            ? app(PosReceipts::class)->printable((int) $record)
+            : $this->byReference($record);
 
-    public function isCash(): bool
-    {
-        $method = $this->selling->paymentMethod;
+        abort_if(ctype_digit($record) && ! $selling, 404);
 
-        return $method && $method->type === PaymentMethod::TYPE_CASH && ! $method->is_credit;
+        $this->sale = $selling ? app(PosCheckout::class)->summary($selling) : null;
     }
 
     public function render()
     {
         return view('livewire.app.pos.success')->title(__('Payment successful!'));
+    }
+
+    private function byReference(string $reference): ?Selling
+    {
+        $selling = app(PosCheckout::class)->existing($reference);
+
+        return $selling ? app(PosReceipts::class)->printable($selling->id) : null;
     }
 }
