@@ -9,6 +9,8 @@ use Filament\Actions\Imports\ImportColumn;
 use Filament\Actions\Imports\Importer;
 use Filament\Actions\Imports\Models\Import;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
 
 class ProductImporter extends Importer
 {
@@ -32,13 +34,13 @@ class ProductImporter extends Importer
             ImportColumn::make('unit')
                 ->rules(['nullable', 'string', 'max:50']),
             ImportColumn::make('stock')
-                ->integer()
+                ->castStateUsing(fn (mixed $originalState): mixed => self::parseNumber($originalState))
                 ->rules(['nullable', 'integer', 'min:0']),
             ImportColumn::make('initial_price')
-                ->numeric()
+                ->castStateUsing(fn (mixed $originalState): mixed => self::parseNumber($originalState))
                 ->rules(['nullable', 'numeric', 'min:0']),
             ImportColumn::make('selling_price')
-                ->numeric()
+                ->castStateUsing(fn (mixed $originalState): mixed => self::parseNumber($originalState))
                 ->rules(['nullable', 'numeric', 'min:0']),
             ImportColumn::make('type')
                 ->rules(['nullable', 'string', 'max:50']),
@@ -80,18 +82,6 @@ class ProductImporter extends Importer
     public function beforeFill(): void
     {
         $this->data['category_id'] = $this->resolveCategory($this->data['category'] ?? null)->getKey();
-
-        if (blank($this->data['type'] ?? null)) {
-            $this->data['type'] = 'product';
-        }
-
-        if (blank($this->data['stock'] ?? null)) {
-            $this->data['stock'] = 0;
-        }
-
-        if (blank($this->data['unit'] ?? null)) {
-            $this->data['unit'] = 'PCS';
-        }
     }
 
     /**
@@ -125,23 +115,33 @@ class ProductImporter extends Importer
         }
     }
 
+    /**
+     * Only a mapped column with a value changes a product; a new product gets
+     * the defaults for the rest.
+     */
     public function fillRecord(): void
     {
-        $attributes = [
-            'name' => $this->data['name'],
-            'category_id' => $this->data['category_id'],
-            'sku' => $this->data['sku'] ?? null,
-            'unit' => $this->data['unit'] ?? 'PCS',
-            'initial_price' => $this->data['initial_price'] ?? 0,
-            'selling_price' => $this->data['selling_price'] ?? 0,
-            'type' => $this->data['type'] ?? 'product',
+        $defaults = [
+            'sku' => null,
+            'unit' => 'PCS',
+            'initial_price' => 0,
+            'selling_price' => 0,
+            'type' => 'product',
+            'stock' => 0,
         ];
+        $given = array_filter(
+            Arr::only($this->data, array_keys($defaults)),
+            fn (mixed $value, string $column): bool => filled($value) && filled($this->columnMap[$column] ?? null),
+            ARRAY_FILTER_USE_BOTH,
+        );
 
-        if (! $this->record->exists) {
-            $attributes['stock'] = $this->data['stock'] ?? 0;
-        }
-
-        $this->record->fill($attributes);
+        $this->record->fill(array_merge(
+            $this->record->exists ? Arr::except($given, 'stock') : array_merge($defaults, $given),
+            Arr::only($this->data, [
+                'name',
+                'category_id',
+            ]),
+        ));
     }
 
     public function afterSave(): void
@@ -159,6 +159,31 @@ class ProductImporter extends Importer
         }
 
         return $body;
+    }
+
+    /**
+     * A number as a shop writes it: 15000, 15.000, Rp 1.500.000,50 or
+     * 1,500,000.50. Three digits after a separator are thousands. A number that
+     * fits none of these refuses the row instead of storing a wrong price.
+     *
+     * @throws ValidationException
+     */
+    private static function parseNumber(mixed $value): mixed
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return is_string($value) ? null : $value;
+        }
+
+        $number = (string) preg_replace('/^(rp\.?|idr)\s*/i', '', trim($value));
+
+        return match (1) {
+            preg_match('/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/', $number) => (float) str_replace(['.', ','], ['', '.'], $number),
+            preg_match('/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/', $number) => (float) str_replace(',', '', $number),
+            preg_match('/^(\d+|\d+[.,]\d{1,2}|\d{4,}[.,]\d+)$/', $number) => (float) str_replace(',', '.', $number),
+            default => throw ValidationException::withMessages([
+                'number' => __('The number :value cannot be read. Write it like 15000 or 15.000.', ['value' => $value]),
+            ]),
+        };
     }
 
     private function resolveCategory(?string $name): Category
@@ -225,7 +250,7 @@ class ProductImporter extends Importer
         [$price, $unit] = $segments;
         $stock = $segments[2] ?? 1;
 
-        if (! is_numeric($price) || $unit === '') {
+        if ($unit === '') {
             return;
         }
 
@@ -235,8 +260,8 @@ class ProductImporter extends Importer
         $product->priceUnits()->updateOrCreate(
             ['unit' => $unit],
             [
-                'selling_price' => $price,
-                'stock' => is_numeric($stock) ? $stock : 1,
+                'selling_price' => self::parseNumber($price) ?? 0,
+                'stock' => self::parseNumber($stock) ?? 1,
             ],
         );
     }
