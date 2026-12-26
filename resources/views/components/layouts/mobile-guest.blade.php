@@ -1,5 +1,5 @@
 {{-- Mobile app guest layout (login). No navigation, POS v2 tokens, blueprint-free plain page. --}}
-@props(['title' => null])
+@props(['title' => null, 'wide' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -20,7 +20,7 @@
 
 <body class="pos min-h-dvh bg-pos-page font-sans text-pos-text antialiased">
   <main
-    class="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
+    class="mx-auto flex min-h-dvh w-full {{ $wide ? 'max-w-2xl' : 'max-w-md' }} flex-col justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
     <div class="mb-8 flex items-center gap-3">
       <img src="{{ asset('assets/logo/image.png') }}" alt="" class="h-10 w-10 object-contain">
       <span class="text-xl font-semibold">{{ config('app.name', 'Lakasir') }}</span>

@@ -41,7 +41,7 @@ Route::middleware([
 ])
     ->group(function () {
         Route::get('/', function () {
-            return redirect()->to('/member');
+            return redirect()->to('/onboard');
         });
         // Report PDFs: the Filament tenant panel's own guard and each report's
         // permission (the seeder gives them to the admin role). All four use

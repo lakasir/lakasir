@@ -40,6 +40,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
         'password',
         'fcm_token',
         'default_company_id',
+        'preferred_interface',
     ];
 
     /**

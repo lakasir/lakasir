@@ -1,9 +1,11 @@
 <?php
 
+use App\Livewire\Onboard;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Volt::route('/', 'pages/welcome');
+
+Route::get('/onboard', Onboard::class)->name('onboard');
 
 Route::view('/offline', 'offline');
 

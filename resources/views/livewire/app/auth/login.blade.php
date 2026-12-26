@@ -14,6 +14,10 @@
   </form>
 
   <p class="mt-8 text-center text-xs text-pos-muted">
+    <a href="{{ route('onboard') }}" class="underline">{{ __('Change interface') }}</a>
+  </p>
+
+  <p class="mt-2 text-center text-xs text-pos-muted">
     <a href="{{ url('/member') }}" class="underline">{{ __('Open the admin panel') }}</a>
   </p>
 </div>

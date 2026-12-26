@@ -79,5 +79,15 @@
     "Draft": "Draf",
     "Rejected": "Ditolak",
     "No payments yet": "Belum ada pembayaran",
-    "Scan a product barcode or add an item.": "Pindai barcode produk atau tambah item."
+    "Scan a product barcode or add an item.": "Pindai barcode produk atau tambah item.",
+    "A phone-sized till for the counter and the floor.": "Kasir seukuran ponsel untuk meja kasir dan area toko.",
+    "Admin panel": "Panel admin",
+    "Change interface": "Ganti tampilan",
+    "Choose your interface": "Pilih tampilan Anda",
+    "Desktop first": "Desktop dulu",
+    "Mobile app": "Aplikasi mobile",
+    "Mobile first": "Mobile dulu",
+    "Pick where you want to start. You can change it any time before signing in.": "Pilih tempat Anda ingin mulai. Anda bisa menggantinya kapan saja sebelum masuk.",
+    "The full back office: products, reports, settings.": "Back office lengkap: produk, laporan, pengaturan.",
+    "Your choice is remembered on this device and saved to your account.": "Pilihan Anda diingat di perangkat ini dan disimpan ke akun Anda."
 }

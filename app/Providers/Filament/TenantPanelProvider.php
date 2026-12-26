@@ -44,12 +44,15 @@ use App\Filament\Tenant\Resources\VoucherResource;
 use App\Http\Middleware\IdentifyCompany;
 use App\Http\Middleware\LocalizationMiddleware;
 use App\Http\Middleware\SetCurrentCompany;
+use App\Http\Responses\Auth\TenantLoginResponse;
 use App\Models\Tenants\About;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Forms\Components\DatePicker;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Http\Responses\Auth\Contracts\LoginResponse;
+use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
@@ -78,6 +81,12 @@ class TenantPanelProvider extends PanelProvider
     public function register(): void
     {
         parent::register();
+
+        $this->app->bind(
+            LoginResponse::class,
+            TenantLoginResponse::class,
+        );
+
         DatePicker::configureUsing(function (DatePicker $datePicker): void {
             $datePicker
                 ->closeOnDateSelection()
@@ -91,6 +100,11 @@ class TenantPanelProvider extends PanelProvider
         $panel = $this->configurePanel($panel);
 
         $this->configureBrand($panel);
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+            fn (): View => view('filament.tenant.login-interface'),
+        );
 
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_END,
@@ -146,6 +160,13 @@ class TenantPanelProvider extends PanelProvider
             ->authGuard('web')
             ->path('/member')
             ->login(TenantLogin::class)
+            ->userMenuItems([
+                'interface' => MenuItem::make()
+                    ->label(__('Change interface'))
+                    ->icon('heroicon-o-arrows-right-left')
+                    ->url(fn (): string => route('onboard'))
+                    ->sort(-1),
+            ])
             ->navigation(fn (NavigationBuilder $navigationBuilder) => $this->buildNavigation($navigationBuilder))
             ->discoverResources(in: app_path('Filament/Tenant/Resources'), for: 'App\\Filament\\Tenant\\Resources')
             ->discoverPages(in: app_path('Filament/Tenant/Pages'), for: 'App\\Filament\\Tenant\\Pages')

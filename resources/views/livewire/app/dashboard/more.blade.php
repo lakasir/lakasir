@@ -41,6 +41,8 @@
     </section>
 
     <x-ui.list>
+      <x-ui.list-item :title="__('Change interface')" icon="heroicon-o-arrows-right-left" :href="route('onboard')"
+        :navigate="false" />
       <x-ui.list-item :title="__('Open the admin panel')" icon="heroicon-o-computer-desktop" href="{{ url('/member') }}"
         :chevron="false" :navigate="false" />
     </x-ui.list>

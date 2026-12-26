@@ -3,8 +3,9 @@
 namespace App\Filament\Tenant\Pages;
 
 use App\Models\Tenants\User;
+use App\Support\InterfacePreference;
 use Filament\Facades\Filament;
-use Filament\Http\Responses\Auth\LoginResponse;
+use Filament\Http\Responses\Auth\Contracts\LoginResponse;
 use Filament\Pages\Auth\Login;
 
 class TenantLogin extends Login
@@ -12,6 +13,7 @@ class TenantLogin extends Login
     public function authenticate(): ?LoginResponse
     {
         $loginResponse = parent::authenticate();
+
         /** @var User $user */
         $user = Filament::auth()->user();
 
@@ -34,8 +36,12 @@ class TenantLogin extends Login
 
     public function mount(): void
     {
-        if (Filament::auth()->check()) {
-            redirect()->intended(Filament::getUrl());
+        if ($user = Filament::auth()->user()) {
+            $mode = InterfacePreference::saved($user);
+
+            $this->redirect(InterfacePreference::intended($mode) ?? InterfacePreference::home($mode));
+
+            return;
         }
 
         if (app()->environment('demo')) {

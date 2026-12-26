@@ -79,5 +79,15 @@
     "Draft": "Draft",
     "Rejected": "Rejected",
     "No payments yet": "No payments yet",
-    "Scan a product barcode or add an item.": "Scan a product barcode or add an item."
+    "Scan a product barcode or add an item.": "Scan a product barcode or add an item.",
+    "A phone-sized till for the counter and the floor.": "A phone-sized till for the counter and the floor.",
+    "Admin panel": "Admin panel",
+    "Change interface": "Change interface",
+    "Choose your interface": "Choose your interface",
+    "Desktop first": "Desktop first",
+    "Mobile app": "Mobile app",
+    "Mobile first": "Mobile first",
+    "Pick where you want to start. You can change it any time before signing in.": "Pick where you want to start. You can change it any time before signing in.",
+    "The full back office: products, reports, settings.": "The full back office: products, reports, settings.",
+    "Your choice is remembered on this device and saved to your account.": "Your choice is remembered on this device and saved to your account."
 }

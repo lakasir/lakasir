@@ -22,6 +22,7 @@ export default {
     './resources/views/components/layouts/mobile-guest.blade.php',
     './resources/views/components/ui/**/*.blade.php',
     './resources/views/livewire/app/**/*.blade.php',
+    './resources/views/livewire/onboard.blade.php',
     './app/Livewire/App/**/*.php',
     './resources/views/mobile/**/*.blade.php',
     './resources/js/mobile.js',

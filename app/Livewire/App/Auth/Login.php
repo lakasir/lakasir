@@ -3,6 +3,7 @@
 namespace App\Livewire\App\Auth;
 
 use App\Models\Tenants\User;
+use App\Support\InterfacePreference;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -26,8 +27,10 @@ class Login extends Component
 
     public function mount(): void
     {
-        if (Auth::guard('web')->check()) {
-            $this->redirectRoute('app.dashboard');
+        if ($user = Auth::guard('web')->user()) {
+            $mode = InterfacePreference::saved($user, InterfacePreference::APP);
+
+            $this->redirect(InterfacePreference::home($mode));
 
             return;
         }
@@ -82,6 +85,14 @@ class Login extends Component
         }
 
         $user->profile()->firstOrCreate(['user_id' => $user->getKey()], ['timezone' => 'Asia/Jakarta']);
+
+        $mode = InterfacePreference::consume($user, InterfacePreference::APP);
+
+        if ($mode === InterfacePreference::MEMBER) {
+            $this->redirect(InterfacePreference::intended($mode) ?? InterfacePreference::home($mode));
+
+            return;
+        }
 
         $this->redirect($this->intendedUrl());
     }
