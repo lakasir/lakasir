@@ -158,7 +158,7 @@ class Product extends Model
     public function sellingPriceCalculate(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->firstStockOfWindow()?->selling_price ?? $this->selling_price ?? 0,
+            get: fn () => $this->firstStockOfWindow()?->currentSellingPrice() ?? $this->selling_price ?? 0,
             set: fn ($value) => $value
         );
     }
@@ -229,8 +229,13 @@ class Product extends Model
             $nearestExpired = now()->addDay($this->expiredDay);
 
             return $builder
+                ->where('stock', '>', 0)
                 ->whereDate('expired', '<=', $nearestExpired);
-        });
+        })->orderBy(Stock::query()
+            ->selectRaw('MIN(expired)')
+            ->whereColumn('stocks.product_id', 'products.id')
+            ->where('is_ready', 1)
+            ->where('stock', '>', 0));
     }
 
     public function expiredStock(): Attribute
@@ -242,7 +247,7 @@ class Product extends Model
                 return $this
                     ->stocks()
                     ->where('stock', '>', 0)
-                    ->whereDate('expired', '<=', $nearestExpired)->latest()->first();
+                    ->whereDate('expired', '<=', $nearestExpired)->orderBy('expired')->first();
             }
         );
     }

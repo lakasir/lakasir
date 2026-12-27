@@ -6,6 +6,7 @@ use App\Models\Tenants\Product;
 use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Stock;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -37,13 +38,58 @@ class StockService
     {
         $lastStock = $this->adjustStockPrepare($product);
 
-        if ($lastStock) {
-            $lastStock->stock = $lastStock->stock + $qty;
-            $lastStock->save();
-        } else {
-            $product->stock = $product->stock + $qty;
-            $product->save();
+        if (! $lastStock) {
+            $product->increment('stock', $qty);
+            $lastStock = $this->newestBatch($product);
         }
+
+        if ($lastStock) {
+            $lastStock->increment('stock', $qty);
+
+            return;
+        }
+
+        $this->create([
+            'product_id' => $product->getKey(),
+            'stock' => (float) Product::whereKey($product->getKey())->value('stock'),
+            'initial_price' => $product->initial_price,
+            'selling_price' => $product->selling_price,
+            'is_ready' => true,
+        ]);
+    }
+
+    /**
+     * Write an edited product price to the batch the product sells from: a
+     * recalculation reads the price back from that batch. A sold-out product
+     * uses its newest batch, the one addStock() refills.
+     *
+     * What a purchase cost and was priced at is history: on its batch only the
+     * price it sells for now changes, and an edited cost is not stored.
+     *
+     * @param  array<string, mixed>  $prices  initial_price and/or selling_price
+     */
+    public function updateActivePrice(Product $product, array $prices): void
+    {
+        $batch = $product->stockLatestCalculateIn()->first() ?? $this->newestBatch($product);
+
+        if ($batch?->purchasing_id === null) {
+            $batch?->update(Arr::only($prices, ['initial_price', 'selling_price']));
+
+            return;
+        }
+
+        if (isset($prices['selling_price'])) {
+            $price = (float) $prices['selling_price'];
+            $batch->update(['active_selling_price' => $price === (float) $batch->selling_price ? null : $price]);
+        }
+    }
+
+    private function newestBatch(Product $product): ?Stock
+    {
+        /** @var ?Stock $batch */
+        $batch = $product->stocks()->where('type', 'in')->orderByDesc('created_at')->orderByDesc('id')->first();
+
+        return $batch;
     }
 
     /**
@@ -54,22 +100,23 @@ class StockService
      * selling the last unit cannot both succeed; a sale that no longer fits
      * throws a validation error and its transaction rolls back.
      *
+     * Returns what the taken units cost: each batch has its own cost, and
+     * units without a batch cost what the product costs.
+     *
      * @throws ValidationException
      */
-    public function reduceStock(Product $product, float $qty): void
+    public function reduceStock(Product $product, float $qty): float
     {
         $qty = (float) $qty;
 
         // Nothing to take: a service or a non-stock product.
         if (! $product->tracksStock()) {
-            return;
+            return (float) $product->initial_price * $qty;
         }
 
         if (DB::transactionLevel() === 0) {
             // Nothing to lock against: behave as before, one batch at a time.
-            $this->reduceUnlocked($product, $qty);
-
-            return;
+            return $this->reduceUnlocked($product, $qty);
         }
 
         /** @var Product $locked */
@@ -98,7 +145,7 @@ class StockService
             $locked->stock = (float) $locked->stock - $qty;
             $locked->save();
 
-            return;
+            return (float) $locked->initial_price * $qty;
         }
 
         if ($batches->sum(fn (Stock $batch) => (float) $batch->stock) < $qty) {
@@ -108,6 +155,7 @@ class StockService
         }
 
         $remaining = $qty;
+        $cost = 0.0;
         foreach ($batches as $batch) {
             if ($remaining <= 0) {
                 break;
@@ -116,15 +164,19 @@ class StockService
             $batch->stock = (float) $batch->stock - $take;
             $batch->save();
             $remaining -= $take;
+            $cost += $take * (float) $batch->initial_price;
         }
+
+        return $cost;
     }
 
     /**
      * The unlocked path: consume batch by batch, then the product's own stock.
      */
-    private function reduceUnlocked(Product $product, float $qty): void
+    private function reduceUnlocked(Product $product, float $qty): float
     {
         $remaining = $qty;
+        $cost = 0.0;
 
         while ($remaining > 0) {
             $lastStock = $this->adjustStockPrepare($product);
@@ -132,17 +184,16 @@ class StockService
                 $product->stock = $product->stock - $remaining;
                 $product->save();
 
-                return;
+                return $cost + $remaining * (float) $product->initial_price;
             }
-            if ($lastStock->stock < $remaining) {
-                $remaining -= $lastStock->stock;
-                $lastStock->stock = 0;
-            } else {
-                $lastStock->stock = $lastStock->stock - $remaining;
-                $remaining = 0;
-            }
+            $take = min($remaining, (float) $lastStock->stock);
+            $lastStock->stock = (float) $lastStock->stock - $take;
             $lastStock->save();
+            $remaining -= $take;
+            $cost += $take * (float) $lastStock->initial_price;
         }
+
+        return $cost;
     }
 
     public function create(array $data, ?Purchasing $purchasing = null): Stock
@@ -161,14 +212,48 @@ class StockService
         return $stock;
     }
 
-    public function update(Stock $stock, array $data, ?Purchasing $purchasing = null)
+    /**
+     * Edit a stock entry. $data['stock'] is the quantity the user wants to see
+     * instead of $shownStock, the quantity on their screen (by default the one
+     * $stock was loaded with). Only that difference is added, to the row as it
+     * is now, so sales made in the meantime are kept.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException when more was sold than the correction leaves
+     */
+    public function update(Stock $stock, array $data, ?Purchasing $purchasing = null, ?float $shownStock = null): void
     {
-        $data['init_stock'] = $data['stock'];
-        $stock->fill($data);
-        $stock->product()->associate(Product::find($data['product_id']));
-        if ($purchasing) {
-            $stock->purchasing()->associate($purchasing);
-        }
-        $stock->save();
+        $shownStock ??= (float) $stock->getOriginal('stock');
+        $change = is_numeric($data['stock'] ?? null) ? (float) $data['stock'] - $shownStock : 0.0;
+
+        DB::transaction(function () use ($stock, $data, $purchasing, $change): void {
+            Product::whereKey($stock->product_id)->lockForUpdate()->first();
+            $locked = Stock::whereKey($stock->getKey())->lockForUpdate()->firstOrFail();
+            $locked->fill(Arr::except($data, ['stock', 'init_stock', 'product_id']));
+
+            if (isset($data['product_id']) && (int) $data['product_id'] !== (int) $locked->product_id) {
+                $locked->product()->associate(Product::findOrFail($data['product_id']));
+            }
+
+            if ($change !== 0.0) {
+                $locked->stock = (float) $locked->stock + $change;
+                $locked->init_stock = (float) $locked->init_stock + $change;
+
+                if ($locked->stock < 0) {
+                    throw ValidationException::withMessages([
+                        'stock' => __('The stock cannot be less than zero.'),
+                    ]);
+                }
+            }
+
+            if ($purchasing) {
+                $locked->purchasing()->associate($purchasing);
+            }
+
+            $locked->save();
+            $stock->setRawAttributes($locked->getAttributes(), true);
+            $stock->unsetRelation('product');
+        });
     }
 }

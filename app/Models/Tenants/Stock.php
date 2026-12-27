@@ -41,6 +41,25 @@ class Stock extends Model
         return $this->belongsTo(Purchasing::class);
     }
 
+    /**
+     * What this batch sells for now. selling_price stays as it was entered,
+     * because an approved purchase reports it; a later price edit of the
+     * product is kept in active_selling_price until the entry itself is edited.
+     */
+    public function currentSellingPrice(): ?float
+    {
+        return $this->active_selling_price ?? $this->selling_price;
+    }
+
+    public static function booted(): void
+    {
+        static::updating(function (self $stock): void {
+            if ($stock->isDirty('selling_price')) {
+                $stock->active_selling_price = null;
+            }
+        });
+    }
+
     public function scopeProduct($query, $product_id)
     {
         return $query->where('product_id', $product_id);

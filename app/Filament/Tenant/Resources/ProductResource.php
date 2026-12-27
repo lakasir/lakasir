@@ -134,7 +134,8 @@ class ProductResource extends Resource
                     ->toggle()
                     ->query(function (Builder $query) {
                         return $query
-                            ->nearestExpiredProduct();
+                            ->nearestExpiredProduct()
+                            ->reorder();
                     }),
                 SelectFilter::make('show')
                     ->label(__('Status'))

@@ -50,7 +50,7 @@ class StatsProduct extends BaseWidget
         return [
             $stock,
             Stat::make(__('Sold'), $selingDetail->sold ?? 0),
-            Stat::make(__('Revenue'), Number::abbreviate(
+            Stat::make(__('Net Profit'), Number::abbreviate(
                 ($selingDetail->price ?? 0) - ($selingDetail->cost ?? 0),
             )),
             Stat::make(__('Discount'), Number::abbreviate(

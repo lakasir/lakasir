@@ -8,6 +8,7 @@ use App\Services\Tenants\PurchasingService;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 class EditPurchasing extends EditRecord
 {
@@ -18,6 +19,11 @@ class EditPurchasing extends EditRecord
     public function __construct()
     {
         $this->purchasingService = new PurchasingService;
+    }
+
+    protected function authorizeAccess(): void
+    {
+        Gate::authorize('updateDetails', $this->getRecord());
     }
 
     public function getTitle(): string|Htmlable

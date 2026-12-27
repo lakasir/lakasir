@@ -6,6 +6,7 @@ use App\Features\ProductStock;
 use App\Models\Tenants\Product;
 use App\Services\Tenants\StockService;
 use Illuminate\Contracts\Validation\DataAwareRule;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Laravel\Pennant\Feature;
 
@@ -44,6 +45,26 @@ class ProductObserver extends AbstractObserver implements DataAwareRule
         if ($product->expired != null) {
             $this->data = ['expired' => $product->expired];
             $product->expired = null;
+        }
+    }
+
+    /**
+     * A product that counts stock again has what is left in its batches,
+     * unless the caller enters a stock.
+     */
+    public function updating(Product $product): void
+    {
+        if ($product->isDirty('is_non_stock') && ! $product->is_non_stock && ! $product->isDirty('stock')) {
+            $product->stock = (float) $product->stockLatestCalculateIn()->sum('stock');
+        }
+    }
+
+    public function updated(Product $product): void
+    {
+        $prices = Arr::only($product->getChanges(), ['initial_price', 'selling_price']);
+
+        if ($prices !== []) {
+            (new StockService)->updateActivePrice($product, $prices);
         }
     }
 

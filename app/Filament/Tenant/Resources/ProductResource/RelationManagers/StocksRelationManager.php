@@ -9,12 +9,17 @@ use App\Filament\Tenant\Resources\ProductResource\Traits\HasProductForm;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Stock;
 use App\Services\Tenants\StockService;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class StocksRelationManager extends RelationManager
 {
@@ -30,6 +35,8 @@ class StocksRelationManager extends RelationManager
                     ->required()
                     ->options(StockType::all()),
                 ...Stock::form(),
+                Hidden::make('shown_stock')
+                    ->visibleOn('edit'),
             ])
             ->columns(1);
     }
@@ -67,11 +74,25 @@ class StocksRelationManager extends RelationManager
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
+                    ->mutateRecordDataUsing(fn (array $data): array => array_merge($data, [
+                        'shown_stock' => $data['stock'],
+                    ]))
                     ->action(function (Stock $record, array $data, StockService $stockService) {
-                        $stockService->update($record, array_merge($data, [
-                            'product_id' => $record->product_id,
-                        ]));
-                        RecalculateEvent::dispatch(collect([$record->product]), []);
+                        try {
+                            DB::transaction(function () use ($record, $data, $stockService): void {
+                                $stockService->update(
+                                    $record,
+                                    Arr::except($data, 'shown_stock'),
+                                    shownStock: (float) $data['shown_stock'],
+                                );
+                                RecalculateEvent::dispatch(collect([$record->product]), []);
+                            });
+                        } catch (ValidationException $exception) {
+                            Notification::make()
+                                ->title($exception->getMessage())
+                                ->danger()
+                                ->send();
+                        }
                     }),
                 Tables\Actions\DeleteAction::make()
                     ->action(function (Stock $record) {
@@ -90,6 +111,31 @@ class StocksRelationManager extends RelationManager
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('Stock History');
+    }
+
+    /**
+     * The same permissions as the stock API. They live here and not in a policy
+     * for Stock, because purchasing items are stocks too and follow the
+     * purchasing permissions.
+     */
+    protected function canCreate(): bool
+    {
+        return can('create product stock');
+    }
+
+    protected function canEdit(Model $record): bool
+    {
+        return can('update product stock');
+    }
+
+    protected function canDelete(Model $record): bool
+    {
+        return can('delete product stock');
+    }
+
+    protected function canDeleteAny(): bool
+    {
+        return can('delete product stock');
     }
 
     public function isReadOnly(): bool

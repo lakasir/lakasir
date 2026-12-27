@@ -22,15 +22,16 @@ class SellingDetail extends Model
         return $this->belongsTo(Selling::class);
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     public function pricePerUnit(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->price / $this->qty,
+            get: fn () => $this->qty > 0 ? $this->price / $this->qty : $this->price,
         );
     }
 

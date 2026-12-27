@@ -4,6 +4,7 @@ namespace App\Filament\Tenant\Resources\PurchasingResource\RelationManagers;
 
 use App\Constants\PurchasingStatus;
 use App\Events\RecalculateEvent;
+use App\Filament\Tenant\Resources\PurchasingResource;
 use App\Filament\Tenant\Resources\PurchasingResource\Traits\HasPurchasingForm;
 use App\Filament\Tenant\Resources\Traits\RefreshThePage;
 use App\Models\Tenants\Purchasing;
@@ -42,7 +43,7 @@ class StocksRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        $disabled = $this->getOwnerRecord()->status == PurchasingStatus::approved;
+        $disabled = $this->isReadOnly();
 
         return $table
             ->recordTitleAttribute('product.name')
@@ -60,12 +61,13 @@ class StocksRelationManager extends RelationManager
                     ->type('number')
                     ->translateLabel()
                     ->disabled($disabled)
-                    ->afterStateUpdated(function (Stock $record, $state) {
-                        $this->stockService->update($record, [
-                            'init_stock' => $state,
-                            'stock' => $state,
-                            'product_id' => $record->product_id,
-                        ]);
+                    ->rules([
+                        'required',
+                        'numeric',
+                        'min:0',
+                    ])
+                    ->updateStateUsing(function (Stock $record, $state) {
+                        $this->stockService->update($record, ['stock' => $state], shownStock: (float) $record->init_stock);
                         $this->purchasingService->update(
                             $this->ownerRecord->getKey(),
                             $this->purchasingService->getUpdatedPrice($this->ownerRecord)
@@ -74,6 +76,8 @@ class StocksRelationManager extends RelationManager
                             RecalculateEvent::dispatch(collect([$record->product]), []);
                         }
                         $this->refreshPage();
+
+                        return $state;
                     }),
                 TextInputColumn::make('expired')
                     ->disabled($disabled)
@@ -142,6 +146,6 @@ class StocksRelationManager extends RelationManager
     {
         $purchasing = $this->getOwnerRecord();
 
-        return $purchasing->status == PurchasingStatus::approved;
+        return $purchasing->status == PurchasingStatus::approved || ! PurchasingResource::canEdit($purchasing);
     }
 }
