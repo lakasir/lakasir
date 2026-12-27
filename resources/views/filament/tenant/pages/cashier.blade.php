@@ -696,7 +696,7 @@
               .table(['@lang('Tax price')', moneyFormat(selling.tax_price)]);
           }
           printerAction
-            .table(['@lang('Subtotal')', moneyFormat(selling.total_price)])
+            .table(['@lang('Subtotal')', moneyFormat(selling.total_price - selling.tax_price)])
           if ("@js(feature(Discount::class))" == 'true') {
             printerAction
               .table(['@lang('Discount')',
