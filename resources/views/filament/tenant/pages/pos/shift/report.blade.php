@@ -79,7 +79,7 @@
 
     <hr style="{{ $rule }}">
     <p style="text-align:center;margin:0;">
-      {{ __('Printed') }} {{ now(\App\Models\Tenants\Profile::get()->timezone ?: config('app.timezone'))->translatedFormat('j M Y, H:i') }}
+      {{ __('Printed') }} {{ now(\App\Models\Tenants\Profile::currentTimezone())->translatedFormat('j M Y, H:i') }}
     </p>
 </div>
 @endif

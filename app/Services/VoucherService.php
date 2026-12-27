@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\Voucher;
 use Exception;
 
@@ -11,16 +12,24 @@ class VoucherService
 
     private float $price;
 
+    /**
+     * The day the user sees. A voucher holds plain dates and counts through its last day.
+     */
+    public static function today(): string
+    {
+        return now(Profile::currentTimezone())->toDateString();
+    }
+
     public function applyable(string $code, float $price): ?VoucherService
     {
-        $today = today();
+        $today = self::today();
         /** @var Voucher $voucher */
         $voucher = Voucher::whereCode($code)
             ->first();
         if (! $voucher) {
             return null;
         }
-        if ($voucher?->minimal_buying <= $price && $today->gte($voucher->start_date) && $today->lte($voucher->expired) && $voucher->kuota > 0) {
+        if ($voucher?->minimal_buying <= $price && $today >= $voucher->start_date && $today <= $voucher->expired && $voucher->kuota > 0) {
             $this->price = $price;
             $this->voucher = $voucher;
 
@@ -38,12 +47,12 @@ class VoucherService
     {
         /** @var ?Voucher $voucher */
         $voucher = Voucher::whereCode($code)->first();
-        $today = today();
+        $today = self::today();
 
         return match (true) {
             ! $voucher => __('Voucher not found.'),
-            $today->lt($voucher->start_date) => __('Voucher is not active yet.'),
-            $today->gt($voucher->expired) => __('Voucher has expired.'),
+            $today < $voucher->start_date => __('Voucher is not active yet.'),
+            $today > $voucher->expired => __('Voucher has expired.'),
             $voucher->kuota <= 0 => __('Voucher quota is used up.'),
             $voucher->minimal_buying > $price => __('Voucher needs a minimum purchase of :amount.', [
                 'amount' => price_format($voucher->minimal_buying),

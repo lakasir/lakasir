@@ -54,14 +54,14 @@ class CashDrawerResource extends Resource
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->label(__('Opened at'))
-                    ->dateTime(timezone: Profile::get()->timezone)
+                    ->dateTime(timezone: Profile::currentTimezone())
                     ->sortable(),
                 TextColumn::make('openedBy.name')
                     ->label(__('Opened by'))
                     ->placeholder('-'),
                 TextColumn::make('closed_at')
                     ->label(__('Closed at'))
-                    ->dateTime(timezone: Profile::get()->timezone)
+                    ->dateTime(timezone: Profile::currentTimezone())
                     ->placeholder(__('Still open'))
                     ->sortable(),
                 TextColumn::make('closedBy.name')

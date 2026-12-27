@@ -171,7 +171,7 @@ trait BrowsesHistory
     /** The user's timezone (receipt and day windows). */
     public static function historyTimezone(): string
     {
-        return Profile::get()->timezone ?: (string) config('app.timezone', 'UTC');
+        return Profile::currentTimezone();
     }
 
     /**

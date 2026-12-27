@@ -25,6 +25,8 @@ class Profile extends Model
     use BelongsToCompany, HasFactory,
         HasUploadFileField;
 
+    public const DEFAULT_TIMEZONE = 'Asia/Jakarta';
+
     protected $fillable = [
         'phone',
         'address',
@@ -43,6 +45,15 @@ class Profile extends Model
         // once(): one query per request, however many prices the cashier grid
         // renders (price_format() asks for the locale on every cell).
         return once(fn () => Profile::select($key)->whereUserId(auth()->id())->first() ?? new Profile);
+    }
+
+    /**
+     * The time zone the signed-in user chose. Without one the shop's day is
+     * the Jakarta day, not the UTC day the server runs in.
+     */
+    public static function currentTimezone(): string
+    {
+        return static::get()->timezone ?: self::DEFAULT_TIMEZONE;
     }
 
     public static function form(): array

@@ -125,8 +125,8 @@ class Cashier extends Page implements HasForms, HasTable
             ->get();
         $vouchers = TenantsVoucher::query()
             ->where('minimal_buying', '<=', $this->cartItems->sum('price'))
-            ->where('start_date', '<=', today()->format('Y-m-d'))
-            ->where('expired', '>=', today()->format('Y-m-d'))
+            ->where('start_date', '<=', VoucherService::today())
+            ->where('expired', '>=', VoucherService::today())
             ->get();
 
         $this->availableVoucher = $vouchers;

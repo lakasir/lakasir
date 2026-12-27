@@ -58,7 +58,7 @@ class SellingResource extends Resource
                     ->translateLabel()
                     ->default('-'),
                 TextColumn::make('date')
-                    ->dateTime(timezone: Profile::get()->timezone)
+                    ->dateTime(timezone: Profile::currentTimezone())
                     ->translateLabel(),
                 TextColumn::make('channel')
                     ->translateLabel()
@@ -108,13 +108,13 @@ class SellingResource extends Resource
                         DatePicker::make('start_date')
                             ->native(false)
                             ->format('Y-m-d')
-                            ->timezone(Profile::get()->timezone)
+                            ->timezone(Profile::currentTimezone())
                             ->date()
                             ->closeOnDateSelection(),
                         DatePicker::make('end_date')
                             ->native(false)
                             ->format('Y-m-d')
-                            ->timezone(Profile::get()->timezone)
+                            ->timezone(Profile::currentTimezone())
                             ->date()
                             ->closeOnDateSelection(),
                     ])
@@ -126,18 +126,13 @@ class SellingResource extends Resource
                         return Carbon::parse($data['start_date'])->toFormattedDateString().' s/d '.Carbon::parse($data['end_date'])->toFormattedDateString();
                     })
                     ->query(function (Builder $query, array $data): Builder {
-                        $startDate = $data['start_date'];
-                        $endDate = $data['end_date'];
-                        if ($timezone = Profile::get()->timezone) {
-                            if (! $startDate && ! $endDate) {
-                                return $query;
-                            }
-                            $startDate = Carbon::parse($startDate, $timezone)->setTimezone('UTC');
-                            $endDate = Carbon::parse($endDate, $timezone)->addDay()->setTimezone('UTC');
-                        }
+                        $timezone = Profile::currentTimezone();
 
                         return $query
-                            ->when($startDate && $endDate, fn (Builder $builder) => $builder->whereBetween('date', [$startDate, $endDate]));
+                            ->when($data['start_date'], fn (Builder $query, string $date) => $query
+                                ->where('date', '>=', Carbon::parse($date, $timezone)->startOfDay()->utc()))
+                            ->when($data['end_date'], fn (Builder $query, string $date) => $query
+                                ->where('date', '<', Carbon::parse($date, $timezone)->startOfDay()->addDay()->utc()));
                     }),
             ])
             ->deferFilters();

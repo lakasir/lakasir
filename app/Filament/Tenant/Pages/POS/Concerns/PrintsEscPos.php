@@ -199,7 +199,7 @@ trait PrintsEscPos
             }
         }
 
-        $timezone = Profile::get()->timezone ?: (string) config('app.timezone');
+        $timezone = Profile::currentTimezone();
         $rows[] = ['t' => 'rule'];
         $rows[] = ['t' => 'center', 'text' => __('Printed').' '.now($timezone)->translatedFormat('j M Y, H:i')];
 

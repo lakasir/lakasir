@@ -3,34 +3,33 @@
 namespace App\Services\Tenants;
 
 use App\Models\Tenants\About;
-use App\Models\Tenants\Profile;
 use App\Models\Tenants\Purchasing;
-use Illuminate\Support\Carbon;
+use App\Services\Tenants\Traits\ReportPeriod;
 use Illuminate\Support\Number;
 
 class PurchasingReportService
 {
+    use ReportPeriod;
+
     public function generate(array $data)
     {
-        $timezone = $this->timezone();
         $about = About::first();
-        $startDate = Carbon::parse($data['start_date'] ?? now()->toDateString());
-        $endDate = Carbon::parse($data['end_date'] ?? now()->toDateString());
+        [$startDate, $endDate] = $this->period($data);
 
         $header = [
             'shop_name' => $about?->shop_name,
             'shop_location' => $about?->shop_location,
             'business_type' => $about?->business_type,
             'owner_name' => $about?->owner_name,
-            'start_date' => $startDate->setTimezone($timezone)->format('d F Y'),
-            'end_date' => $endDate->subDay()->setTimezone($timezone)->format('d F Y'),
+            'start_date' => $startDate->format('d F Y'),
+            'end_date' => $endDate->copy()->subDay()->format('d F Y'),
         ];
 
         $reports = [];
         /** @var Collection<Purchasing> $purchasings */
         $purchasings = Purchasing::query()
             ->with(['stocks.product', 'supplier'])
-            ->whereBetween('date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
+            ->whereBetween('date', [$startDate->toDateString(), $endDate->copy()->subDay()->toDateString()])
             ->orderBy('id')
             // Paged, so a year of purchases is not one big load.
             ->lazyById(200, 'purchasings.id');
@@ -78,12 +77,4 @@ class PurchasingReportService
         ];
     }
 
-    /**
-     * The cashier's time zone, falling back to the app's when the profile has
-     * none (a fresh tenant, or a request without a signed-in user).
-     */
-    private function timezone(): string
-    {
-        return Profile::get()->timezone ?? config('app.timezone');
-    }
 }

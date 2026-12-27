@@ -34,7 +34,7 @@ class PurchasingsRelationManager extends RelationManager
                     ->searchable(),
                 Tables\Columns\TextColumn::make('date')
                     ->translateLabel()
-                    ->dateTime(timezone: Profile::get()->timezone ?: config('app.timezone'))
+                    ->dateTime(timezone: Profile::currentTimezone())
                     ->sortable(),
                 Tables\Columns\TextColumn::make('due_date')
                     ->translateLabel()

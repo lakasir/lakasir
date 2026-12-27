@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Tenants\Transaction;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenants\Profile;
 use App\Services\Tenants\DashboardService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -70,7 +71,7 @@ class DashboardController extends Controller
     private function windows(Request $request): array
     {
         $filterType = $request->filter_type;
-        $timezone = $request->timezone ?: config('app.timezone');
+        $timezone = $request->timezone ?: Profile::currentTimezone();
 
         [$start, $end] = $this->getDateRange($filterType, $timezone);
 
@@ -106,8 +107,8 @@ class DashboardController extends Controller
     }
 
     /**
-     * The selected window in the cashier's time zone, converted to UTC for the
-     * comparison against the stored timestamps.
+     * The selected window in the cashier's time zone. It stays in that zone, so
+     * the previous window is cut at the same local midnight.
      *
      * @return array{0: Carbon, 1: Carbon}
      */
@@ -126,6 +127,6 @@ class DashboardController extends Controller
             default => [$now->copy()->startOfDay(), $now->copy()->endOfDay()],
         };
 
-        return [$start->setTimezone('UTC'), $end->setTimezone('UTC')];
+        return [$start, $end];
     }
 }

@@ -3,20 +3,18 @@
 namespace App\Services\Tenants;
 
 use App\Models\Tenants\About;
-use App\Models\Tenants\Profile;
 use App\Models\Tenants\SellingDetail;
-use Illuminate\Support\Carbon;
+use App\Services\Tenants\Traits\ReportPeriod;
 use Illuminate\Support\Number;
 
 class ProductReportService
 {
+    use ReportPeriod;
+
     public function generate(array $data)
     {
-        $timezone = $this->timezone();
         $about = About::first();
-        // A missing date (the API allows null) means today, not a 500.
-        $startDate = Carbon::parse($data['start_date'] ?? now()->toDateString(), $timezone)->setTimezone('UTC');
-        $endDate = Carbon::parse($data['end_date'] ?? now()->toDateString(), $timezone)->addDay()->setTimezone('UTC');
+        [$startDate, $endDate] = $this->period($data);
 
         // One grouped query for every product sold in the window, instead of
         // loading each product's details and aggregating them in PHP.
@@ -34,7 +32,7 @@ class ProductReportService
             ->selectRaw('SUM(sellings.discount_price) as selling_discount_price')
             ->join('sellings', 'sellings.id', '=', 'selling_details.selling_id')
             ->join('products', 'products.id', '=', 'selling_details.product_id')
-            ->whereBetween('sellings.date', [$startDate, $endDate])
+            ->whereBetween('sellings.date', [$startDate->copy()->utc(), $endDate->copy()->utc()])
             ->groupBy('selling_details.product_id', 'products.sku', 'products.name')
             ->orderBy('products.name')
             ->get();
@@ -44,8 +42,8 @@ class ProductReportService
             'shop_location' => $about?->shop_location,
             'business_type' => $about?->business_type,
             'owner_name' => $about?->owner_name,
-            'start_date' => $startDate->setTimezone($timezone)->format('d F Y'),
-            'end_date' => $endDate->setTimezone($timezone)->subDay()->format('d F Y'),
+            'start_date' => $startDate->format('d F Y'),
+            'end_date' => $endDate->copy()->subDay()->format('d F Y'),
         ];
 
         $reports = [];
@@ -111,12 +109,4 @@ class ProductReportService
         return Number::format($value);
     }
 
-    /**
-     * The cashier's time zone, falling back to the app's when the profile has
-     * none (a fresh tenant, or a request without a signed-in user).
-     */
-    private function timezone(): string
-    {
-        return Profile::get()->timezone ?? config('app.timezone');
-    }
 }

@@ -195,8 +195,8 @@ trait EditsOrder
         }
 
         return Voucher::query()
-            ->where('start_date', '<=', today()->format('Y-m-d'))
-            ->where('expired', '>=', today()->format('Y-m-d'))
+            ->where('start_date', '<=', VoucherService::today())
+            ->where('expired', '>=', VoucherService::today())
             ->where('kuota', '>', 0)
             ->where('minimal_buying', '<=', (float) $this->totals['voucher_base_price'])
             ->orderBy('code')

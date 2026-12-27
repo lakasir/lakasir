@@ -5,6 +5,7 @@ namespace App\Models\Tenants;
 use App\Enums\SalesChannel;
 use App\Traits\BelongsToCompany;
 use App\Traits\UseTimezoneAwareQuery;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -64,6 +65,20 @@ class Selling extends Model
     public function scopeIsPaid(Builder $builder): Builder
     {
         return $builder->where('is_paid', true);
+    }
+
+    /**
+     * Sales made from $start up to, not including, $end. The day of a sale is
+     * the day it was made, not the day an offline till sent it. An end like
+     * 23:59:59.999999 counts as the midnight after it.
+     */
+    public function scopeSoldBetween(Builder $builder, CarbonInterface $start, CarbonInterface $end): Builder
+    {
+        $date = $builder->qualifyColumn('date');
+
+        return $builder
+            ->where($date, '>=', $start->copy()->utc())
+            ->where($date, '<', $end->copy()->addMicrosecond()->utc());
     }
 
     public function scopeIsNotPaid(Builder $builder): Builder

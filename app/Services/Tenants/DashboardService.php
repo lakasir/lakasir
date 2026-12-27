@@ -59,14 +59,8 @@ class DashboardService
             ->first();
     }
 
-    /**
-     * Paid sales recorded in the window. `created_at` is when the till
-     * recorded the sale, which is what the web dashboard already uses.
-     */
     private function salesQuery(Carbon $start, Carbon $end): Builder
     {
-        return Selling::query()
-            ->isPaid()
-            ->whereBetween('created_at', [$start->copy()->setTimezone('UTC'), $end->copy()->setTimezone('UTC')]);
+        return Selling::query()->isPaid()->soldBetween($start, $end);
     }
 }
