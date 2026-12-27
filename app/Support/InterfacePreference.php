@@ -20,6 +20,10 @@ class InterfacePreference
 
     public const SESSION = 'interface';
 
+    public const ALWAYS_REMEMBER_COOKIE = 'always_remember';
+
+    public const ALWAYS_REMEMBER_SESSION = 'always_remember';
+
     /**
      * @return array<string, array{label: string, description: string}>
      */
@@ -45,15 +49,18 @@ class InterfacePreference
     public static function pending(): ?string
     {
         return self::normalize(session(self::SESSION))
-            ?? self::normalize(request()->cookie(self::COOKIE));
+            ?? self::normalize((string) request()->cookie(self::COOKIE));
     }
 
-    public static function remember(string $mode): string
+    public static function remember(string $mode, bool $always): string
     {
         $mode = self::normalize($mode) ?? self::APP;
 
         session()->put(self::SESSION, $mode);
         Cookie::queue(self::COOKIE, $mode, 60 * 24 * 365);
+
+        session()->put(self::ALWAYS_REMEMBER_SESSION, $always);
+        Cookie::queue(self::ALWAYS_REMEMBER_COOKIE, $always, 60 * 24 * 365);
 
         return $mode;
     }
@@ -75,7 +82,7 @@ class InterfacePreference
     {
         $mode = self::normalize(session(self::SESSION))
             ?? self::normalize($user->preferred_interface)
-            ?? self::normalize(request()->cookie(self::COOKIE))
+            ?? self::normalize((string) request()->cookie(self::COOKIE))
             ?? $fallback;
 
         self::save($user, $mode);
@@ -88,9 +95,9 @@ class InterfacePreference
 
     public static function save(User $user, string $mode): void
     {
-        if ($user->preferred_interface !== $mode) {
-            $user->forceFill(['preferred_interface' => $mode])->save();
-        }
+        $always = Cookie::get(self::ALWAYS_REMEMBER_COOKIE) && session(self::ALWAYS_REMEMBER_SESSION);
+
+        $user->forceFill(['preferred_interface' => $always ? $mode : null])->save();
     }
 
     public static function home(?string $mode = null): string

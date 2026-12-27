@@ -122,6 +122,7 @@
         </div>
       </button>
     @endforeach
+    <x-ui.checkbox wire:model="remember" :label="__('Remember my preferences')" />
   </div>
 
   <x-ui.button type="button" size="lg" block class="mt-6" wire:click="proceed" loading="proceed"

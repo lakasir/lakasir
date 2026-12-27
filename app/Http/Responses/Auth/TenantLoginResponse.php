@@ -7,6 +7,7 @@ use App\Support\InterfacePreference;
 use Filament\Facades\Filament;
 use Filament\Http\Responses\Auth\Contracts\LoginResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cookie;
 use Livewire\Features\SupportRedirects\Redirector;
 
 /**
