@@ -494,6 +494,8 @@
     "The price unit does not belong to this product.": "The price unit does not belong to this product.",
     "The shop entered after signing in.": "The shop entered after signing in.",
     "The static merchant QRIS code shown to the customer in the POS app.": "The static merchant QRIS code shown to the customer in the POS app.",
+    "The stock cannot be less than zero.": "The stock cannot be less than zero.",
+    "This account belongs to a shop owner or is used in another shop, so you can only change its role here.": "This account belongs to a shop owner or is used in another shop, so you can only change its role here.",
     "The stock of product less than from you request.": "The stock of product less than from you request.",
     "The total does not match the server total.": "The total does not match the server total.",
     "Total Cost": "Total Cost",
@@ -753,5 +755,11 @@
     "Non-cash": "Non-cash",
     "Not in the till — the provider settles it to your bank account.": "Not in the till — the provider settles it to your bank account.",
     "Fee": "Fee",
-    "Net": "Net"
+    "Net": "Net",
+    "The amount in a price unit must be more than zero.": "The amount in a price unit must be more than zero.",
+    "This price unit is used in a sale or an open order and cannot be deleted.": "This price unit is used in a sale or an open order and cannot be deleted.",
+    "This payment method is already used, so it cannot change between cash and non-cash. Create a new one instead.": "This payment method is already used, so it cannot change between cash and non-cash. Create a new one instead.",
+    "The payment cannot be more than what is still owed.": "The payment cannot be more than what is still owed.",
+    "Debt payment :code": "Debt payment :code",
+    "The number :value cannot be read. Write it like 15000 or 15.000.": "The number :value cannot be read. Write it like 15000 or 15.000."
 }

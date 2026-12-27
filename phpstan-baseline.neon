@@ -619,12 +619,6 @@ parameters:
 			path: app/Filament/Tenant/Resources/PurchasingResource/Pages/EditPurchasing.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$init_stock\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Resources/PurchasingResource/Pages/ViewPurchasing.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number\.$#'
 			identifier: property.notFound
 			count: 1
@@ -663,7 +657,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Filament/Tenant/Resources/PurchasingResource/RelationManagers/StocksRelationManager.php
 
 		-
@@ -701,12 +695,6 @@ parameters:
 			identifier: new.static
 			count: 1
 			path: app/Filament/Tenant/Resources/ReceivableResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Resources/ReceivableResource/Pages/ViewReceivable.php
 
 		-
 			message: '#^Cannot access property \$status on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
@@ -805,12 +793,6 @@ parameters:
 			path: app/Filament/Tenant/Resources/StockOpnameResource/Pages/ViewStockOpname.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$actual_stock\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Resources/StockOpnameResource/Pages/ViewStockOpname.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number\.$#'
 			identifier: property.notFound
 			count: 1
@@ -819,18 +801,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Resources/StockOpnameResource/Pages/ViewStockOpname.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:product\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Filament/Tenant/Resources/StockOpnameResource/Pages/ViewStockOpname.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:stockOpname\(\)\.$#'
-			identifier: method.notFound
 			count: 1
 			path: app/Filament/Tenant/Resources/StockOpnameResource/Pages/ViewStockOpname.php
 
@@ -849,7 +819,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 1
 			path: app/Filament/Tenant/Resources/StockOpnameResource/RelationManagers/StockOpnameItemsRelationManager.php
 
 		-
@@ -1525,12 +1495,6 @@ parameters:
 			path: app/Services/Tenants/CashierReportService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cost\.$#'
-			identifier: property.notFound
-			count: 7
-			path: app/Services/Tenants/CashierReportService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1540,24 +1504,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/Tenants/CashierReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$price\.$#'
-			identifier: property.notFound
-			count: 9
-			path: app/Services/Tenants/CashierReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$product\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/CashierReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$qty\.$#'
-			identifier: property.notFound
-			count: 3
 			path: app/Services/Tenants/CashierReportService.php
 
 		-
@@ -1633,42 +1579,6 @@ parameters:
 			path: app/Services/Tenants/PurchasingService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$last_billing_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/ReceivablePaymentService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$receivablePayments\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/ReceivablePaymentService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rest_receivable\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/Tenants/ReceivablePaymentService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Services/Tenants/ReceivablePaymentService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$total_receivable\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/ReceivablePaymentService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:receivablePayments\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Tenants/ReceivablePaymentService.php
-
-		-
 			message: '#^Method Carbon\\Carbon\:\:addWeek\(\) invoked with 1 parameter, 0 required\.$#'
 			identifier: arguments.count
 			count: 1
@@ -1676,18 +1586,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Tenants\\About\:\:\$owner_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/SellingReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/SellingReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sku\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Tenants/SellingReportService.php
@@ -1703,24 +1601,6 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: app/Services/Tenants/SellingService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$missing_stock\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/StockOpnameService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$product\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Tenants/StockOpnameService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$stock\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Tenants/StockOpnameService.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:newestFirst\(\)\.$#'

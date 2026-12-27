@@ -8,7 +8,9 @@ use App\Filament\Tenant\Resources\UserResource\Pages;
 use App\Models\Company;
 use App\Models\Tenants\Role as RoleModel;
 use App\Models\Tenants\User;
+use App\Services\UserCompanyAssignment;
 use App\Traits\HasTranslatableResource;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
@@ -16,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
@@ -32,24 +35,33 @@ class UserResource extends Resource
             ->schema([
                 TextInput::make('name')
                     ->label('Name')
+                    ->disabled(static::accountLocked(...))
                     ->required(),
                 TextInput::make('email')
                     ->label('Email')
+                    ->disabled(static::accountLocked(...))
+                    ->helperText(fn (?User $record): ?string => static::accountLocked($record)
+                        ? __('This account belongs to a shop owner or is used in another shop, so you can only change its role here.')
+                        : null)
                     ->unique(ignoreRecord: true)
                     ->email()
                     ->required(),
                 TextInput::make('profile.phone')
-                    ->label('Phone'),
+                    ->label('Phone')
+                    ->disabled(static::accountLocked(...)),
                 TextInput::make('profile.address')
-                    ->label('Address'),
+                    ->label('Address')
+                    ->disabled(static::accountLocked(...)),
                 TextInput::make('password')
+                    ->disabled(static::accountLocked(...))
                     ->password()
                     ->revealable(filament()->arePasswordsRevealable())
                     ->dehydrateStateUsing(fn ($state): string => Hash::make($state))
-                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->dehydrated(fn (?string $state, ?User $record): bool => filled($state) && ! static::accountLocked($record))
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->rules('confirmed'),
                 TextInput::make('password_confirmation')
+                    ->disabled(static::accountLocked(...))
                     ->password()
                     ->revealable(filament()->arePasswordsRevealable())
                     ->label('Confirm New Password'),
@@ -65,6 +77,14 @@ class UserResource extends Resource
                         array_map('intval', array_filter((array) $state)),
                     )),
             ]);
+    }
+
+    public static function accountLocked(?User $record): bool
+    {
+        $actor = Filament::auth()->user();
+
+        return $record !== null
+            && ! ($actor instanceof User && app(UserCompanyAssignment::class)->mayChangeAccount($actor, $record));
     }
 
     public static function table(Table $table): Table
@@ -111,7 +131,10 @@ class UserResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->using(fn (Collection $records) => $records
+                            ->filter(fn (User $record): bool => static::canDelete($record))
+                            ->each(fn (User $record) => $record->delete())),
                 ]),
             ]);
     }

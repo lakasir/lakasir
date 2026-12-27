@@ -23,7 +23,7 @@ class AboutService
             ]));
 
         $owner = User::owner()->first();
-        if ($owner && isset($data['owner_name'])) {
+        if ($owner && isset($data['owner_name']) && ($owner->is(auth()->user()) || $owner->companies()->count() === 1)) {
             $owner->name = $data['owner_name'];
             $owner->save();
         }

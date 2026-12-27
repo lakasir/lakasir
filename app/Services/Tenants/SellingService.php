@@ -7,9 +7,9 @@ use App\Events\RecalculateEvent;
 use App\Events\SellingCreated;
 use App\Features\Discount;
 use App\Features\SellingTax;
+use App\Models\Company;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
-use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
@@ -23,6 +23,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
 use Laravel\Pennant\Feature;
 
@@ -182,7 +183,7 @@ class SellingService
             $feePercent = $feeSettings->percent($channelCase);
             $fee = $feeSettings->feeFor($channelCase, $normalAmountDue);
         }
-        $paymentMethod = $paymentMethodId ? PaymentMethod::find($paymentMethodId) : null;
+        $paymentMethod = $this->paymentMethod($paymentMethodId);
 
         return [
             'products' => $products,
@@ -251,8 +252,11 @@ class SellingService
      *
      * A credit sale (a payment method with is_credit) becomes a receivable, which
      * belongs to a member and has a due date, so both are required for it.
+     *
+     * $replay is for a sale the till already took: its payment method or table
+     * may have been deleted since.
      */
-    public function rules(array $input): array
+    public function rules(array $input, bool $replay = false): array
     {
         $isCredit = (bool) $this->paymentMethod($input['payment_method_id'] ?? null)?->is_credit;
 
@@ -260,7 +264,7 @@ class SellingService
             'channel' => ['nullable', Rule::in(array_column(SalesChannel::cases(), 'value'))],
             'payment_method_id' => [
                 'required',
-                'exists:payment_methods,id',
+                $this->inCurrentShop('payment_methods', withDeleted: $replay),
                 function (string $attribute, mixed $value, Closure $fail) use ($input): void {
                     $channel = SalesChannel::tryFrom((string) ($input['channel'] ?? '')) ?? SalesChannel::Direct;
                     $method = $this->paymentMethod($value);
@@ -270,7 +274,8 @@ class SellingService
                     }
                 },
             ],
-            'member_id' => [Rule::requiredIf($isCredit), 'nullable', 'exists:members,id'],
+            'member_id' => [Rule::requiredIf($isCredit), 'nullable', $this->inCurrentShop('members')],
+            'table_id' => ['nullable', $this->inCurrentShop('tables', withDeleted: $replay)],
             'due_date' => [Rule::requiredIf($isCredit), 'nullable', 'date'],
             'payed_money' => ['nullable', 'numeric', 'min:0'],
             'friend_price' => ['required', 'boolean'],
@@ -280,10 +285,10 @@ class SellingService
             'voucher' => ['nullable', 'string'],
             'expected_total' => ['nullable', 'numeric'],
             'products' => ['required', 'array', 'min:1'],
-            'products.*.product_id' => ['required', 'exists:products,id'],
+            'products.*.product_id' => ['required', $this->inCurrentShop('products', withDeleted: false)],
             'products.*.qty' => ['required', 'numeric', 'min:1', new CheckProductStock],
             'products.*.discount_price' => ['nullable', 'numeric', 'min:0'],
-            'products.*.price_unit_id' => ['nullable', 'exists:price_units,id'],
+            'products.*.price_unit_id' => ['nullable', $this->inCurrentShop('price_units')],
             'products.*.note' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -354,9 +359,21 @@ class SellingService
         return $catalog;
     }
 
+    /**
+     * The plain `exists` rule reads the table without the company scope, so an
+     * id of another shop would pass. It also ignores soft deletes, so a table
+     * that has them says whether a deleted row is still accepted.
+     */
+    private function inCurrentShop(string $table, bool $withDeleted = true): Exists
+    {
+        $rule = Rule::exists($table, 'id')->where('company_id', Company::currentId());
+
+        return $withDeleted ? $rule : $rule->withoutTrashed();
+    }
+
     private function paymentMethod(mixed $id): ?PaymentMethod
     {
-        return $id && is_scalar($id) ? PaymentMethod::find($id) : null;
+        return $id && is_scalar($id) ? PaymentMethod::withTrashed()->find($id) : null;
     }
 
     private function validatePriceUnits(ValidatorContract $validator, array $input): void
@@ -366,12 +383,13 @@ class SellingService
                 continue;
             }
 
-            $belongs = PriceUnit::whereKey($line['price_unit_id'])
-                ->where('product_id', $line['product_id'])
-                ->exists();
+            $catalog = $this->catalog($input['products']);
+            $priceUnit = $catalog->priceUnit((int) $line['price_unit_id']);
 
-            if (! $belongs) {
+            if ((int) $priceUnit?->product_id !== (int) $line['product_id']) {
                 $validator->errors()->add("products.$i.price_unit_id", __('The price unit does not belong to this product.'));
+            } elseif ((float) $priceUnit->stock <= 0 && $catalog->product((int) $line['product_id'])?->tracksStock()) {
+                $validator->errors()->add("products.$i.price_unit_id", __('The amount in a price unit must be more than zero.'));
             }
         }
     }

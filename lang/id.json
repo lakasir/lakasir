@@ -506,6 +506,8 @@
     "The price unit does not belong to this product.": "Satuan harga tidak dimiliki produk ini.",
     "The shop entered after signing in.": "Toko yang dimasuki setelah masuk.",
     "The static merchant QRIS code shown to the customer in the POS app.": "Kode QRIS merchant statis yang ditampilkan ke pelanggan di aplikasi POS.",
+    "The stock cannot be less than zero.": "Stok tidak boleh kurang dari nol.",
+    "This account belongs to a shop owner or is used in another shop, so you can only change its role here.": "Akun ini milik pemilik toko atau juga dipakai di toko lain, jadi di sini Anda hanya bisa mengubah perannya.",
     "The stock of product less than from you request.": "Stok produk kurang dari permintaan Anda.",
     "The total does not match the server total.": "Total tidak cocok dengan total server.",
     "Total Cost": "Total Modal",
@@ -764,5 +766,11 @@
     "Non-cash": "Non-tunai",
     "Not in the till — the provider settles it to your bank account.": "Tidak masuk laci, dicairkan ke rekening oleh penyedia.",
     "Fee": "Biaya",
-    "Net": "Neto"
+    "Net": "Neto",
+    "The amount in a price unit must be more than zero.": "Isi satuan harga harus lebih dari nol.",
+    "This price unit is used in a sale or an open order and cannot be deleted.": "Satuan harga ini sudah dipakai di penjualan atau pesanan yang masih terbuka, jadi tidak bisa dihapus.",
+    "This payment method is already used, so it cannot change between cash and non-cash. Create a new one instead.": "Metode pembayaran ini sudah dipakai, jadi tidak bisa diubah antara tunai dan non-tunai. Buat metode baru.",
+    "The payment cannot be more than what is still owed.": "Pembayaran tidak boleh lebih dari sisa utang.",
+    "Debt payment :code": "Pembayaran utang :code",
+    "The number :value cannot be read. Write it like 15000 or 15.000.": "Angka :value tidak bisa dibaca. Tulis seperti 15000 atau 15.000."
 }
