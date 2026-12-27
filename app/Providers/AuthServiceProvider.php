@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Company;
 use App\Models\Tenants\Category;
 use App\Models\Tenants\Member;
 use App\Models\Tenants\PaymentMethod;
+use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Receivable;
@@ -16,9 +18,11 @@ use App\Models\Tenants\Table;
 use App\Models\Tenants\User;
 use App\Models\Tenants\Voucher;
 use App\Policies\Tenants\CategoryPolicy;
+use App\Policies\Tenants\CompanyPolicy;
 use App\Policies\Tenants\MemberPolicy;
 use App\Policies\Tenants\PaymentMethodPolicy;
 use App\Policies\Tenants\PermissionPolicy;
+use App\Policies\Tenants\PriceUnitPolicy;
 use App\Policies\Tenants\ProductPolicy;
 use App\Policies\Tenants\PurchasingPolicy;
 use App\Policies\Tenants\ReceivablePaymentPolicy;
@@ -38,7 +42,9 @@ use Spatie\Permission\Models\Role;
 class AuthServiceProvider extends ServiceProvider
 {
     protected $policies = [
+        Company::class => CompanyPolicy::class,
         Member::class => MemberPolicy::class,
+        PriceUnit::class => PriceUnitPolicy::class,
         Product::class => ProductPolicy::class,
         Category::class => CategoryPolicy::class,
         Supplier::class => SupplierPolicy::class,

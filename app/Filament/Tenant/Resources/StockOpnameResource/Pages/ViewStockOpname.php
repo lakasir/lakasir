@@ -10,7 +10,7 @@ use App\Filament\Tenant\Resources\Traits\RedirectToIndex;
 use App\Filament\Tenant\Resources\Traits\RefreshThePage;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\StockOpname;
-use App\Models\Tenants\StockOpnameItem;
+use App\Services\Tenants\StockOpnameItemService;
 use App\Services\Tenants\StockOpnameService;
 use Filament\Actions;
 use Filament\Actions\Action;
@@ -20,6 +20,8 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Enums\ActionSize;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class ViewStockOpname extends ViewRecord
 {
@@ -51,16 +53,22 @@ class ViewStockOpname extends ViewRecord
                     Select::make('status')
                         ->required()
                         ->default($this->record->status)
-                        ->options(Arr::where(StockOpnameStatus::all()->toArray(), function ($data, $key) {
-                            if ($key == StockOpnameStatus::approved) {
-                                return can('approve stock opname');
-                            }
-
-                            return true;
-                        })),
+                        ->options($this->statusOptions()),
                 ])
                 ->action(function ($data, StockOpname $so, StockOpnameService $stockOpnameService) {
-                    $stockOpnameService->updateStatus($so, $data['status']);
+                    Gate::authorize('changeStatus', [$so, $data['status']]);
+
+                    try {
+                        $stockOpnameService->updateStatus($so, $data['status']);
+                    } catch (ValidationException $exception) {
+                        Notification::make()
+                            ->title($exception->getMessage())
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
                     Notification::make('success')
                         ->title(__('Status updated'))
                         ->success()
@@ -68,9 +76,7 @@ class ViewStockOpname extends ViewRecord
                     $this->refreshPage();
                 })
                 ->icon('heroicon-s-pencil-square')
-                ->visible(function (StockOpname $so) {
-                    return $so->status != StockOpnameStatus::approved;
-                }),
+                ->visible(fn (): bool => $this->statusOptions() !== []),
             Actions\ActionGroup::make([
                 Actions\DeleteAction::make()
                     ->visible(function (StockOpname $so) {
@@ -105,6 +111,17 @@ class ViewStockOpname extends ViewRecord
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
+    private function statusOptions(): array
+    {
+        return Arr::where(
+            StockOpnameStatus::all()->toArray(),
+            fn (string $label, string $status): bool => Gate::allows('changeStatus', [$this->getRecord(), $status]),
+        );
+    }
+
     public function getTitle(): string|Htmlable
     {
         return '#'.$this->getRecord()->number;
@@ -119,6 +136,8 @@ class ViewStockOpname extends ViewRecord
 
     public function storeProductUsingBarcode(string $barcode): void
     {
+        Gate::authorize('update', $this->getRecord());
+
         if ($this->getRecord()->status == StockOpnameStatus::approved) {
             Notification::make()
                 ->title(__('This stock opname has been approved'))
@@ -148,24 +167,13 @@ class ViewStockOpname extends ViewRecord
 
             return;
         }
-        $actual_stock = 1;
+        $counted = $stockOpname->stockOpnameItems()->where('product_id', $product->id)->value('actual_stock') ?? 0;
 
-        $sOProductId = $stockOpname->stockOpnameItems()->where('product_id', $product->id);
-        $sItem = new StockOpnameItem;
-        if ($sOProductId->exists()) {
-            $sItem = $sOProductId->first();
-            $actual_stock = $sItem->actual_stock + 1;
-        }
-        $adjusment_stock = $product->stock - $actual_stock;
-        $sItem->fill([
-            'current_stock' => $product->stock,
-            'actual_stock' => $actual_stock,
-            'missing_stock' => $adjusment_stock,
+        (new StockOpnameItemService)->record($stockOpname, [
+            'product_id' => $product->id,
+            'actual_stock' => $counted + 1,
             'adjustment_type' => 'manual_input',
         ]);
-        $sItem->product()->associate($product);
-        $sItem->stockOpname()->associate($stockOpname);
-        $sItem->save();
 
         $this->refreshPage();
     }

@@ -28,7 +28,7 @@ class PriceUnitPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return $user->can('update product');
     }
 
     /**
@@ -36,7 +36,7 @@ class PriceUnitPolicy
      */
     public function update(User $user, PriceUnit $priceUnit): bool
     {
-        return true;
+        return $user->can('update product');
     }
 
     /**
@@ -44,7 +44,15 @@ class PriceUnitPolicy
      */
     public function delete(User $user, PriceUnit $priceUnit): bool
     {
-        return true;
+        return $user->can('update product');
+    }
+
+    /**
+     * Determine whether the user can delete in bulk.
+     */
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('update product');
     }
 
     /**
