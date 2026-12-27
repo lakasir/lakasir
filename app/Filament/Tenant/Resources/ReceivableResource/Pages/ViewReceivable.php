@@ -41,7 +41,7 @@ class ViewReceivable extends ViewRecord
                 })
                 ->form($this->getFormPayment($this->record))
                 ->action(function (array $data, Receivable $receivable): void {
-                    $this->dPService->create($receivable, $data);
+                    $this->storePayment(fn () => $this->dPService->create($receivable, $data));
                     $this->refreshPage();
                 }),
         ];

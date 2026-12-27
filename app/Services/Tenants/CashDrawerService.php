@@ -7,7 +7,10 @@ use App\Enums\SalesChannel;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\CashMovement;
 use App\Models\Tenants\PaymentMethod;
+use App\Models\Tenants\Receivable;
+use App\Models\Tenants\ReceivablePayment;
 use App\Models\Tenants\Selling;
+use App\Models\Tenants\Setting;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -168,6 +171,42 @@ class CashDrawerService
 
             return $movement;
         });
+    }
+
+    /**
+     * Make the open shift expect $cash from this debt payment, with a movement
+     * for the difference. A payment the open shift did not count is only added
+     * when $mayAdd is set and it was made in this shift; one that was counted
+     * by a shift closed since changes no shift.
+     */
+    public function syncDebtPayment(ReceivablePayment $payment, float $cash, bool $mayAdd): void
+    {
+        /** @var ?CashDrawer $drawer */
+        $drawer = CashDrawer::lastOpened()->first();
+        if ($drawer === null) {
+            return;
+        }
+
+        $counted = $drawer->movements()->where('receivable_payment_id', $payment->id)->get();
+        if ($counted->isEmpty()
+            && (! $mayAdd || $payment->created_at < $drawer->created_at || ! Setting::get('cash_drawer_enabled', false))) {
+            return;
+        }
+
+        $difference = round($cash
+            - $counted->where('type', CashMovementType::In)->sum('amount')
+            + $counted->where('type', CashMovementType::Out)->sum('amount'), 2);
+        if ($difference === 0.0) {
+            return;
+        }
+
+        /** @var Receivable $receivable */
+        $receivable = $payment->receivable;
+        $this->recordMovement($drawer, [
+            'type' => $difference > 0 ? CashMovementType::In->value : CashMovementType::Out->value,
+            'amount' => abs($difference),
+            'reason' => __('Debt payment :code', ['code' => $receivable->selling?->code]),
+        ])->forceFill(['receivable_payment_id' => $payment->id])->save();
     }
 
     private function isDelivery(Selling $selling): bool

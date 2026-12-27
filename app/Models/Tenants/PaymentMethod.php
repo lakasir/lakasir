@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 /**
  * @mixin IdeHelperPaymentMethod
@@ -136,6 +137,16 @@ class PaymentMethod extends Model
     public static function booted(): void
     {
         static::deleting(fn (self $method) => $method->canBeDeleted());
+
+        static::updating(function (self $method): void {
+            $before = (new self)->setRawAttributes($method->getRawOriginal());
+
+            if (($before->type === self::TYPE_CASH) !== ($method->type === self::TYPE_CASH) && $method->isInUse()) {
+                throw ValidationException::withMessages([
+                    'is_cash' => __('This payment method is already used, so it cannot change between cash and non-cash. Create a new one instead.'),
+                ]);
+            }
+        });
     }
 
     public function icon(): Attribute
