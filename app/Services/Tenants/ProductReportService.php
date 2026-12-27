@@ -3,6 +3,7 @@
 namespace App\Services\Tenants;
 
 use App\Models\Tenants\About;
+use App\Models\Tenants\Selling;
 use App\Models\Tenants\SellingDetail;
 use App\Services\Tenants\Traits\ReportPeriod;
 use Illuminate\Support\Number;
@@ -29,10 +30,22 @@ class ProductReportService
             ->selectRaw('SUM(selling_details.cost) as cost')
             ->selectRaw('SUM(selling_details.discount_price) as discount_price')
             ->selectRaw('MIN(sellings.code) as code')
-            ->selectRaw('SUM(sellings.discount_price) as selling_discount_price')
+            // The sale discount belongs to the whole sale: each line carries
+            // its share by net value, or an equal share when all are worth 0.
+            ->selectRaw('SUM(sellings.discount_price * CASE WHEN sale_lines.net = 0 THEN 1e0 / sale_lines.line_count
+                ELSE (selling_details.price - COALESCE(selling_details.discount_price, 0)) / sale_lines.net END) as selling_discount_price')
             ->join('sellings', 'sellings.id', '=', 'selling_details.selling_id')
+            ->joinSub(
+                SellingDetail::query()
+                    ->selectRaw('selling_id, SUM(price - COALESCE(discount_price, 0)) as net, COUNT(*) as line_count')
+                    ->whereIn('selling_id', Selling::query()->soldBetween($startDate, $endDate)->select('id'))
+                    ->groupBy('selling_id'),
+                'sale_lines',
+                'sale_lines.selling_id',
+                '=',
+                'selling_details.selling_id',
+            )
             ->join('products', 'products.id', '=', 'selling_details.product_id')
-            ->whereBetween('sellings.date', [$startDate->copy()->utc(), $endDate->copy()->utc()])
             ->groupBy('selling_details.product_id', 'products.sku', 'products.name')
             ->orderBy('products.name')
             ->get();
@@ -108,5 +121,4 @@ class ProductReportService
     {
         return Number::format($value);
     }
-
 }

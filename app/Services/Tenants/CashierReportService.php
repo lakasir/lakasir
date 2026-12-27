@@ -4,6 +4,7 @@ namespace App\Services\Tenants;
 
 use App\Models\Tenants\About;
 use App\Models\Tenants\Selling;
+use App\Models\Tenants\SellingDetail;
 use App\Services\Tenants\Traits\ReportPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Number;
@@ -15,10 +16,9 @@ class CashierReportService
     public function generate(array $data)
     {
         $about = About::first();
-        $tzName = Carbon::parse($data['start_date'] ?? now()->toDateString())->getTimezone()->getName();
         [$startDate, $endDate] = $this->period($data);
         $sellings = Selling::query()
-            ->select('id', 'code', 'user_id', 'created_at', 'total_price', 'total_cost', 'discount_price')
+            ->select('id', 'code', 'user_id', 'date', 'total_price', 'total_cost', 'discount_price')
             ->with(
                 'sellingDetails:id,selling_id,product_id,qty,price,cost,discount_price',
                 'sellingDetails.product:id,name,initial_price,selling_price',
@@ -58,11 +58,11 @@ class CashierReportService
 
             $reports[] = [
                 'id' => $selling->id,
-                'created_at' => Carbon::parse($selling->created_at)->setTimezone($tzName)->format('d F Y h:i'),
+                'created_at' => Carbon::parse($selling->date, 'UTC')->setTimezone($startDate->getTimezone())->format('d F Y H:i'),
                 'number' => $selling->code,
                 'user' => $selling->user?->name ?? $selling->user?->email,
                 'transaction' => [
-                    'items' => $selling->sellingDetails->map(function ($item) use (&$totalDiscountPerItemTemp, &$totalBeforeDiscountPerSelling, &$totalAfterDiscountPerSelling, &$totalNetProfitPerSelling, &$totalGrossProfitPerSelling, &$totalCostPerSelling) {
+                    'items' => $selling->sellingDetails->map(function (SellingDetail $item) use (&$totalDiscountPerItemTemp, &$totalBeforeDiscountPerSelling, &$totalAfterDiscountPerSelling, &$totalNetProfitPerSelling, &$totalGrossProfitPerSelling, &$totalCostPerSelling) {
                         $totalDiscountPerItemTemp += ($item->discount_price ?? 0);
                         $totalBeforeDiscountPerSelling += $item->price;
                         $totalAfterDiscountPerSelling += ($item->price - ($item->discount_price ?? 0));
@@ -73,8 +73,8 @@ class CashierReportService
                         return [
                             'product' => $item->product?->name,
                             'quantity' => $item->qty,
-                            'product_price' => $this->formatCurrency($item->price / $item->qty),
-                            'product_cost' => $this->formatCurrency($item->cost / $item->qty),
+                            'product_price' => $this->formatCurrency($item->qty > 0 ? $item->price / $item->qty : $item->price),
+                            'product_cost' => $this->formatCurrency($item->qty > 0 ? $item->cost / $item->qty : $item->cost),
                             'price' => $this->formatCurrency($item->price),
                             'cost' => $this->formatCurrency($item->cost),
                             'discount_price' => $this->formatCurrency($item->discount_price ?? 0),
@@ -128,5 +128,4 @@ class CashierReportService
     {
         return Number::format($value);
     }
-
 }

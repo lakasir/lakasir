@@ -5,6 +5,7 @@ namespace App\Services\Tenants;
 use App\Models\Tenants\About;
 use App\Models\Tenants\Purchasing;
 use App\Services\Tenants\Traits\ReportPeriod;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Number;
 
 class PurchasingReportService
@@ -28,7 +29,10 @@ class PurchasingReportService
         $reports = [];
         /** @var Collection<Purchasing> $purchasings */
         $purchasings = Purchasing::query()
-            ->with(['stocks.product', 'supplier'])
+            ->with([
+                'stocks.product' => fn ($query) => $query->withoutGlobalScope(SoftDeletingScope::class),
+                'supplier' => fn ($query) => $query->withoutGlobalScope(SoftDeletingScope::class),
+            ])
             ->whereBetween('date', [$startDate->toDateString(), $endDate->copy()->subDay()->toDateString()])
             ->orderBy('id')
             // Paged, so a year of purchases is not one big load.
@@ -44,6 +48,7 @@ class PurchasingReportService
                 'date' => $purchasing->date,
                 'subtotal_total_initial_price' => 0,
                 'subtotal_total_selling_price' => 0,
+                'stocks' => [],
             ];
 
             foreach ($purchasing->stocks as $keyS => $stock) {
@@ -76,5 +81,4 @@ class PurchasingReportService
             'header' => $header,
         ];
     }
-
 }
