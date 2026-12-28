@@ -26,6 +26,7 @@ class DashboardController extends Controller
                 // correctly spelled ones are there for new code.
                 'total_prevous_revenue' => $previous,
                 'total_previous_revenue' => $previous,
+                'total_unpaid' => $this->dashboard->unpaid($start, $end),
                 'percentage_change' => $this->dashboard->percentageChange($revenue, $previous),
             ])
             ->present();

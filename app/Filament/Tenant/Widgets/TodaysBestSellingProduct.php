@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\DB;
 
 class TodaysBestSellingProduct extends BaseWidget
 {
+    public static function canView(): bool
+    {
+        return can('read sales overview');
+    }
+
     public function table(Table $table): Table
     {
         $startDate = now(Profile::currentTimezone())->startOfDay();

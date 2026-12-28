@@ -111,6 +111,7 @@ class CashierReportService
             'total_gross' => $this->formatCurrency($totalGross),
             'total_net' => $this->formatCurrency($totalNet - $totalDiscount),
             'total_discount' => $this->formatCurrency($totalDiscount),
+            'total_unpaid' => $this->formatCurrency(app(DashboardService::class)->unpaid($startDate, $endDate)),
             'total_discount_per_item' => $this->formatCurrency($totalDiscountPerItem),
             'total_gross_profit' => $this->formatCurrency($totalGross - $totalCost),
             'total_net_profit_before_discount_selling' => $this->formatCurrency($totalNet - $totalCost),

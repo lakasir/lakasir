@@ -30,6 +30,7 @@ class SellingOverview extends BaseWidget
                 ->description($totalRevenue['description'])
                 ->chart([$totalRevenue['yesterdayRevenue'], $totalRevenue['todayRevenue']])
                 ->color($totalRevenue['color']) : null,
+            can('read revenue overview') ? Stat::make(__('Unpaid credit sales today (with tax)'), Number::abbreviate(app(DashboardService::class)->unpaid(...$this->today()))) : null,
             can('read sales overview') ? Stat::make(__('Sales today'), $todaySales) : null,
             can('read sales overview') ? Stat::make(__('Discount today'), $discountToday) : null,
         ];

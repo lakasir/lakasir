@@ -52,7 +52,7 @@
       <x-table-header>
         <x-table-header-cell>@lang('Channel')</x-table-header-cell>
         <x-table-header-cell>@lang('Number of sales')</x-table-header-cell>
-        <x-table-header-cell>@lang('Gross')</x-table-header-cell>
+        <x-table-header-cell>@lang('Gross (with tax)')</x-table-header-cell>
         <x-table-header-cell>@lang('Platform fee')</x-table-header-cell>
         <x-table-header-cell>@lang('Net received')</x-table-header-cell>
       </x-table-header>
@@ -100,6 +100,10 @@
       <x-table-row>
         <x-table-cell class="number" colspan="6"><b>{{ __('Profit after platform fee') }}</b></x-table-cell>
         <x-table-cell class="number" colspan="2"><b data-test="report-net-profit-after-fee">{{ $footer['total_net_profit_after_fee'] }}</b></x-table-cell>
+      </x-table-row>
+      <x-table-row>
+        <x-table-cell class="number" colspan="6"><b>{{ __('Unpaid credit sales (with tax)') }}</b></x-table-cell>
+        <x-table-cell class="number" colspan="2"><b>{{ $footer['total_unpaid'] }}</b></x-table-cell>
       </x-table-row>
     </tbody>
   </x-table>

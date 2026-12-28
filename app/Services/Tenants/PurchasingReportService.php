@@ -2,6 +2,7 @@
 
 namespace App\Services\Tenants;
 
+use App\Constants\PurchasingStatus;
 use App\Models\Tenants\About;
 use App\Models\Tenants\Purchasing;
 use App\Services\Tenants\Traits\ReportPeriod;
@@ -33,6 +34,7 @@ class PurchasingReportService
                 'stocks.product' => fn ($query) => $query->withoutGlobalScope(SoftDeletingScope::class),
                 'supplier' => fn ($query) => $query->withoutGlobalScope(SoftDeletingScope::class),
             ])
+            ->where('status', PurchasingStatus::approved)
             ->whereBetween('date', [$startDate->toDateString(), $endDate->copy()->subDay()->toDateString()])
             ->orderBy('id')
             // Paged, so a year of purchases is not one big load.

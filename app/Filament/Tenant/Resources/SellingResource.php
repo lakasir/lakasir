@@ -9,13 +9,16 @@ use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
+use App\Services\Tenants\DashboardService;
 use App\Traits\HasTranslatableResource;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
@@ -94,9 +97,8 @@ class SellingResource extends Resource
                     ->money(Setting::get('currency', 'IDR')),
             ])
             ->searchPlaceholder('Search (Code, User, Customer Number')
-            ->header(view('filament.tenant.resources.sellings.headers.overview', [
-                'start_date' => request()->input('tableFilters.date.start_date'),
-                'end_date' => request()->input('tableFilters.date.end_date'),
+            ->header(fn (HasTable $livewire): View => view('filament.tenant.resources.sellings.headers.overview', [
+                'revenue' => fn (): float => app(DashboardService::class)->revenueOf($livewire->getFilteredTableQuery()),
             ]))
             ->filters([
                 SelectFilter::make('user_id')
