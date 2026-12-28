@@ -215,3 +215,17 @@ test('the migration gives the permission to admins and leaves custom roles alone
         ])
         ->and($admin->permissions()->whereKey($removed->id)->exists())->toBeFalse();
 });
+
+test('the cost of a friend price is the cost of the batches sold', function () {
+    Setting::set('selling_method', 'fifo');
+    $this->product->stocks()->update(['initial_price' => 15000]);
+    actingAs(friendCashier([
+        'create selling',
+        'use friend price',
+    ]));
+
+    postJson('/api/transaction/selling', friendInput(14999))->assertJsonValidationErrors('total_price');
+    postJson('/api/transaction/selling', friendInput(15000))->assertOk();
+
+    expect((float) Selling::sole()->total_cost)->toBe(15000.0);
+});

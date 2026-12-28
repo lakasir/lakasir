@@ -8,6 +8,7 @@ use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Stock;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -139,19 +140,7 @@ class StockService
 
         /** @var Product $locked */
         $locked = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
-        $method = Setting::get('selling_method', config('setting.selling_method'));
-        $batches = $locked->stocks()
-            ->where('type', 'in')
-            ->where('stock', '>', 0)
-            ->when(
-                $method === 'normal',
-                fn ($query) => $query->newestFirst(),
-                fn ($query) => $method === 'lifo'
-                    ? $query->orderByDesc('created_at')->orderByDesc('id')
-                    : $query->orderBy('created_at')->orderBy('id'),
-            )
-            ->lockForUpdate()
-            ->get();
+        $batches = $this->sellingOrder($locked)->lockForUpdate()->get();
 
         if ($batches->isEmpty()) {
             // A shop that sells without batches keeps its stock on the product.
@@ -186,6 +175,43 @@ class StockService
         }
 
         return $cost;
+    }
+
+    public function costOf(Product $product, float $qty): float
+    {
+        $remaining = $qty;
+        $cost = 0.0;
+        $batches = $product->tracksStock() ? $this->sellingOrder($product)->get() : [];
+
+        foreach ($batches as $batch) {
+            $take = min($remaining, (float) $batch->stock);
+            $remaining -= $take;
+            $cost += $take * (float) $batch->initial_price;
+        }
+
+        return $cost + $remaining * (float) $product->initial_price;
+    }
+
+    /**
+     * @return HasMany<Stock, Product>
+     */
+    private function sellingOrder(Product $product): HasMany
+    {
+        $method = Setting::get('selling_method', config('setting.selling_method'));
+
+        /** @var HasMany<Stock, Product> $stocks */
+        $stocks = $product->stocks();
+
+        return $stocks
+            ->where('type', 'in')
+            ->where('stock', '>', 0)
+            ->when(
+                $method === 'normal',
+                fn ($query) => $query->newestFirst(),
+                fn ($query) => $method === 'lifo'
+                    ? $query->orderByDesc('created_at')->orderByDesc('id')
+                    : $query->orderBy('created_at')->orderBy('id'),
+            );
     }
 
     /**

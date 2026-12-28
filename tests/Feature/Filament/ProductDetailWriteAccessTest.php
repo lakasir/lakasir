@@ -1,18 +1,22 @@
 <?php
 
+use App\Constants\PurchasingStatus;
 use App\Filament\Tenant\Resources\ProductResource\Pages\ViewProduct;
 use App\Filament\Tenant\Resources\ProductResource\RelationManagers\BarcodesRelationManager;
 use App\Filament\Tenant\Resources\ProductResource\RelationManagers\PriceUnitsRelationManager;
 use App\Filament\Tenant\Resources\ProductResource\RelationManagers\StocksRelationManager;
 use App\Models\Company;
 use App\Models\Tenants\Product;
+use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Role;
+use App\Models\Tenants\Supplier;
 use App\Models\Tenants\User;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 use Tests\RefreshDatabaseWithTenant;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\deleteJson;
 
 uses(RefreshDatabaseWithTenant::class);
 
@@ -179,3 +183,29 @@ test('the product state helpers cannot be called from the browser', function (st
     'toggleProductVisibility',
     'toggleProductNonStock',
 ]);
+
+test('a batch of an approved purchase cannot be edited or deleted on the product', function () {
+    $purchasing = Purchasing::create([
+        'supplier_id' => Supplier::create(['name' => 'Supplier'])->id,
+        'number' => 'PO-1',
+        'date' => now(),
+        'due_date' => now(),
+        'status' => PurchasingStatus::approved,
+        'total_initial_price' => 0,
+        'total_selling_price' => 0,
+    ]);
+    $this->stock->purchasing()->associate($purchasing)->save();
+    productDetailActor([
+        'read product',
+        'update product stock',
+        'delete product stock',
+    ]);
+
+    productDetailManager(StocksRelationManager::class)
+        ->assertTableActionHidden('edit', $this->stock)
+        ->assertTableActionHidden('delete', $this->stock)
+        ->callTableBulkAction('delete', [$this->stock]);
+    deleteJson("/api/master/product/{$this->product->id}/stock/{$this->stock->id}")->assertForbidden();
+
+    expect($this->stock->fresh())->not->toBeNull();
+});

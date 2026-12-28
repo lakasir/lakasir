@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenants;
 
+use App\Constants\PurchasingStatus;
 use App\Features\ProductExpired;
 use App\Traits\BelongsToCompany;
 use Filament\Forms\Components\DatePicker;
@@ -36,9 +37,17 @@ class Stock extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /**
+     * @return BelongsTo<Purchasing, $this>
+     */
     public function purchasing(): BelongsTo
     {
         return $this->belongsTo(Purchasing::class);
+    }
+
+    public function isFromApprovedPurchasing(): bool
+    {
+        return $this->purchasing?->status === PurchasingStatus::approved;
     }
 
     /**

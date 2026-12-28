@@ -351,6 +351,24 @@ class SellingService
     }
 
     /**
+     * @param  array<int, array<string, mixed>>  $lines
+     */
+    private function batchCost(array $lines): float
+    {
+        $catalog = $this->catalog($lines);
+        $stockService = app(StockService::class);
+
+        return collect($lines)
+            ->groupBy('product_id')
+            ->map(fn ($group, $productId): float => $stockService->costOf(
+                $catalog->product((int) $productId),
+                (float) $group->sum(fn (array $line): float => (float) $line['qty']
+                    * (float) ($catalog->priceUnit($line['price_unit_id'] ?? null)?->stock ?? 1)),
+            ))
+            ->sum();
+    }
+
+    /**
      * The cart's products and price units, one query per table for the whole
      * sale. Shared with the rule and the detail writer through the container.
      *
@@ -437,8 +455,8 @@ class SellingService
     {
         return match (true) {
             $customTotal > (float) $totals['normal_amount_due'] => __('A friend price cannot be more than the normal total.'),
-            round($customTotal - (float) $totals['tax_price'], 2) < round((float) $totals['total_cost'], 2)
-                && ! auth()->user()?->can('use friend price below cost') => __('You are not allowed to charge this custom total.'),
+            ! auth()->user()?->can('use friend price below cost')
+                && round($customTotal - (float) $totals['tax_price'], 2) < round($this->batchCost($totals['products']), 2) => __('You are not allowed to charge this custom total.'),
             default => null,
         };
     }

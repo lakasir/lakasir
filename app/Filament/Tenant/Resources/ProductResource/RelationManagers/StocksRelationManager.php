@@ -17,6 +17,8 @@ use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +50,7 @@ class StocksRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('stock')
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('purchasing'))
             ->description(fn (): ?string => InitialPriceLock::locked()
                 ? __('Show the initial price with the lock button at the top to add or edit items.')
                 : null)
@@ -110,9 +113,14 @@ class StocksRelationManager extends RelationManager
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->action(function (Collection $records): void {
+                            $records->reject(fn (Stock $record): bool => $record->isFromApprovedPurchasing())->each->delete();
+                            RecalculateEvent::dispatch(collect([$this->ownerRecord]), []);
+                        }),
                 ]),
-            ]);
+            ])
+            ->checkIfRecordIsSelectableUsing(fn (Stock $record): bool => ! $record->isFromApprovedPurchasing());
     }
 
     public static function getTitle(Model $ownerRecord, string $pageClass): string
@@ -132,12 +140,14 @@ class StocksRelationManager extends RelationManager
 
     protected function canEdit(Model $record): bool
     {
-        return can('update product stock') && ! InitialPriceLock::locked();
+        /** @var Stock $record */
+        return can('update product stock') && ! InitialPriceLock::locked() && ! $record->isFromApprovedPurchasing();
     }
 
     protected function canDelete(Model $record): bool
     {
-        return can('delete product stock');
+        /** @var Stock $record */
+        return can('delete product stock') && ! $record->isFromApprovedPurchasing();
     }
 
     protected function canDeleteAny(): bool
