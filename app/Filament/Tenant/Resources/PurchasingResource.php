@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Resources;
 
+use App\Constants\ImageUpload;
 use App\Constants\PurchasingStatus;
 use App\Filament\Tenant\Resources\PurchasingResource\Pages;
 use App\Filament\Tenant\Resources\PurchasingResource\Traits\HasPurchasingForm;
@@ -75,7 +76,8 @@ class PurchasingResource extends Resource
                 FileUpload::make('image')
                     ->disk(config('filesystems.upload_disk'))
                     ->translateLabel()
-                    ->image(),
+                    ->image()
+                    ->acceptedFileTypes(ImageUpload::ACCEPTED_MIME_TYPES),
             ]);
     }
 

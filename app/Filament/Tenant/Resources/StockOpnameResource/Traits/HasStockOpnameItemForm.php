@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Resources\StockOpnameResource\Traits;
 
+use App\Constants\ImageUpload;
 use App\Models\Tenants\Product;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -96,7 +97,8 @@ trait HasStockOpnameItemForm
                 ->disk(config('filesystems.upload_disk'))
                 ->translateLabel()
                 ->maxWidth(10)
-                ->image(),
+                ->image()
+                ->acceptedFileTypes(ImageUpload::ACCEPTED_MIME_TYPES),
         ];
     }
 }
