@@ -11,6 +11,7 @@ use App\Features\ProductType;
 use App\Models\Tenants\Category;
 use App\Models\Tenants\Setting;
 use App\Rules\UniqueBarcode;
+use App\Services\Tenants\InitialPriceLock;
 use Filament\Actions\StaticAction;
 use Filament\Forms\Components\Actions\Action;
 use Filament\Forms\Components\Checkbox;
@@ -79,17 +80,26 @@ trait HasProductForm
         return TextInput::make('selling_price')
             ->translateLabel()
             ->mask(RawJs::make('$money($input)'))
-            ->gte('initial_price')
+            ->gte(fn (string $operation): ?string => static::initialPriceHidden($operation) ? null : 'initial_price')
             ->stripCharacters(',')
             ->numeric()
             ->prefix(Setting::get('currency', 'IDR'))
             ->required();
     }
 
+    /**
+     * A new product shows only the cost the user types; a saved one keeps its
+     * hidden cost.
+     */
+    protected static function initialPriceHidden(string $operation): bool
+    {
+        return $operation !== 'create' && InitialPriceLock::locked();
+    }
+
     public function generateInitialPriceFormComponent(): TextInput
     {
         return TextInput::make('initial_price')
-            ->visible(Feature::active(ProductInitialPrice::class))
+            ->visible(fn (string $operation): bool => feature(ProductInitialPrice::class) && ! static::initialPriceHidden($operation))
             ->translateLabel()
             ->mask(RawJs::make('$money($input)'))
             ->lte('selling_price')

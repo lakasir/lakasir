@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Tenants\CashierReportService;
+use App\Services\Tenants\InitialPriceLock;
 use App\Services\Tenants\ProductReportService;
 use App\Services\Tenants\PurchasingReportService;
 use App\Services\Tenants\ReportPdf;
@@ -41,7 +42,7 @@ class ReportController extends Controller
         ]);
 
         $report = self::REPORTS[$type];
-        $data = app($report['service'])->generate($request->all());
+        $data = InitialPriceLock::hide(app($report['service'])->generate($request->all()));
 
         // The report page's own download button asks for a download rather than
         // an inline stream.

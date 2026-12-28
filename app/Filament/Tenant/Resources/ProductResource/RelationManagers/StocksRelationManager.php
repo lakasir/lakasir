@@ -8,6 +8,7 @@ use App\Features\ProductExpired;
 use App\Filament\Tenant\Resources\ProductResource\Traits\HasProductForm;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Stock;
+use App\Services\Tenants\InitialPriceLock;
 use App\Services\Tenants\StockService;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -47,6 +48,9 @@ class StocksRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('stock')
+            ->description(fn (): ?string => InitialPriceLock::locked()
+                ? __('Show the initial price with the lock button at the top to add or edit items.')
+                : null)
             ->columns([
                 Tables\Columns\TextColumn::make('stock'),
                 Tables\Columns\TextColumn::make('init_stock'),
@@ -56,6 +60,7 @@ class StocksRelationManager extends RelationManager
                     ->visible(feature(ProductExpired::class))
                     ->translateLabel(),
                 Tables\Columns\TextColumn::make('initial_price')
+                    ->hidden(fn (): bool => InitialPriceLock::locked())
                     ->translateLabel()
                     ->money(Setting::get('currency', 'IDR')),
                 Tables\Columns\TextColumn::make('selling_price')
@@ -122,12 +127,12 @@ class StocksRelationManager extends RelationManager
      */
     protected function canCreate(): bool
     {
-        return can('create product stock');
+        return can('create product stock') && ! InitialPriceLock::locked();
     }
 
     protected function canEdit(Model $record): bool
     {
-        return can('update product stock');
+        return can('update product stock') && ! InitialPriceLock::locked();
     }
 
     protected function canDelete(Model $record): bool

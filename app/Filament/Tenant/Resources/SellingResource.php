@@ -10,6 +10,7 @@ use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
 use App\Services\Tenants\DashboardService;
+use App\Services\Tenants\InitialPriceLock;
 use App\Traits\HasTranslatableResource;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
@@ -93,7 +94,7 @@ class SellingResource extends Resource
                 TextColumn::make('total_cost')
                     ->translateLabel()
                     ->sortable()
-                    ->visible(feature(ProductInitialPrice::class))
+                    ->visible(fn (): bool => feature(ProductInitialPrice::class) && ! InitialPriceLock::locked())
                     ->money(Setting::get('currency', 'IDR')),
             ])
             ->searchPlaceholder('Search (Code, User, Customer Number')

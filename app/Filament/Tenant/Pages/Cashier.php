@@ -19,6 +19,7 @@ use App\Models\Tenants\Setting;
 use App\Models\Tenants\Table;
 use App\Models\Tenants\Voucher as TenantsVoucher;
 use App\Services\Tenants\CashDrawerService;
+use App\Services\Tenants\InitialPriceLock;
 use App\Services\Tenants\SellingService;
 use App\Services\VoucherService;
 use App\Traits\HasTranslatableResource;
@@ -412,7 +413,7 @@ class Cashier extends Page implements HasForms, HasTable
 
         $this->mount();
 
-        $this->dispatch('selling-created', selling: $selling->load('sellingDetails.product', 'table', 'user', 'paymentMethod', 'member'));
+        $this->dispatch('selling-created', selling: InitialPriceLock::hide($selling->load('sellingDetails.product', 'table', 'user', 'paymentMethod', 'member')->toArray()));
     }
 
     public function assignVoucher(string $code)

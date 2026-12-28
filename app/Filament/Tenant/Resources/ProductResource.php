@@ -12,6 +12,7 @@ use App\Filament\Tenant\Resources\ProductResource\Traits\TogglesProductState;
 use App\Filament\Tenant\Resources\Traits\HasUploadFileField;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Setting;
+use App\Services\Tenants\InitialPriceLock;
 use App\Traits\HasTranslatableResource;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Form;
@@ -95,7 +96,7 @@ class ProductResource extends Resource
                     ->toggleable()
                     ->translateLabel(),
                 TextColumn::make('initial_price')
-                    ->visible(Feature::active(ProductInitialPrice::class))
+                    ->visible(fn (): bool => feature(ProductInitialPrice::class) && ! InitialPriceLock::locked())
                     ->translateLabel()
                     ->sortable()
                     ->money(Setting::get('currency', 'IDR')),
@@ -104,7 +105,7 @@ class ProductResource extends Resource
                     ->sortable()
                     ->money(Setting::get('currency', 'IDR')),
                 TextColumn::make('net_profit')
-                    ->visible(Feature::active(ProductInitialPrice::class))
+                    ->visible(fn (): bool => feature(ProductInitialPrice::class) && ! InitialPriceLock::locked())
                     ->translateLabel()
                     ->sortable()
                     ->money(Setting::get('currency', 'IDR')),
@@ -245,6 +246,7 @@ class ProductResource extends Resource
             TextEntry::make('unit')
                 ->translateLabel(),
             TextEntry::make('initial_price')
+                ->hidden(fn (): bool => InitialPriceLock::locked())
                 ->money(Setting::get('currency', 'IDR'))
                 ->size(TextEntry\TextEntrySize::Large)
                 ->translateLabel(),

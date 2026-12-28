@@ -5,6 +5,7 @@ namespace App\Filament\Tenant\Resources\ProductResource\Widgets;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\SellingDetail;
 use App\Models\Tenants\Setting;
+use App\Services\Tenants\InitialPriceLock;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -50,7 +51,7 @@ class StatsProduct extends BaseWidget
         return [
             $stock,
             Stat::make(__('Sold'), $selingDetail->sold ?? 0),
-            Stat::make(__('Net Profit'), Number::abbreviate(
+            Stat::make(__('Net Profit'), InitialPriceLock::locked() ? InitialPriceLock::MASK : Number::abbreviate(
                 ($selingDetail->price ?? 0) - ($selingDetail->cost ?? 0),
             )),
             Stat::make(__('Discount'), Number::abbreviate(

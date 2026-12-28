@@ -1,6 +1,7 @@
 @php
   use App\Features\{SellingTax};
   use App\Models\Tenants\{Profile, Setting, About};
+  use App\Services\Tenants\InitialPriceLock;
 @endphp
 <x-filament-panels::page>
   <x-filament::section id="printElement">
@@ -123,7 +124,6 @@
 </x-filament-panels::page>
 @script()
 <script>
-  console.log(@js($record));
   document.getElementById('printInvoice').addEventListener('click', () => {
     const printContents = document.getElementById("printElement").innerHTML;
     const originalContents = document.body.innerHTML;
@@ -136,7 +136,7 @@
     window.location.reload();
   });
   document.getElementById('printButton').addEventListener('click', async () => {
-    let selling = @js($record);
+    let selling = @js(InitialPriceLock::hide($record->toArray()));
     let about = @js($about);
     const printerData = getPrinter();
 

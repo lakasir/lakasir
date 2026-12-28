@@ -8,6 +8,7 @@ use App\Models\Tenants\Profile;
 use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Supplier;
+use App\Services\Tenants\InitialPriceLock;
 use Filament\Facades\Filament;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -40,6 +41,7 @@ class PurchasingsRelationManager extends RelationManager
                     ->translateLabel()
                     ->date(),
                 Tables\Columns\TextColumn::make('total_initial_price')
+                    ->hidden(fn (): bool => InitialPriceLock::locked())
                     ->translateLabel()
                     ->money(Setting::get('currency', 'IDR')),
                 Tables\Columns\TextColumn::make('payment_status')

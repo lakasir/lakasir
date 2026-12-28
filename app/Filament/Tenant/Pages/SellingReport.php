@@ -3,6 +3,7 @@
 namespace App\Filament\Tenant\Pages;
 
 use App\Filament\Tenant\Pages\Traits\HasReportPageSidebar;
+use App\Services\Tenants\InitialPriceLock;
 use App\Services\Tenants\SellingReportService;
 use App\Traits\HasTranslatableResource;
 use Filament\Actions\Action;
@@ -95,7 +96,7 @@ class SellingReport extends Page implements HasActions, HasForms
             'data.end_date' => 'required',
         ]);
 
-        $this->reports = $sellingReportService->generate($this->data);
+        $this->reports = InitialPriceLock::hide($sellingReportService->generate($this->data));
     }
 
     public function downloadPdf()
