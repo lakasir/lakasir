@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenants;
 
+use App\Constants\ImageUpload;
 use App\Filament\Tenant\Resources\Traits\HasUploadFileField;
 use App\Traits\BelongsToCompany;
 use Filament\Forms\Components\Actions;
@@ -78,6 +79,7 @@ class Profile extends Model
                 ->imageCropAspectRatio('1:1')
                 ->imageEditor()
                 ->image()
+                ->acceptedFileTypes(ImageUpload::ACCEPTED_MIME_TYPES)
                 ->getUploadedFileUsing(function ($file, string|array|null $storedFileNames, $component) {
                     $static = new static;
 

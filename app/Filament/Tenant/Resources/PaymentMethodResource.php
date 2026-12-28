@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Resources;
 
+use App\Constants\ImageUpload;
 use App\Filament\Tenant\Resources\PaymentMethodResource\Pages;
 use App\Models\Tenants\PaymentMethod;
 use App\Traits\HasTranslatableResource;
@@ -48,6 +49,7 @@ class PaymentMethodResource extends Resource
                     ->disk(config('filesystems.upload_disk'))
                     ->directory('qris')
                     ->image()
+                    ->acceptedFileTypes(ImageUpload::ACCEPTED_MIME_TYPES)
                     ->visible(fn (Get $get): bool => (bool) $get('is_qris'))
                     ->required(fn (Get $get): bool => (bool) $get('is_qris'))
                     ->columnSpanFull(),
