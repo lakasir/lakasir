@@ -773,6 +773,9 @@
     "The payment cannot be more than what is still owed.": "Pembayaran tidak boleh lebih dari sisa utang.",
     "Debt payment :code": "Pembayaran utang :code",
     "The number :value cannot be read. Write it like 15000 or 15.000.": "Angka :value tidak bisa dibaca. Tulis seperti 15000 atau 15.000.",
+    "In": "Masuk",
+    "Manufacture": "Produksi",
+    "Repack": "Kemas ulang",
     "Timezone": "Zona waktu",
     "Decides the day of a sale, report and voucher for everyone in this shop.": "Menentukan hari untuk penjualan, laporan, dan voucher bagi semua orang di toko ini."
 }

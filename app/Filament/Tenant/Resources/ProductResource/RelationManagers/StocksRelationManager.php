@@ -33,7 +33,9 @@ class StocksRelationManager extends RelationManager
             ->schema([
                 Select::make('type')
                     ->required()
-                    ->options(StockType::all()),
+                    ->default(StockType::in)
+                    ->options(fn (?Stock $record): array => StockType::choices($record?->type))
+                    ->in(fn (?Stock $record): array => array_keys(StockType::choices($record?->type))),
                 ...Stock::form(),
                 Hidden::make('shown_stock')
                     ->visibleOn('edit'),

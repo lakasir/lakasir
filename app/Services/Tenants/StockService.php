@@ -7,6 +7,7 @@ use App\Models\Tenants\Profile;
 use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Stock;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -67,22 +68,38 @@ class StockService
      * What a purchase cost and was priced at is history: on its batch only the
      * price it sells for now changes, and an edited cost is not stored.
      *
+     * An edited selling price counts for every batch on the shelf, so it stays
+     * when the first one sells out. A recalculation only copies the price of
+     * the first batch and leaves the others alone.
+     *
      * @param  array<string, mixed>  $prices  initial_price and/or selling_price
      */
     public function updateActivePrice(Product $product, array $prices): void
     {
         $batch = $product->stockLatestCalculateIn()->first() ?? $this->newestBatch($product);
 
-        if ($batch?->purchasing_id === null) {
-            $batch?->update(Arr::only($prices, ['initial_price', 'selling_price']));
-
+        if ($batch === null) {
             return;
         }
 
-        if (isset($prices['selling_price'])) {
-            $price = (float) $prices['selling_price'];
-            $batch->update(['active_selling_price' => $price === (float) $batch->selling_price ? null : $price]);
+        $price = isset($prices['selling_price']) ? (float) $prices['selling_price'] : null;
+        $edited = $price !== null && $price !== (float) $batch->currentSellingPrice();
+
+        if ($batch->purchasing_id === null) {
+            $batch->update(Arr::only($prices, ['initial_price']));
         }
+
+        if (! $edited) {
+            return;
+        }
+
+        $product->stocks()
+            ->where('type', 'in')
+            ->where(fn (Builder $query) => $query->where('stock', '>', 0)->orWhere('id', $batch->getKey()))
+            ->get()
+            ->each(fn (Stock $stock) => $stock->update($stock->purchasing_id === null
+                ? ['selling_price' => $price]
+                : ['active_selling_price' => $price === (float) $stock->selling_price ? null : $price]));
     }
 
     private function newestBatch(Product $product): ?Stock

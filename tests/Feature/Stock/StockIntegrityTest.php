@@ -399,7 +399,7 @@ test('an edited product price survives a sale', function (string $method, string
     'panel',
 ]);
 
-test('an edited price only changes the batch the product sells from', function (string $method, string $active) {
+test('an edited price changes every batch on the shelf', function (string $method) {
     Setting::set('selling_method', $method);
     $old = $this->product->stocks()->firstOrFail();
     $old->forceFill(['created_at' => now()->subDay()])->save();
@@ -414,15 +414,13 @@ test('an edited price only changes the batch the product sells from', function (
 
     $this->product->fresh()->update(['selling_price' => 30000]);
 
-    expect($old->fresh()->selling_price)->toBe($active === 'old' ? 30000.0 : 20000.0)
-        ->and($new->fresh()->selling_price)->toBe($active === 'new' ? 30000.0 : 22000.0);
+    expect($old->fresh())->selling_price->toBe(30000.0)->initial_price->toBe(10000.0)
+        ->and($new->fresh())->selling_price->toBe(30000.0)->initial_price->toBe(11000.0);
 
-    if ($method === 'fifo') {
-        integritySell($this->product, 10);
-        expect($this->product->fresh()->selling_price)->toBe(22000.0);
-    }
+    integritySell($this->product, 10);
+    expect($this->product->fresh()->selling_price)->toBe(30000.0);
 })->with([
-    ['fifo', 'old'],
-    ['lifo', 'new'],
-    ['normal', 'new'],
+    'fifo',
+    'lifo',
+    'normal',
 ]);

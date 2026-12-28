@@ -119,6 +119,39 @@ test('a price edit leaves an approved purchase as it was and the selling price s
     'normal',
 ]);
 
+test('an edited price holds for every batch on the shelf when the first one sells out', function () {
+    $product = batchProduct(2, 4000, ['selling_price' => 7000]);
+    $purchase = batchPurchase($product, 10, 5000, 8000);
+    $line = [
+        [
+            'product_id' => $product->id,
+            'qty' => 2,
+        ],
+    ];
+
+    $product->fresh()->update(['selling_price' => 9000]);
+    batchSell($line);
+
+    expect((float) batchSell($line)->total_price)->toBe(18000.0)
+        ->and((float) $purchase->stocks()->sole()->selling_price)->toBe(8000.0)
+        ->and((float) $purchase->stocks()->sole()->initial_price)->toBe(5000.0)
+        ->and((new PurchasingReportService)->generate([])['footer']['grand_total_selling_price'])->toBe('80,000');
+});
+
+test('selling through a batch does not give its price to the next one', function () {
+    $product = batchProduct(2, 4000, ['selling_price' => 7000]);
+    batchPurchase($product, 10, 5000, 8000);
+    $line = [
+        [
+            'product_id' => $product->id,
+            'qty' => 2,
+        ],
+    ];
+
+    expect((float) batchSell($line)->total_price)->toBe(14000.0)
+        ->and((float) batchSell($line)->total_price)->toBe(16000.0);
+});
+
 test('the cost of a sale is the cost of the batches it took', function () {
     $product = batchProduct(1, 5000);
     $product->stocks()->update(['created_at' => now()->subDay()]);
