@@ -39,6 +39,21 @@ class UserCompanyAssignment
     }
 
     /**
+     * Disabling a shop is refused when one of its owners would have no active
+     * shop of their own left, whoever asks for it.
+     */
+    public function mayDisable(Company $company): bool
+    {
+        return $company->users()
+            ->wherePivot('is_owner', true)
+            ->whereDoesntHave('companies', fn ($query) => $query
+                ->where('user_companies.is_owner', true)
+                ->where('companies.enabled', true)
+                ->whereKeyNot($company->getKey()))
+            ->doesntExist();
+    }
+
+    /**
      * @return array<int, int>
      */
     public function assignableIds(User $actor): array
