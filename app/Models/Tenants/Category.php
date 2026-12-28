@@ -33,8 +33,13 @@ class Category extends Model
         return $this->sellingDetails()->whereHas('selling', fn (Builder $query): Builder => $query->where('is_paid', true));
     }
 
-    public function soldCount(): int
+    /**
+     * How many units were sold, not how many times.
+     */
+    public function soldCount(): float
     {
-        return (int) ($this->sold_count ?? $this->paidSellingDetails()->count());
+        return (float) (array_key_exists('sold_count', $this->attributes)
+            ? $this->attributes['sold_count']
+            : $this->paidSellingDetails()->sum('qty'));
     }
 }

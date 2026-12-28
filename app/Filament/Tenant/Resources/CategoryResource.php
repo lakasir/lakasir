@@ -36,9 +36,7 @@ class CategoryResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount([
-                'paidSellingDetails as sold_count',
-            ]))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withSum('paidSellingDetails as sold_count', 'qty'))
             ->columns([
                 TextColumn::make('id')
                     ->searchable()
@@ -50,8 +48,8 @@ class CategoryResource extends Resource
                 TextColumn::make('sold_count')
                     ->label(__('Sold'))
                     ->badge()
-                    ->getStateUsing(fn (Category $record): int => $record->soldCount())
-                    ->color(fn (int $state): string => $state > 0 ? 'warning' : 'gray')
+                    ->getStateUsing(fn (Category $record): float => $record->soldCount())
+                    ->color(fn (float $state): string => $state > 0 ? 'warning' : 'gray')
                     ->sortable(),
             ])
             ->filters([
