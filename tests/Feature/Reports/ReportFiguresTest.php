@@ -3,6 +3,7 @@
 use App\Filament\Tenant\Resources\SellingResource\Pages\ListSellings;
 use App\Filament\Tenant\Resources\SellingResource\Widgets\SellingOverview;
 use App\Filament\Tenant\Widgets\TodaysBestSellingProduct;
+use App\Models\Company;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Purchasing;
@@ -260,7 +261,7 @@ test('the purchasing report survives deleted rows and purchases without items', 
 });
 
 test('the purchasing report covers the chosen days in every timezone', function (string $timezone) {
-    $this->user->profile()->update(['timezone' => $timezone]);
+    Company::getCurrent()->update(['timezone' => $timezone]);
     foreach (['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'] as $date) {
         figuresPurchase(['date' => $date]);
     }

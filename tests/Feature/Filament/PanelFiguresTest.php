@@ -5,6 +5,7 @@ use App\Filament\Tenant\Resources\ProductResource\RelationManagers\PriceUnitsRel
 use App\Filament\Tenant\Resources\ProductResource\Widgets\StatsProduct;
 use App\Filament\Tenant\Resources\PurchasingResource\Pages\ListPurchasings;
 use App\Filament\Tenant\Widgets\ExpiredProduct;
+use App\Models\Company;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Product;
@@ -280,7 +281,7 @@ test('an old price unit of size zero cannot be sold', function () {
 });
 
 test('the purchase list filters plain dates in every timezone', function (string $timezone) {
-    User::firstOrFail()->profile()->updateOrCreate([], ['timezone' => $timezone]);
+    Company::getCurrent()->update(['timezone' => $timezone]);
     foreach (['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'] as $date) {
         Purchasing::create([
             'supplier_id' => Supplier::firstOrCreate(['name' => 'Supplier'])->id,

@@ -3,6 +3,7 @@
 namespace App\Models\Tenants;
 
 use App\Filament\Tenant\Resources\Traits\HasUploadFileField;
+use App\Models\Company;
 use App\Traits\BelongsToCompany;
 use Filament\Forms\Components\Actions;
 use Filament\Forms\Components\Actions\Action;
@@ -15,7 +16,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-use Tapp\FilamentTimezoneField\Forms\Components\TimezoneSelect;
 
 /**
  * @mixin IdeHelperProfile
@@ -48,12 +48,13 @@ class Profile extends Model
     }
 
     /**
-     * The time zone the signed-in user chose. Without one the shop's day is
-     * the Jakarta day, not the UTC day the server runs in.
+     * The time zone of the current shop, the same for everyone who works
+     * there. Without one the shop's day is the Jakarta day, not the UTC day
+     * the server runs in.
      */
     public static function currentTimezone(): string
     {
-        return static::get()->timezone ?: self::DEFAULT_TIMEZONE;
+        return Company::getCurrent()?->timezone ?: self::DEFAULT_TIMEZONE;
     }
 
     public static function form(): array
@@ -70,9 +71,6 @@ class Profile extends Model
                 ->required()
                 ->maxLength(255)
                 ->unique(ignoreRecord: true),
-            TimezoneSelect::make('timezone')
-                ->translateLabel()
-                ->searchable(),
             Select::make('locale')
                 ->label(__('Language'))
                 ->options([

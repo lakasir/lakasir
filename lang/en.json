@@ -212,7 +212,7 @@
     "Address": "Address",
     "Contact": "Contact",
     "Joined date": "Joined date",
-    "Please provide a valid email address or whatsapp\/phone number.": "Please provide a valid email address or whatsapp\/phone number.",
+    "Please provide a valid email address or whatsapp/phone number.": "Please provide a valid email address or whatsapp/phone number.",
     "Hero images": "Hero Images",
     "Sku": "SKU",
     "Category id": "Category id",
@@ -693,7 +693,7 @@
     "This device is not a supported Bluetooth (BLE) printer.": "This device is not a supported Bluetooth (BLE) printer.",
     "Browser print dialog": "Browser print dialog",
     "Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser. Browser print dialog uses the printers of this device (Android print service, RawBT, desktop printers) and needs no printer here.": "Bluetooth works with BLE printers in Chrome or Edge (Android, desktop). Classic Bluetooth printers do not show up in a browser. Browser print dialog uses the printers of this device (Android print service, RawBT, desktop printers) and needs no printer here.",
-    "Used by POS v2 receipts and shift reports, for the browser print dialog and for USB \/ Bluetooth.": "Used by POS v2 receipts and shift reports, for the browser print dialog and for USB \/ Bluetooth.",
+    "Used by POS v2 receipts and shift reports, for the browser print dialog and for USB / Bluetooth.": "Used by POS v2 receipts and shift reports, for the browser print dialog and for USB / Bluetooth.",
     "Test print": "Test print",
     "Quantity must be at least 1": "Quantity must be at least 1",
     "Updates are managed for you on this hosted shop": "Updates are managed for you on this hosted shop",
@@ -761,5 +761,7 @@
     "This payment method is already used, so it cannot change between cash and non-cash. Create a new one instead.": "This payment method is already used, so it cannot change between cash and non-cash. Create a new one instead.",
     "The payment cannot be more than what is still owed.": "The payment cannot be more than what is still owed.",
     "Debt payment :code": "Debt payment :code",
-    "The number :value cannot be read. Write it like 15000 or 15.000.": "The number :value cannot be read. Write it like 15000 or 15.000."
+    "The number :value cannot be read. Write it like 15000 or 15.000.": "The number :value cannot be read. Write it like 15000 or 15.000.",
+    "Timezone": "Timezone",
+    "Decides the day of a sale, report and voucher for everyone in this shop.": "Decides the day of a sale, report and voucher for everyone in this shop."
 }

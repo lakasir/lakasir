@@ -145,12 +145,6 @@ parameters:
 			path: app/Filament/Tenant/Pages/GeneralSetting.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$timezone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Pages/GeneralSetting.php
-
-		-
 			message: '#^Access to an undefined property App\\Filament\\Tenant\\Pages\\ChannelSetting\:\:\$form\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1343,12 +1337,6 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: app/Models/Tenants/SecureInitialPrice.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$timezone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Tenants/Selling.php
 
 		-
 			message: '#^PHPDoc tag @mixin contains unknown class App\\Models\\Tenants\\IdeHelperSelling\.$#'

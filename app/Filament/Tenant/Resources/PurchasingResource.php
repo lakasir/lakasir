@@ -64,7 +64,7 @@ class PurchasingResource extends Resource
                     ->readOnly(),
                 DatePicker::make('date')
                     ->closeOnDateSelection()
-                    ->default(now())
+                    ->default(fn (): string => now(Profile::currentTimezone())->toDateString())
                     ->translateLabel()
                     ->native(false)
                     ->required(),

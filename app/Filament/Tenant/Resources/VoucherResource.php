@@ -6,6 +6,7 @@ use App\Filament\Tenant\Resources\Traits\RedirectToIndex;
 use App\Filament\Tenant\Resources\VoucherResource\Pages;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Voucher;
+use App\Services\VoucherService;
 use App\Traits\HasTranslatableResource;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -99,8 +100,8 @@ class VoucherResource extends Resource
                     ->translateLabel()
                     ->date(),
                 TextColumn::make('expired')
-                    ->icon(fn (mixed $state): ?string => now()->gt($state) ? 'heroicon-s-exclamation-triangle' : 'heroicon-s-check-circle')
-                    ->iconColor(fn (mixed $state): ?string => now()->gt($state) ? 'danger' : 'success')
+                    ->icon(fn (mixed $state): ?string => VoucherService::today() > substr((string) $state, 0, 10) ? 'heroicon-s-exclamation-triangle' : 'heroicon-s-check-circle')
+                    ->iconColor(fn (mixed $state): ?string => VoucherService::today() > substr((string) $state, 0, 10) ? 'danger' : 'success')
                     ->iconPosition(IconPosition::After)
                     ->translateLabel()
                     ->date(),

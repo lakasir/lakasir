@@ -3,9 +3,11 @@
 namespace App\Services\Tenants;
 
 use App\Models\Tenants\Product;
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\Receivable;
 use App\Models\Tenants\ReceivableItem;
 use App\Models\Tenants\Selling;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class ReceivableService
@@ -26,7 +28,7 @@ class ReceivableService
             'total_receivable' => $owed,
             'rest_receivable' => $owed,
             'status' => $owed <= 0,
-            'due_date' => $data['due_date'] ?? now()->addWeek(2),
+            'due_date' => $data['due_date'] ?? now(Profile::currentTimezone())->addWeek(2)->toDateString(),
         ]);
         $receivable->selling()->associate($selling);
         $receivable->member()->associate($selling->member);
@@ -48,7 +50,7 @@ class ReceivableService
             $this->payments->create($receivable, [
                 'payment_method_id' => $selling->payment_method_id,
                 'amount' => $selling->payed_money,
-                'date' => $selling->date,
+                'date' => Carbon::parse($selling->date, 'UTC')->setTimezone(Profile::currentTimezone())->toDateString(),
             ]);
         }
     }

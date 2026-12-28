@@ -13,6 +13,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Get;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Tapp\FilamentTimezoneField\Forms\Components\TimezoneSelect;
 
 /**
  * @mixin IdeHelperAbout
@@ -50,6 +51,11 @@ class About extends Model
             Textarea::make('shop_location')
                 ->required()
                 ->translateLabel(),
+            TimezoneSelect::make('timezone')
+                ->label(__('Timezone'))
+                ->helperText(__('Decides the day of a sale, report and voucher for everyone in this shop.'))
+                ->searchable()
+                ->required(),
             FileUpload::make('photo')
                 ->disk(config('filesystems.upload_disk'))
                 ->directory('profile')

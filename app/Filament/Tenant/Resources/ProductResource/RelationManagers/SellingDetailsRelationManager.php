@@ -4,6 +4,7 @@ namespace App\Filament\Tenant\Resources\ProductResource\RelationManagers;
 
 use App\Features\ProductInitialPrice;
 use App\Filament\Tenant\Resources\SellingResource;
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\SellingDetail;
 use App\Models\Tenants\Setting;
 use Filament\Forms;
@@ -39,7 +40,8 @@ class SellingDetailsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('selling.code')
                     ->translateLabel(),
                 Tables\Columns\TextColumn::make('selling.date')
-                    ->label(__('Date')),
+                    ->label(__('Date'))
+                    ->dateTime(timezone: Profile::currentTimezone()),
                 Tables\Columns\TextColumn::make('qty')
                     ->translateLabel(),
                 Tables\Columns\TextColumn::make('price')

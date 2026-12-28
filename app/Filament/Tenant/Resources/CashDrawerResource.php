@@ -119,9 +119,13 @@ class CashDrawerResource extends Resource
                             ->native(false),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
+                        $timezone = Profile::currentTimezone();
+
                         return $query
-                            ->when($data['from'] ?? null, fn (Builder $q, string $date): Builder => $q->whereDate('created_at', '>=', $date))
-                            ->when($data['until'] ?? null, fn (Builder $q, string $date): Builder => $q->whereDate('created_at', '<=', Carbon::parse($date)->addDay()));
+                            ->when($data['from'] ?? null, fn (Builder $q, string $date): Builder => $q
+                                ->where('created_at', '>=', Carbon::parse($date, $timezone)->startOfDay()->utc()))
+                            ->when($data['until'] ?? null, fn (Builder $q, string $date): Builder => $q
+                                ->where('created_at', '<', Carbon::parse($date, $timezone)->startOfDay()->addDay()->utc()));
                     }),
             ])
             ->actions([

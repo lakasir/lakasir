@@ -42,7 +42,7 @@ class StockOpnameResource extends Resource
                     ->label(__('PIC')),
                 DatePicker::make('date')
                     ->required()
-                    ->default(now())
+                    ->default(fn (): string => now(Profile::currentTimezone())->toDateString())
                     ->closeOnDateSelection()
                     ->native(false)
                     ->label(__('Date')),

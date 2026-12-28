@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Tenants\About;
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ class AboutResource extends JsonResource
             'business_type' => $this?->business_type ?? '',
             'other_business_type' => $this?->other_business_type ?? '',
             'currency' => Setting::get('currency') ?? 'IDR',
+            'timezone' => Profile::currentTimezone(),
             'photo_url' => $photoUrl,
             'photo_path' => $this?->photo ?? '',
         ];

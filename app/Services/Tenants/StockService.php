@@ -3,6 +3,7 @@
 namespace App\Services\Tenants;
 
 use App\Models\Tenants\Product;
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\Stock;
@@ -199,7 +200,7 @@ class StockService
     public function create(array $data, ?Purchasing $purchasing = null): Stock
     {
         $data['stock'] = $data['stock'] ?? 0;
-        $data['date'] = $data['date'] ?? now();
+        $data['date'] = $data['date'] ?? now(Profile::currentTimezone())->toDateString();
         $stock = new Stock;
         $data['init_stock'] = $data['stock'];
         $stock->fill($data);

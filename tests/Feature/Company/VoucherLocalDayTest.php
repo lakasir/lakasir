@@ -3,6 +3,7 @@
 use App\Features\Voucher as VoucherFeature;
 use App\Filament\Tenant\Pages\Cashier;
 use App\Filament\Tenant\Pages\POS;
+use App\Models\Company;
 use App\Models\Tenants\CartItem;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
@@ -31,7 +32,7 @@ function voucherDayAt(string $moment, string $timezone): Product
 {
     Carbon::setTestNow(Carbon::parse($moment, $timezone)->utc());
     $user = User::firstOrFail();
-    $user->profile()->updateOrCreate([], ['timezone' => $timezone]);
+    Company::getCurrent()->update(['timezone' => $timezone]);
     Voucher::factory()->create([
         'code' => 'DAY',
         'start_date' => '2026-12-20',

@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 trait ReportPeriod
 {
     /**
-     * The chosen days in the user's time zone: from the start of the first day
+     * The chosen days in the shop's time zone: from the start of the first day
      * up to, not including, the start of the day after the last one. A missing
      * date means today.
      *

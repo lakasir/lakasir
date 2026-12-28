@@ -71,9 +71,8 @@ class DashboardController extends Controller
     private function windows(Request $request): array
     {
         $filterType = $request->filter_type;
-        $timezone = $request->timezone ?: Profile::currentTimezone();
 
-        [$start, $end] = $this->getDateRange($filterType, $timezone);
+        [$start, $end] = $this->getDateRange($filterType, Profile::currentTimezone());
 
         return [$start, $end, ...$this->previousRange($start, $filterType)];
     }
@@ -107,7 +106,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * The selected window in the cashier's time zone. It stays in that zone, so
+     * The selected window in the shop's time zone. It stays in that zone, so
      * the previous window is cut at the same local midnight.
      *
      * @return array{0: Carbon, 1: Carbon}

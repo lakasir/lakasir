@@ -2,7 +2,6 @@
 
 namespace App\Filament\Tenant\Pages;
 
-use App\Models\Tenants\Profile;
 use App\Models\Tenants\User;
 use Filament\Facades\Filament;
 use Filament\Http\Responses\Auth\LoginResponse;
@@ -21,11 +20,7 @@ class TenantLogin extends Login
             session()->put('company_id', $company->id);
         }
 
-        /** @var Profile $profile */
-        $profile = $user->profile()->firstOrNew();
-        if (! $profile->timezone) {
-            $profile->fill(['timezone' => Profile::DEFAULT_TIMEZONE])->save();
-        }
+        $user->profile()->firstOrCreate();
 
         return $loginResponse;
     }
