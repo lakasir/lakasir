@@ -100,8 +100,10 @@ class SellingService
      *   discount when a valid voucher is given (the voucher replaces the order discount).
      * - Tax uses the store's default_tax when the SellingTax feature is on, and is
      *   charged on the price after discounts.
-     * - For a friend price sale the client total is the final amount; the
-     *   difference from the normal amount due is recorded as order discount.
+     * - For a friend price sale the client total is the final amount, tax
+     *   included: the tax is taken out of it, and what the customer pays less
+     *   than the subtotal is recorded as order discount.
+     * - The platform fee of a delivery channel is computed on the amount due.
      *
      * total_price keeps its meaning: subtotal + tax. Amount due is
      * total_price - discount_price - total_discount_per_item.
@@ -160,11 +162,14 @@ class SellingService
         $totalPrice = $subtotal + $taxPrice;
         $amountDue = $taxable + $taxPrice;
         $normalAmountDue = $amountDue;
+        $orderDiscount = $discountPrice;
 
         $friendPrice = (bool) ($data['friend_price'] ?? false);
         if ($friendPrice && isset($data['total_price']) && is_numeric($data['total_price'])) {
-            $discountPrice += $amountDue - (float) $data['total_price'];
             $amountDue = (float) $data['total_price'];
+            $taxPrice = round($amountDue * $taxRate / (100 + $taxRate), 2);
+            $totalPrice = $subtotal + $taxPrice;
+            $discountPrice = round($totalPrice - $totalDiscountPerItem - $amountDue, 2);
         }
 
         $payedMoney = (float) ($data['payed_money'] ?? 0);
@@ -181,7 +186,7 @@ class SellingService
             $feePercent = 0.0;
         } else {
             $feePercent = $feeSettings->percent($channelCase);
-            $fee = $feeSettings->feeFor($channelCase, $normalAmountDue);
+            $fee = $feeSettings->feeFor($channelCase, $amountDue);
         }
         $paymentMethod = $this->paymentMethod($paymentMethodId);
 
@@ -190,6 +195,7 @@ class SellingService
             'subtotal' => $subtotal,
             'total_discount_per_item' => $totalDiscountPerItem,
             'discount_price' => $discountPrice,
+            'order_discount' => $orderDiscount,
             'voucher_applied' => $voucherApplied,
             'voucher_base_price' => $voucherBasePrice,
             'tax' => $taxRate,
@@ -415,12 +421,25 @@ class SellingService
     {
         $customTotal = (float) ($input['total_price'] ?? 0);
 
-        if ($customTotal > $totals['normal_amount_due']) {
-            $validator->errors()->add('total_price', __('A friend price cannot be more than the normal total.'));
+        if ($reason = $this->friendPriceRefusal($customTotal, $totals)) {
+            $validator->errors()->add('total_price', $reason);
         }
+    }
 
-        if ($totals['total_cost'] > 0 && $customTotal < $totals['total_cost']) {
-            $validator->errors()->add('total_price', __('A friend price cannot be below the cost price.'));
-        }
+    /**
+     * Why the signed-in user may not charge this friend price, or null. Below
+     * the cost it needs its own permission; the refusal says nothing about the
+     * cost, because the user may not be allowed to see it.
+     *
+     * @param  array<string, mixed>  $totals  from calculate()
+     */
+    public function friendPriceRefusal(float $customTotal, array $totals): ?string
+    {
+        return match (true) {
+            $customTotal > (float) $totals['normal_amount_due'] => __('A friend price cannot be more than the normal total.'),
+            round($customTotal - (float) $totals['tax_price'], 2) < round((float) $totals['total_cost'], 2)
+                && ! auth()->user()?->can('use friend price below cost') => __('You are not allowed to charge this custom total.'),
+            default => null,
+        };
     }
 }

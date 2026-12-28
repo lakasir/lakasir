@@ -767,6 +767,7 @@
     "Repack": "Repack",
     "Timezone": "Timezone",
     "Decides the day of a sale, report and voucher for everyone in this shop.": "Decides the day of a sale, report and voucher for everyone in this shop.",
+    "You are not allowed to charge this custom total.": "You are not allowed to charge this custom total.",
     "This is the only active shop of its owner, so it cannot be disabled.": "This is the only active shop of its owner, so it cannot be disabled.",
     "You cannot change your own role.": "You cannot change your own role.",
     "You can only assign a role whose permissions you all have.": "You can only assign a role whose permissions you all have."

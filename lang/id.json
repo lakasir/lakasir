@@ -778,6 +778,7 @@
     "Repack": "Kemas ulang",
     "Timezone": "Zona waktu",
     "Decides the day of a sale, report and voucher for everyone in this shop.": "Menentukan hari untuk penjualan, laporan, dan voucher bagi semua orang di toko ini.",
+    "You are not allowed to charge this custom total.": "Anda tidak diizinkan menagih total khusus ini.",
     "This is the only active shop of its owner, so it cannot be disabled.": "Ini satu-satunya toko aktif milik pemiliknya, jadi tidak bisa dinonaktifkan.",
     "You cannot change your own role.": "Anda tidak bisa mengubah peran Anda sendiri.",
     "You can only assign a role whose permissions you all have.": "Anda hanya bisa memberi peran yang semua izinnya Anda miliki."
