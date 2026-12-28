@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Widgets;
 
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\SellingDetail;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -10,23 +11,29 @@ use Illuminate\Support\Facades\DB;
 
 class TodaysBestSellingProduct extends BaseWidget
 {
+    public static function canView(): bool
+    {
+        return can('read sales overview');
+    }
+
     public function table(Table $table): Table
     {
-        $startDate = today()->startOfDay();
-        $endDate = today()->endOfDay();
+        $startDate = now(Profile::currentTimezone())->startOfDay();
+        $endDate = $startDate->copy()->addDay();
 
         $bestSellingProduct = SellingDetail::query()
             ->select(
-                '*',
+                'product_id',
+                DB::raw('MIN(id) as id'),
                 DB::raw('SUM(qty) as total_qty')
             )
             ->whereHas('selling', function ($query) use ($startDate, $endDate) {
-                $query->whereBetween('date', [$startDate, $endDate]);
+                $query->soldBetween($startDate, $endDate);
             })
             ->limit(5)
             ->groupBy('product_id')
             ->orderBy('total_qty', 'desc')
-            ->with('product', 'selling');
+            ->with('product');
 
         return $table
             ->query(

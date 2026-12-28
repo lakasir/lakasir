@@ -83,6 +83,10 @@
       <x-table-cell class="number"><b>{{ $footer['total_gross_profit'] }}</b></x-table-cell>
       <x-table-cell class="number"><b>{{ $footer['total_net_profit_before_discount_selling'] }}</b></x-table-cell>
       <x-table-cell class="number"><b>{{ $footer['total_net_profit_after_discount_selling'] }}</b></x-table-cell>
+      <x-table-row>
+        <x-table-cell class="number" colspan="6"><b>{{ __('Unpaid credit sales (with tax)') }}</b></x-table-cell>
+        <x-table-cell class="number" colspan="2"><b>{{ $footer['total_unpaid'] }}</b></x-table-cell>
+      </x-table-row>
     </tbody>
   </x-table>
 

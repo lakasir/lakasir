@@ -234,3 +234,104 @@ test('re-importing the same unit updates the price unit instead of duplicating i
     expect($product->priceUnits()->count())->toBe(1)
         ->and((float) $product->priceUnits()->first()->selling_price)->toBe(30000.0);
 });
+
+test('columns that are not mapped or empty keep the values of the product', function (array $row, array $columnMap) {
+    runImport([productRow(['unit' => 'dus'])]);
+
+    runImport([$row], $columnMap);
+
+    $product = Product::where('sku', 'KOPI-1')->sole();
+
+    expect((float) $product->selling_price)->toBe(4500.0)
+        ->and((float) $product->initial_price)->toBe(2000.0)
+        ->and($product->unit)->toBe('dus')
+        ->and($product->type)->toBe('product');
+})->with([
+    'matched by sku' => [
+        [
+            'name' => 'Kopi Sachet',
+            'category' => 'Minuman',
+            'sku' => 'KOPI-1',
+            'selling_price' => 4500,
+        ],
+        [
+            'name' => 'name',
+            'category' => 'category',
+            'sku' => 'sku',
+            'selling_price' => 'selling_price',
+        ],
+    ],
+    'matched by name' => [
+        [
+            'name' => 'Kopi Sachet',
+            'category' => 'Minuman',
+            'selling_price' => 4500,
+        ],
+        [
+            'name' => 'name',
+            'category' => 'category',
+            'selling_price' => 'selling_price',
+        ],
+    ],
+    'empty cells' => [
+        [
+            'name' => 'Kopi Sachet',
+            'category' => 'Minuman',
+            'sku' => 'KOPI-1',
+            'unit' => '',
+            'initial_price' => '',
+            'selling_price' => 4500,
+        ],
+        [
+            'name' => 'name',
+            'category' => 'category',
+            'sku' => 'sku',
+            'unit' => 'unit',
+            'initial_price' => 'initial_price',
+            'selling_price' => 'selling_price',
+        ],
+    ],
+]);
+
+test('prices and stock are read with Indonesian and English separators', function (string $written, float $expected) {
+    runImport([productRow([
+        'initial_price' => '0',
+        'selling_price' => $written,
+    ])]);
+
+    expect((float) Product::where('sku', 'KOPI-1')->sole()->selling_price)->toBe($expected);
+})->with([
+    ['15000', 15000],
+    ['15.000', 15000],
+    ['Rp 1.500.000', 1500000],
+    ['1.500.000,50', 1500000.5],
+    ['15,000', 15000],
+    ['1,500,000.50', 1500000.5],
+    ['1500.5', 1500.5],
+    ['1500,50', 1500.5],
+]);
+
+test('a stock with a thousands separator is not divided by a thousand', function () {
+    runImport([productRow([
+        'stock' => '1.500',
+        'other_price' => '25.000,dus,12',
+    ])]);
+
+    $product = Product::where('sku', 'KOPI-1')->sole();
+
+    expect((float) $product->stock)->toBe(1500.0)
+        ->and((float) $product->priceUnits()->sole()->selling_price)->toBe(25000.0);
+});
+
+test('a number that cannot be read refuses the row', function (array $cells) {
+    $import = runImport([productRow($cells)]);
+
+    expect($import->getFailedRowsCount())->toBe(1)
+        ->and(Product::where('sku', 'KOPI-1')->count())->toBe(0);
+})->with([
+    [['selling_price' => '15.0000']],
+    [['selling_price' => '1.50.000']],
+    [['selling_price' => 'mahal']],
+    [['selling_price' => '-5000']],
+    [['stock' => '2,5']],
+]);

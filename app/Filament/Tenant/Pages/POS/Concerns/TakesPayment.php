@@ -6,6 +6,7 @@ use App\Enums\SalesChannel;
 use App\Models\Tenants\CartItem;
 use App\Models\Tenants\Member;
 use App\Models\Tenants\PaymentMethod;
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
 use App\Services\Tenants\SellingService;
 use Illuminate\Validation\ValidationException;
@@ -300,7 +301,7 @@ trait TakesPayment
     {
         $this->paymentStep = 'choose';
         $this->paymentMethodId = null;
-        $this->paymentDueDate = now()->addDays(14)->toDateString();
+        $this->paymentDueDate = now(Profile::currentTimezone())->addDays(14)->toDateString();
         $this->paymentSeen = [];
         $this->paymentResult = [];
         $this->paymentRejection = [];

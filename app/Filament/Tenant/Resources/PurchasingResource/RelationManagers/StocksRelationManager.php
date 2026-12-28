@@ -4,10 +4,12 @@ namespace App\Filament\Tenant\Resources\PurchasingResource\RelationManagers;
 
 use App\Constants\PurchasingStatus;
 use App\Events\RecalculateEvent;
+use App\Filament\Tenant\Resources\PurchasingResource;
 use App\Filament\Tenant\Resources\PurchasingResource\Traits\HasPurchasingForm;
 use App\Filament\Tenant\Resources\Traits\RefreshThePage;
 use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Stock;
+use App\Services\Tenants\InitialPriceLock;
 use App\Services\Tenants\PurchasingService;
 use App\Services\Tenants\StockService;
 use Filament\Forms\Form;
@@ -42,14 +44,17 @@ class StocksRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        $disabled = $this->getOwnerRecord()->status == PurchasingStatus::approved;
+        $disabled = $this->isReadOnly();
 
         return $table
             ->recordTitleAttribute('product.name')
+            ->description(fn (): ?string => ! $this->isReadOnly() && InitialPriceLock::locked()
+                ? __('Show the initial price with the lock button at the top to add or edit items.')
+                : null)
             ->contentFooter(function () {
                 return view('filament.tenant.resources.purchasings.table.footer', [
                     'total_selling_price' => Number::format($this->ownerRecord->total_selling_price),
-                    'total_initial_price' => Number::format($this->ownerRecord->total_initial_price),
+                    'total_initial_price' => InitialPriceLock::locked() ? null : Number::format($this->ownerRecord->total_initial_price),
                 ]);
             })
             ->paginated(false)
@@ -60,12 +65,13 @@ class StocksRelationManager extends RelationManager
                     ->type('number')
                     ->translateLabel()
                     ->disabled($disabled)
-                    ->afterStateUpdated(function (Stock $record, $state) {
-                        $this->stockService->update($record, [
-                            'init_stock' => $state,
-                            'stock' => $state,
-                            'product_id' => $record->product_id,
-                        ]);
+                    ->rules([
+                        'required',
+                        'numeric',
+                        'min:0',
+                    ])
+                    ->updateStateUsing(function (Stock $record, $state) {
+                        $this->stockService->update($record, ['stock' => $state], shownStock: (float) $record->init_stock);
                         $this->purchasingService->update(
                             $this->ownerRecord->getKey(),
                             $this->purchasingService->getUpdatedPrice($this->ownerRecord)
@@ -74,12 +80,15 @@ class StocksRelationManager extends RelationManager
                             RecalculateEvent::dispatch(collect([$record->product]), []);
                         }
                         $this->refreshPage();
+
+                        return $state;
                     }),
                 TextInputColumn::make('expired')
                     ->disabled($disabled)
                     ->type('date')
                     ->translateLabel(),
                 TextInputColumn::make('initial_price')
+                    ->hidden(fn (): bool => InitialPriceLock::locked())
                     ->disabled($disabled)
                     ->type('number')
                     ->translateLabel(),
@@ -92,6 +101,7 @@ class StocksRelationManager extends RelationManager
                     ->type('number')
                     ->translateLabel(),
                 TextColumn::make('total_initial_price')
+                    ->hidden(fn (): bool => InitialPriceLock::locked())
                     ->translateLabel()
                     ->formatStateUsing(fn ($state) => Number::format($state)),
                 TextColumn::make('total_selling_price')
@@ -101,6 +111,7 @@ class StocksRelationManager extends RelationManager
             ->headerActions([
                 Tables\Actions\CreateAction::make()
                     ->label(__('Add Item'))
+                    ->hidden(fn (): bool => InitialPriceLock::locked())
                     ->action(function (array $data) {
                         /** @var Purchasing $purchasing */
                         $purchasing = $this->ownerRecord;
@@ -142,6 +153,6 @@ class StocksRelationManager extends RelationManager
     {
         $purchasing = $this->getOwnerRecord();
 
-        return $purchasing->status == PurchasingStatus::approved;
+        return $purchasing->status == PurchasingStatus::approved || ! PurchasingResource::canEdit($purchasing);
     }
 }

@@ -20,14 +20,7 @@ class TenantLogin extends Login
             session()->put('company_id', $company->id);
         }
 
-        $user->profile()->updateOrCreate(
-            [
-                'user_id' => $user->getKey(),
-            ],
-            [
-                'timezone' => 'Asia/Jakarta',
-            ]
-        );
+        $user->profile()->firstOrCreate();
 
         return $loginResponse;
     }

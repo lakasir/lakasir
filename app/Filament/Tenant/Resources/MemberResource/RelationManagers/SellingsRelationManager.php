@@ -34,7 +34,7 @@ class SellingsRelationManager extends RelationManager
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('date')
-                    ->dateTime(timezone: Profile::get()->timezone ?: config('app.timezone'))
+                    ->dateTime(timezone: Profile::currentTimezone())
                     ->translateLabel()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('user.name')

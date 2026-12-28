@@ -2,13 +2,17 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\StartSessionKeepingShop;
 use App\Models\Company;
 use App\Models\Tenants\User;
 use App\Services\Tenants\CheckoutProducts;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Session\SessionManager;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Pennant\Feature;
 
@@ -26,10 +30,11 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $this->app->bind(Authenticatable::class, User::class);
-
-        // One product/price-unit cache per request: the checkout's rule, total
-        // calculation and detail writer all ask it for the same rows.
         $this->app->scoped(CheckoutProducts::class);
+        $this->app->singleton(StartSession::class, fn ($app) => new StartSessionKeepingShop(
+            $app->make(SessionManager::class),
+            fn () => $app->make(CacheFactory::class),
+        ));
 
         if ($this->app->environment('local', 'development') && class_exists(IdeHelperServiceProvider::class)) {
             $this->app->register(IdeHelperServiceProvider::class);

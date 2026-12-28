@@ -2,10 +2,12 @@
 
 namespace App\Filament\Tenant\Resources\ProductResource\Pages;
 
+use App\Features\ProductInitialPrice;
 use App\Filament\Tenant\Resources\ProductResource;
 use App\Filament\Tenant\Resources\Traits\RedirectToIndex;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\UploadedFile;
+use App\Services\Tenants\InitialPriceLock;
 use App\Services\Tenants\ProductService;
 use Filament\Actions;
 use Filament\Actions\Action;
@@ -42,7 +44,7 @@ class EditProduct extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data = $this->getRecord()->attributesToArray();
+        $data = InitialPriceLock::hide($this->getRecord()->attributesToArray());
 
         $heroImages = $data['hero_images'] ?? [];
         $uploadedFile = UploadedFile::where(function ($q) use ($heroImages) {
@@ -93,6 +95,13 @@ class EditProduct extends EditRecord
         $model = parent::handleRecordUpdate($record, $data);
 
         return $model;
+    }
+
+    protected function getSavedNotificationMessage(): ?string
+    {
+        return feature(ProductInitialPrice::class) && InitialPriceLock::locked()
+            ? __('Saved. The initial price is hidden, so it was not compared with the selling price.')
+            : parent::getSavedNotificationMessage();
     }
 
     public function afterSave()

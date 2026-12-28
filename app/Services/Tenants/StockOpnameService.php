@@ -9,6 +9,8 @@ use App\Models\Tenants\StockOpname;
 use App\Models\Tenants\StockOpnameItem;
 use App\Services\Tenants\Traits\HasNumber;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class StockOpnameService
 {
@@ -42,35 +44,60 @@ class StockOpnameService
 
     public function delete(StockOpname $stockOpname): void
     {
-        $stockOpname->stockOpnameItems->each(function (StockOpnameItem $sOItem) {
-            $sOItem->product->stock = $sOItem->product->stock + $sOItem->actual_stock;
-            $sOItem->product->save();
-        });
         $stockOpname->delete();
     }
 
+    /**
+     * Move the opname to a status. Approving applies every counted difference
+     * once and as a whole: an opname that is approved already stays as it is,
+     * and one that would take more than the stock changes nothing.
+     *
+     * @throws ValidationException
+     */
     public function updateStatus(StockOpname $so, $status)
     {
-        $so->status = $status;
-        if ($status == StockOpnameStatus::approved) {
-            $so->approved_at = now();
-            if ($so->stockOpnameItems->isEmpty()) {
-                Notification::make()
-                    ->title(__('Stock Opname Item is required'))
-                    ->warning()
-                    ->send();
+        DB::transaction(function () use ($so, $status): void {
+            $locked = StockOpname::whereKey($so->getKey())->lockForUpdate()->firstOrFail();
+            $so->setRawAttributes($locked->getAttributes(), true);
 
+            if ($so->status == StockOpnameStatus::approved) {
                 return;
             }
-            foreach ($so->stockOpnameItems as $soItem) {
-                if ($soItem->missing_stock < 0) {
-                    $this->stockService->addStock($soItem->product, (float) $soItem->missing_stock * -1);
-                } else {
-                    $this->stockService->reduceStock($soItem->product, (float) $soItem->missing_stock);
-                }
+
+            if ($status == StockOpnameStatus::approved && ! $this->applyItems($so)) {
+                return;
             }
-            RecalculateEvent::dispatch(Product::whereIn('id', $so->stockOpnameItems->pluck('product_id'))->get(), []);
+
+            $so->status = $status;
+            $so->save();
+        });
+    }
+
+    private function applyItems(StockOpname $so): bool
+    {
+        $items = StockOpnameItem::whereBelongsTo($so)->with('product')->get();
+
+        if ($items->isEmpty()) {
+            Notification::make()
+                ->title(__('Stock Opname Item is required'))
+                ->warning()
+                ->send();
+
+            return false;
         }
-        $so->save();
+
+        foreach ($items as $soItem) {
+            if ($soItem->missing_stock < 0) {
+                Product::whereKey($soItem->product_id)->lockForUpdate()->first();
+                $this->stockService->addStock($soItem->product, (float) $soItem->missing_stock * -1);
+            } else {
+                $this->stockService->reduceStock($soItem->product, (float) $soItem->missing_stock);
+            }
+        }
+
+        $so->approved_at = now();
+        RecalculateEvent::dispatch(Product::whereIn('id', $items->pluck('product_id'))->get(), []);
+
+        return true;
     }
 }

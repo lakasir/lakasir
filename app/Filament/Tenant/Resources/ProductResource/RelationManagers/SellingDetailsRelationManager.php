@@ -4,8 +4,10 @@ namespace App\Filament\Tenant\Resources\ProductResource\RelationManagers;
 
 use App\Features\ProductInitialPrice;
 use App\Filament\Tenant\Resources\SellingResource;
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\SellingDetail;
 use App\Models\Tenants\Setting;
+use App\Services\Tenants\InitialPriceLock;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -39,7 +41,8 @@ class SellingDetailsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('selling.code')
                     ->translateLabel(),
                 Tables\Columns\TextColumn::make('selling.date')
-                    ->label(__('Date')),
+                    ->label(__('Date'))
+                    ->dateTime(timezone: Profile::currentTimezone()),
                 Tables\Columns\TextColumn::make('qty')
                     ->translateLabel(),
                 Tables\Columns\TextColumn::make('price')
@@ -62,7 +65,7 @@ class SellingDetailsRelationManager extends RelationManager
                     ->money(Setting::get('currency', 'IDR')),
                 Tables\Columns\TextColumn::make('cost')
                     ->translateLabel()
-                    ->visible(feature(ProductInitialPrice::class))
+                    ->visible(fn (): bool => feature(ProductInitialPrice::class) && ! InitialPriceLock::locked())
                     ->sortable()
                     ->money(Setting::get('currency', 'IDR')),
             ])

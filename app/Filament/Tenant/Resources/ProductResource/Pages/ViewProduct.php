@@ -21,6 +21,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\ActionSize;
+use Illuminate\Support\Facades\Gate;
 use Laravel\Pennant\Feature;
 
 class ViewProduct extends ViewRecord
@@ -71,6 +72,8 @@ class ViewProduct extends ViewRecord
      */
     public function addBarcode(array $data): void
     {
+        Gate::authorize('update', $this->record);
+
         /** @var Product $product */
         $product = $this->record;
         $product->barcodes()->create($data);
@@ -92,6 +95,8 @@ class ViewProduct extends ViewRecord
 
     public function toggleShow(): void
     {
+        Gate::authorize('update', $this->record);
+
         static::toggleProductVisibility($this->record);
 
         $this->refreshPage();

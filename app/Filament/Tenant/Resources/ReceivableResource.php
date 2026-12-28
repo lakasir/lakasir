@@ -86,8 +86,8 @@ class ReceivableResource extends Resource
                         return false;
                     })
                     ->form(fn ($record) => $self->getFormPayment($record))
-                    ->action(function (array $data, Receivable $receivable, ReceivablePaymentService $dpService): void {
-                        $dpService->create($receivable, $data);
+                    ->action(function (array $data, Receivable $receivable, ReceivablePaymentService $dpService) use ($self): void {
+                        $self->storePayment(fn () => $dpService->create($receivable, $data));
                     }),
             ]);
     }

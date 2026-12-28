@@ -2,6 +2,7 @@
 
 namespace App\Services\Tenants;
 
+use App\Models\Company;
 use App\Models\Tenants\About;
 use App\Models\Tenants\UploadedFile;
 use App\Models\Tenants\User;
@@ -22,8 +23,12 @@ class AboutService
                 'other_business_type',
             ]));
 
+        if (filled($data['timezone'] ?? null)) {
+            Company::getCurrent()?->update(['timezone' => $data['timezone']]);
+        }
+
         $owner = User::owner()->first();
-        if ($owner && isset($data['owner_name'])) {
+        if ($owner && isset($data['owner_name']) && ($owner->is(auth()->user()) || $owner->companies()->count() === 1)) {
             $owner->name = $data['owner_name'];
             $owner->save();
         }

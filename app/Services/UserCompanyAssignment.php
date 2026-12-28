@@ -19,6 +19,41 @@ class UserCompanyAssignment
     public const PERMISSION = 'assign user';
 
     /**
+     * An account (name, email, password, profile) is one login for every shop
+     * it belongs to, so changing it takes control over all of them. The owner
+     * of a shop is only changed by themselves.
+     */
+    public function mayChangeAccount(User $actor, User $target): bool
+    {
+        return $actor->is($target)
+            || (! $target->ownsAnyCompany() && $this->controlsEveryShopOf($actor, $target, 'update user'));
+    }
+
+    /**
+     * Deleting or restoring an account does so in every shop it belongs to. To
+     * take a shared account out of one shop, remove the membership instead.
+     */
+    public function mayDeleteAccount(User $actor, User $target): bool
+    {
+        return $this->controlsEveryShopOf($actor, $target, 'delete user');
+    }
+
+    /**
+     * Disabling a shop is refused when one of its owners would have no active
+     * shop of their own left, whoever asks for it.
+     */
+    public function mayDisable(Company $company): bool
+    {
+        return $company->users()
+            ->wherePivot('is_owner', true)
+            ->whereDoesntHave('companies', fn ($query) => $query
+                ->where('user_companies.is_owner', true)
+                ->where('companies.enabled', true)
+                ->whereKeyNot($company->getKey()))
+            ->doesntExist();
+    }
+
+    /**
      * @return array<int, int>
      */
     public function assignableIds(User $actor): array
@@ -33,16 +68,7 @@ class UserCompanyAssignment
 
     public function mayAssign(User $actor, Company $company): bool
     {
-        if ($actor->isOwner($company->getKey())) {
-            return true;
-        }
-
-        return $this->withinCompany($company, function () use ($actor): bool {
-            $member = User::find($actor->getKey());
-
-            return $member !== null
-                && $member->getAllPermissions()->contains('name', self::PERMISSION);
-        });
+        return $this->holds($actor, $company, self::PERMISSION);
     }
 
     /**
@@ -127,6 +153,39 @@ class UserCompanyAssignment
         $company->unsetRelation('users');
 
         return $warnings;
+    }
+
+    private function controlsEveryShopOf(User $actor, User $target, string $permission): bool
+    {
+        $shops = $target->companies()->get();
+
+        return $shops->isNotEmpty() && $shops->every(
+            fn (Company $shop): bool => $target->isOwner($shop->getKey())
+                ? $actor->isOwner($shop->getKey())
+                : $this->holds($actor, $shop, $permission),
+        );
+    }
+
+    /**
+     * A removed member keeps their role rows, so the membership is checked
+     * before the permission.
+     */
+    private function holds(User $actor, Company $company, string $permission): bool
+    {
+        if ($actor->isOwner($company->getKey())) {
+            return true;
+        }
+
+        if (! $actor->companies()->whereKey($company->getKey())->exists()) {
+            return false;
+        }
+
+        return $this->withinCompany($company, function () use ($actor, $permission): bool {
+            $member = User::find($actor->getKey());
+
+            return $member !== null
+                && $member->getAllPermissions()->contains('name', $permission);
+        });
     }
 
     /**

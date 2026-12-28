@@ -28,6 +28,7 @@ class AssignProduct
         $catalog = app(CheckoutProducts::class);
         $catalog->loadProducts($data['products']);
 
+        $totalCost = 0.0;
         foreach ($data['products'] as $productRequest) {
             $priceUnit = $catalog->priceUnit(
                 empty($productRequest['price_unit_id']) ? null : (int) $productRequest['price_unit_id'],
@@ -35,21 +36,14 @@ class AssignProduct
 
             /** @var Product $product */
             $product = $catalog->product((int) $productRequest['product_id']);
-            if ($product->tracksStock()) {
-                if ($priceUnit) {
-                    $this->reduceStock($product, $priceUnit->stock * $productRequest['qty']);
-                } else {
-                    $this->reduceStock($product, $productRequest['qty']);
-                }
-            }
-
             if ($priceUnit) {
                 $productRequest['price'] = $priceUnit->selling_price * $productRequest['qty'];
                 $productRequest['qty'] = $priceUnit->stock * $productRequest['qty'];
             } else {
                 $productRequest['price'] = ($productRequest['price'] ?? $product->selling_price * $productRequest['qty']);
             }
-            $productRequest['cost'] = $product->initial_price * $productRequest['qty'];
+            $productRequest['cost'] = $this->stockService->reduceStock($product, (float) $productRequest['qty']);
+            $totalCost += $productRequest['cost'];
 
             $sellingDetail = new SellingDetail;
             $sellingDetail->fill(Arr::only($productRequest, [
@@ -64,10 +58,8 @@ class AssignProduct
             // save() through the relation already inserts the row.
             $selling->sellingDetails()->save($sellingDetail);
         }
-    }
 
-    private function reduceStock(Product $product, float|int $qty): void
-    {
-        $this->stockService->reduceStock($product, (float) $qty);
+        $selling->total_cost = $totalCost;
+        $selling->save();
     }
 }

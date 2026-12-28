@@ -11,6 +11,7 @@ use App\Models\Tenants\Member;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Table;
 use App\Models\Tenants\Voucher;
+use App\Services\Tenants\SellingService;
 use App\Services\VoucherService;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
@@ -75,12 +76,9 @@ trait EditsOrder
 
         if ($totals['friend_price']) {
             $customTotal = $this->money($this->order['custom_total'] ?? 0);
-            $issue = match (true) {
-                $customTotal <= 0 => __('The custom total must be more than 0.'),
-                $customTotal > (float) $totals['normal_amount_due'] => __('A friend price cannot be more than the normal total.'),
-                (float) $totals['total_cost'] > 0 && $customTotal < (float) $totals['total_cost'] => __('A friend price cannot be below the cost price.'),
-                default => null,
-            };
+            $issue = $customTotal <= 0
+                ? __('The custom total must be more than 0.')
+                : app(SellingService::class)->friendPriceRefusal($customTotal, $totals);
             if ($issue) {
                 $issues['custom_total'] = $issue;
             }
@@ -195,8 +193,8 @@ trait EditsOrder
         }
 
         return Voucher::query()
-            ->where('start_date', '<=', today()->format('Y-m-d'))
-            ->where('expired', '>=', today()->format('Y-m-d'))
+            ->where('start_date', '<=', VoucherService::today())
+            ->where('expired', '>=', VoucherService::today())
             ->where('kuota', '>', 0)
             ->where('minimal_buying', '<=', (float) $this->totals['voucher_base_price'])
             ->orderBy('code')

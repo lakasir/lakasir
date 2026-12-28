@@ -77,6 +77,7 @@ trait InteractsWithCart
                 'subtotal' => 0.0,
                 'total_discount_per_item' => 0.0,
                 'discount_price' => 0.0,
+                'order_discount' => 0.0,
                 'voucher_applied' => false,
                 'voucher_base_price' => 0.0,
                 'tax' => 0.0,

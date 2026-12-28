@@ -4,6 +4,7 @@ namespace App\Filament\Tenant\Pages;
 
 use App\Filament\Tenant\Pages\Traits\HasReportPageSidebar;
 use App\Services\Tenants\CashierReportService;
+use App\Services\Tenants\InitialPriceLock;
 use App\Traits\HasTranslatableResource;
 use Filament\Actions\Action;
 use Filament\Actions\Contracts\HasActions;
@@ -95,7 +96,7 @@ class CashierReport extends Page implements HasActions, HasForms
             'data.end_date' => 'required',
         ]);
 
-        $this->reports = $cashierReportService->generate($this->data);
+        $this->reports = InitialPriceLock::hide($cashierReportService->generate($this->data));
     }
 
     public function downloadPdf()

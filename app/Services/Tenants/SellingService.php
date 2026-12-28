@@ -7,9 +7,9 @@ use App\Events\RecalculateEvent;
 use App\Events\SellingCreated;
 use App\Features\Discount;
 use App\Features\SellingTax;
+use App\Models\Company;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\PaymentMethod;
-use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Setting;
@@ -23,6 +23,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
 use Laravel\Pennant\Feature;
 
@@ -99,8 +100,10 @@ class SellingService
      *   discount when a valid voucher is given (the voucher replaces the order discount).
      * - Tax uses the store's default_tax when the SellingTax feature is on, and is
      *   charged on the price after discounts.
-     * - For a friend price sale the client total is the final amount; the
-     *   difference from the normal amount due is recorded as order discount.
+     * - For a friend price sale the client total is the final amount, tax
+     *   included: the tax is taken out of it, and what the customer pays less
+     *   than the subtotal is recorded as order discount.
+     * - The platform fee of a delivery channel is computed on the amount due.
      *
      * total_price keeps its meaning: subtotal + tax. Amount due is
      * total_price - discount_price - total_discount_per_item.
@@ -159,11 +162,14 @@ class SellingService
         $totalPrice = $subtotal + $taxPrice;
         $amountDue = $taxable + $taxPrice;
         $normalAmountDue = $amountDue;
+        $orderDiscount = $discountPrice;
 
         $friendPrice = (bool) ($data['friend_price'] ?? false);
         if ($friendPrice && isset($data['total_price']) && is_numeric($data['total_price'])) {
-            $discountPrice += $amountDue - (float) $data['total_price'];
             $amountDue = (float) $data['total_price'];
+            $taxPrice = round($amountDue * $taxRate / (100 + $taxRate), 2);
+            $totalPrice = $subtotal + $taxPrice;
+            $discountPrice = round($totalPrice - $totalDiscountPerItem - $amountDue, 2);
         }
 
         $payedMoney = (float) ($data['payed_money'] ?? 0);
@@ -180,15 +186,16 @@ class SellingService
             $feePercent = 0.0;
         } else {
             $feePercent = $feeSettings->percent($channelCase);
-            $fee = $feeSettings->feeFor($channelCase, $normalAmountDue);
+            $fee = $feeSettings->feeFor($channelCase, $amountDue);
         }
-        $paymentMethod = $paymentMethodId ? PaymentMethod::find($paymentMethodId) : null;
+        $paymentMethod = $this->paymentMethod($paymentMethodId);
 
         return [
             'products' => $products,
             'subtotal' => $subtotal,
             'total_discount_per_item' => $totalDiscountPerItem,
             'discount_price' => $discountPrice,
+            'order_discount' => $orderDiscount,
             'voucher_applied' => $voucherApplied,
             'voucher_base_price' => $voucherBasePrice,
             'tax' => $taxRate,
@@ -251,8 +258,11 @@ class SellingService
      *
      * A credit sale (a payment method with is_credit) becomes a receivable, which
      * belongs to a member and has a due date, so both are required for it.
+     *
+     * $replay is for a sale the till already took: its payment method or table
+     * may have been deleted since.
      */
-    public function rules(array $input): array
+    public function rules(array $input, bool $replay = false): array
     {
         $isCredit = (bool) $this->paymentMethod($input['payment_method_id'] ?? null)?->is_credit;
 
@@ -260,7 +270,7 @@ class SellingService
             'channel' => ['nullable', Rule::in(array_column(SalesChannel::cases(), 'value'))],
             'payment_method_id' => [
                 'required',
-                'exists:payment_methods,id',
+                $this->inCurrentShop('payment_methods', withDeleted: $replay),
                 function (string $attribute, mixed $value, Closure $fail) use ($input): void {
                     $channel = SalesChannel::tryFrom((string) ($input['channel'] ?? '')) ?? SalesChannel::Direct;
                     $method = $this->paymentMethod($value);
@@ -270,7 +280,8 @@ class SellingService
                     }
                 },
             ],
-            'member_id' => [Rule::requiredIf($isCredit), 'nullable', 'exists:members,id'],
+            'member_id' => [Rule::requiredIf($isCredit), 'nullable', $this->inCurrentShop('members')],
+            'table_id' => ['nullable', $this->inCurrentShop('tables', withDeleted: $replay)],
             'due_date' => [Rule::requiredIf($isCredit), 'nullable', 'date'],
             'payed_money' => ['nullable', 'numeric', 'min:0'],
             'friend_price' => ['required', 'boolean'],
@@ -280,10 +291,10 @@ class SellingService
             'voucher' => ['nullable', 'string'],
             'expected_total' => ['nullable', 'numeric'],
             'products' => ['required', 'array', 'min:1'],
-            'products.*.product_id' => ['required', 'exists:products,id'],
+            'products.*.product_id' => ['required', $this->inCurrentShop('products', withDeleted: false)],
             'products.*.qty' => ['required', 'numeric', 'min:1', new CheckProductStock],
             'products.*.discount_price' => ['nullable', 'numeric', 'min:0'],
-            'products.*.price_unit_id' => ['nullable', 'exists:price_units,id'],
+            'products.*.price_unit_id' => ['nullable', $this->inCurrentShop('price_units')],
             'products.*.note' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -340,6 +351,24 @@ class SellingService
     }
 
     /**
+     * @param  array<int, array<string, mixed>>  $lines
+     */
+    private function batchCost(array $lines): float
+    {
+        $catalog = $this->catalog($lines);
+        $stockService = app(StockService::class);
+
+        return collect($lines)
+            ->groupBy('product_id')
+            ->map(fn ($group, $productId): float => $stockService->costOf(
+                $catalog->product((int) $productId),
+                (float) $group->sum(fn (array $line): float => (float) $line['qty']
+                    * (float) ($catalog->priceUnit($line['price_unit_id'] ?? null)?->stock ?? 1)),
+            ))
+            ->sum();
+    }
+
+    /**
      * The cart's products and price units, one query per table for the whole
      * sale. Shared with the rule and the detail writer through the container.
      *
@@ -354,9 +383,21 @@ class SellingService
         return $catalog;
     }
 
+    /**
+     * The plain `exists` rule reads the table without the company scope, so an
+     * id of another shop would pass. It also ignores soft deletes, so a table
+     * that has them says whether a deleted row is still accepted.
+     */
+    private function inCurrentShop(string $table, bool $withDeleted = true): Exists
+    {
+        $rule = Rule::exists($table, 'id')->where('company_id', Company::currentId());
+
+        return $withDeleted ? $rule : $rule->withoutTrashed();
+    }
+
     private function paymentMethod(mixed $id): ?PaymentMethod
     {
-        return $id && is_scalar($id) ? PaymentMethod::find($id) : null;
+        return $id && is_scalar($id) ? PaymentMethod::withTrashed()->find($id) : null;
     }
 
     private function validatePriceUnits(ValidatorContract $validator, array $input): void
@@ -366,12 +407,13 @@ class SellingService
                 continue;
             }
 
-            $belongs = PriceUnit::whereKey($line['price_unit_id'])
-                ->where('product_id', $line['product_id'])
-                ->exists();
+            $catalog = $this->catalog($input['products']);
+            $priceUnit = $catalog->priceUnit((int) $line['price_unit_id']);
 
-            if (! $belongs) {
+            if ((int) $priceUnit?->product_id !== (int) $line['product_id']) {
                 $validator->errors()->add("products.$i.price_unit_id", __('The price unit does not belong to this product.'));
+            } elseif ((float) $priceUnit->stock <= 0 && $catalog->product((int) $line['product_id'])?->tracksStock()) {
+                $validator->errors()->add("products.$i.price_unit_id", __('The amount in a price unit must be more than zero.'));
             }
         }
     }
@@ -397,12 +439,25 @@ class SellingService
     {
         $customTotal = (float) ($input['total_price'] ?? 0);
 
-        if ($customTotal > $totals['normal_amount_due']) {
-            $validator->errors()->add('total_price', __('A friend price cannot be more than the normal total.'));
+        if ($reason = $this->friendPriceRefusal($customTotal, $totals)) {
+            $validator->errors()->add('total_price', $reason);
         }
+    }
 
-        if ($totals['total_cost'] > 0 && $customTotal < $totals['total_cost']) {
-            $validator->errors()->add('total_price', __('A friend price cannot be below the cost price.'));
-        }
+    /**
+     * Why the signed-in user may not charge this friend price, or null. Below
+     * the cost it needs its own permission; the refusal says nothing about the
+     * cost, because the user may not be allowed to see it.
+     *
+     * @param  array<string, mixed>  $totals  from calculate()
+     */
+    public function friendPriceRefusal(float $customTotal, array $totals): ?string
+    {
+        return match (true) {
+            $customTotal > (float) $totals['normal_amount_due'] => __('A friend price cannot be more than the normal total.'),
+            ! auth()->user()?->can('use friend price below cost')
+                && round($customTotal - (float) $totals['tax_price'], 2) < round($this->batchCost($totals['products']), 2) => __('You are not allowed to charge this custom total.'),
+            default => null,
+        };
     }
 }

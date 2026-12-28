@@ -8,6 +8,7 @@ use App\Models\Tenants\User;
 use App\Services\ProvisionCompany;
 use App\Services\UserCompanyAssignment;
 use App\Traits\HasTranslatableResource;
+use Closure;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
@@ -48,7 +49,12 @@ class CompanyResource extends Resource
                 ->helperText(__('Optional. The POS app signs in by domain.'))
                 ->maxLength(255),
             Checkbox::make('enabled')
-                ->default(true),
+                ->default(true)
+                ->rule(fn (?Company $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                    if (! $value && $record?->enabled && ! app(UserCompanyAssignment::class)->mayDisable($record)) {
+                        $fail(__('This is the only active shop of its owner, so it cannot be disabled.'));
+                    }
+                }),
             Select::make('users')
                 ->label(__('Users'))
                 ->multiple()

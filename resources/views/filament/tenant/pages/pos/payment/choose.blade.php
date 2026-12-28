@@ -182,7 +182,7 @@
 
         <label class="flex flex-col gap-1">
           <span class="text-sm text-pos-muted">{{ __('Due date') }}</span>
-          <input type="date" x-model="dueDate" min="{{ now()->toDateString() }}" data-test="payment-due-date"
+          <input type="date" x-model="dueDate" min="{{ now(\App\Models\Tenants\Profile::currentTimezone())->toDateString() }}" data-test="payment-due-date"
             class="h-11 border border-pos-input-border bg-pos-surface px-3 text-pos-text focus:border-pos-primary focus:ring-0" />
         </label>
         <p class="text-sm text-pos-muted">{{ __('Nothing is paid now; the total is recorded as a receivable.') }}</p>

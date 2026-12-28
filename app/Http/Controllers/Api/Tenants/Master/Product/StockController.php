@@ -40,6 +40,8 @@ class StockController extends Controller
     {
         abort_unless($stock->product_id === $product->id, 404);
 
+        abort_if($stock->isFromApprovedPurchasing(), 403);
+
         $stock->delete();
 
         RecalculateEvent::dispatch(collect([$product]), []);

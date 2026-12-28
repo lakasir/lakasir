@@ -9,6 +9,7 @@ use App\Models\Tenants\Purchasing;
 use App\Models\Tenants\Stock;
 use App\Services\Tenants\Traits\HasNumber;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\DB;
 
 class PurchasingService
 {
@@ -57,6 +58,10 @@ class PurchasingService
         ];
     }
 
+    /**
+     * Move the purchasing to a status. An approved one is final: a second
+     * approval or a stale page changes nothing.
+     */
     public function updateStatus(Purchasing $purchasing, $status): void
     {
         if ($purchasing->stocks->isEmpty()) {
@@ -67,17 +72,34 @@ class PurchasingService
 
             return;
         }
-        $purchasing->status = $status;
-        if ($status == PurchasingStatus::approved) {
-            $purchasing->approved_at = now();
-            foreach ($purchasing->stocks as $stock) {
-                $stock->is_ready = true;
-                $stock->save();
+
+        $updated = DB::transaction(function () use ($purchasing, $status): bool {
+            $locked = Purchasing::whereKey($purchasing->getKey())->lockForUpdate()->firstOrFail();
+            $purchasing->setRawAttributes($locked->getAttributes(), true);
+
+            if ($purchasing->status === PurchasingStatus::approved) {
+                return false;
             }
-            $products = Product::whereIn('id', $purchasing->stocks()->pluck('product_id'))->get();
-            RecalculateEvent::dispatch($products, []);
+
+            $purchasing->status = $status;
+            if ($status == PurchasingStatus::approved) {
+                $purchasing->approved_at = now();
+                foreach ($purchasing->stocks as $stock) {
+                    $stock->is_ready = true;
+                    $stock->save();
+                }
+                $products = Product::whereIn('id', $purchasing->stocks()->pluck('product_id'))->get();
+                RecalculateEvent::dispatch($products, []);
+            }
+            $purchasing->save();
+
+            return true;
+        });
+
+        if (! $updated) {
+            return;
         }
-        $purchasing->save();
+
         Notification::make('success')
             ->title(__('Status updated'))
             ->success()

@@ -3,32 +3,28 @@
 namespace App\Services\Tenants;
 
 use App\Models\Tenants\About;
-use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Tenants\SellingDetail;
+use App\Services\Tenants\Traits\ReportPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Number;
 
 class CashierReportService
 {
+    use ReportPeriod;
+
     public function generate(array $data)
     {
-        $timezone = $this->timezone();
         $about = About::first();
-        $tzName = Carbon::parse($data['start_date'] ?? now()->toDateString())->getTimezone()->getName();
-        // A missing date (the API allows null) means today, not a 500.
-        $startDate = Carbon::parse($data['start_date'] ?? now()->toDateString(), $timezone)->setTimezone('UTC');
-        $endDate = Carbon::parse($data['end_date'] ?? now()->toDateString(), $timezone)->addDay()->setTimezone('UTC');
+        [$startDate, $endDate] = $this->period($data);
         $sellings = Selling::query()
-            ->select('id', 'code', 'user_id', 'created_at', 'total_price', 'total_cost', 'discount_price')
+            ->select('id', 'code', 'user_id', 'date', 'total_price', 'total_cost', 'discount_price')
             ->with(
                 'sellingDetails:id,selling_id,product_id,qty,price,cost,discount_price',
                 'sellingDetails.product:id,name,initial_price,selling_price',
                 'user:id,name,email'
             )
-            ->when(! empty($data['start_date']) && ! empty($data['end_date']), function (Builder $query) use ($startDate, $endDate) {
-                $query->whereBetween('date', [$startDate, $endDate]);
-            })
+            ->soldBetween($startDate, $endDate)
             // Paged by id, newest first: a shop's whole history is never held
             // in memory at once, and the cursor and the ordering agree.
             ->lazyByIdDesc(200, 'id');
@@ -38,8 +34,8 @@ class CashierReportService
             'shop_location' => $about?->shop_location,
             'business_type' => $about?->business_type,
             'owner_name' => $about?->owner_name,
-            'start_date' => $startDate->setTimezone($timezone)->format('d F Y'),
-            'end_date' => $endDate->subDay()->setTimezone($timezone)->format('d F Y'),
+            'start_date' => $startDate->format('d F Y'),
+            'end_date' => $endDate->copy()->subDay()->format('d F Y'),
         ];
         $reports = [];
 
@@ -62,11 +58,11 @@ class CashierReportService
 
             $reports[] = [
                 'id' => $selling->id,
-                'created_at' => Carbon::parse($selling->created_at)->setTimezone($tzName)->format('d F Y h:i'),
+                'created_at' => Carbon::parse($selling->date, 'UTC')->setTimezone($startDate->getTimezone())->format('d F Y H:i'),
                 'number' => $selling->code,
                 'user' => $selling->user?->name ?? $selling->user?->email,
                 'transaction' => [
-                    'items' => $selling->sellingDetails->map(function ($item) use (&$totalDiscountPerItemTemp, &$totalBeforeDiscountPerSelling, &$totalAfterDiscountPerSelling, &$totalNetProfitPerSelling, &$totalGrossProfitPerSelling, &$totalCostPerSelling) {
+                    'items' => $selling->sellingDetails->map(function (SellingDetail $item) use (&$totalDiscountPerItemTemp, &$totalBeforeDiscountPerSelling, &$totalAfterDiscountPerSelling, &$totalNetProfitPerSelling, &$totalGrossProfitPerSelling, &$totalCostPerSelling) {
                         $totalDiscountPerItemTemp += ($item->discount_price ?? 0);
                         $totalBeforeDiscountPerSelling += $item->price;
                         $totalAfterDiscountPerSelling += ($item->price - ($item->discount_price ?? 0));
@@ -77,8 +73,8 @@ class CashierReportService
                         return [
                             'product' => $item->product?->name,
                             'quantity' => $item->qty,
-                            'product_price' => $this->formatCurrency($item->price / $item->qty),
-                            'product_cost' => $this->formatCurrency($item->cost / $item->qty),
+                            'product_price' => $this->formatCurrency($item->qty > 0 ? $item->price / $item->qty : $item->price),
+                            'product_cost' => $this->formatCurrency($item->qty > 0 ? $item->cost / $item->qty : $item->cost),
                             'price' => $this->formatCurrency($item->price),
                             'cost' => $this->formatCurrency($item->cost),
                             'discount_price' => $this->formatCurrency($item->discount_price ?? 0),
@@ -115,6 +111,7 @@ class CashierReportService
             'total_gross' => $this->formatCurrency($totalGross),
             'total_net' => $this->formatCurrency($totalNet - $totalDiscount),
             'total_discount' => $this->formatCurrency($totalDiscount),
+            'total_unpaid' => $this->formatCurrency(app(DashboardService::class)->unpaid($startDate, $endDate)),
             'total_discount_per_item' => $this->formatCurrency($totalDiscountPerItem),
             'total_gross_profit' => $this->formatCurrency($totalGross - $totalCost),
             'total_net_profit_before_discount_selling' => $this->formatCurrency($totalNet - $totalCost),
@@ -131,14 +128,5 @@ class CashierReportService
     private function formatCurrency($value)
     {
         return Number::format($value);
-    }
-
-    /**
-     * The cashier's time zone, falling back to the app's when the profile has
-     * none (a fresh tenant, or a request without a signed-in user).
-     */
-    private function timezone(): string
-    {
-        return Profile::get()->timezone ?? config('app.timezone');
     }
 }

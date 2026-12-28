@@ -23,7 +23,7 @@ class MovementsRelationManager extends RelationManager
             ->columns([
                 Tables\Columns\TextColumn::make('created_at')
                     ->label(__('Time'))
-                    ->dateTime(timezone: Profile::get()->timezone ?: config('app.timezone'))
+                    ->dateTime(timezone: Profile::currentTimezone())
                     ->sortable(),
                 Tables\Columns\TextColumn::make('type')
                     ->label(__('Type'))

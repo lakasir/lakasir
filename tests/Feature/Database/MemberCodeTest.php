@@ -33,3 +33,20 @@ test('each company numbers its own customers', function () {
     expect(Member::count())->toBe(0)
         ->and(Member::create(['name' => 'C'])->code)->toBe('CUS0001');
 });
+
+test('a custom code that starts with or contains CUS does not block the next code', function () {
+    Member::create(['name' => 'Generated']);
+    foreach (['CUSTOM1', 'VIPCUS99999', 'CUS00001A', 'CUS00001'] as $code) {
+        Member::create([
+            'name' => 'Custom',
+            'code' => $code,
+        ]);
+    }
+    Member::create([
+        'name' => 'Handwritten',
+        'code' => 'CUS0500',
+    ]);
+
+    expect(Member::create(['name' => 'Next'])->code)->toBe('CUS0501')
+        ->and(Member::create(['name' => 'After'])->code)->toBe('CUS0502');
+});

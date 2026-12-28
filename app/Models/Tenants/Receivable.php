@@ -22,6 +22,7 @@ class Receivable extends Model
         return $this->belongsTo(Member::class);
     }
 
+    /** @return BelongsTo<Selling, $this> */
     public function selling(): BelongsTo
     {
         return $this->belongsTo(Selling::class);
