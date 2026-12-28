@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Resources\ProductResource\Traits;
 
+use App\Constants\ImageUpload;
 use App\Features\ProductBarcode;
 use App\Features\ProductExpired;
 use App\Features\ProductInitialPrice;
@@ -30,6 +31,7 @@ trait HasProductForm
         return FileUpload::make('hero_images')
             ->disk(config('filesystems.upload_disk'))
             ->image()
+            ->acceptedFileTypes(ImageUpload::ACCEPTED_MIME_TYPES)
             ->translateLabel()
             ->imageResizeMode('cover')
             ->imageCropAspectRatio('1:1')
