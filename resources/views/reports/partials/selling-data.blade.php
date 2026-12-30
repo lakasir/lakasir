@@ -52,7 +52,7 @@
       <x-table-header>
         <x-table-header-cell>@lang('Channel')</x-table-header-cell>
         <x-table-header-cell>@lang('Number of sales')</x-table-header-cell>
-        <x-table-header-cell>@lang('Gross')</x-table-header-cell>
+        <x-table-header-cell>@lang('Gross (with tax)')</x-table-header-cell>
         <x-table-header-cell>@lang('Platform fee')</x-table-header-cell>
         <x-table-header-cell>@lang('Net received')</x-table-header-cell>
       </x-table-header>
@@ -92,7 +92,7 @@
         <x-table-cell class="number"><b>{{ $footer['total_gross'] }}</b></x-table-cell>
         <x-table-cell class="number"><b>{{ $footer['total_discount'] }}</b></x-table-cell>
         <x-table-cell class="number"><b>{{ $footer['total_discount_per_item'] }}</b></x-table-cell>
-        <x-table-cell class="number"><b>{{ $footer['total_net_price_after_discount_per_item'] }}</b></x-table-cell>
+        <x-table-cell class="number"><b>{{ $footer['total_net'] }}</b></x-table-cell>
         <x-table-cell class="number"><b>{{ $footer['total_gross_profit'] }}</b></x-table-cell>
         <x-table-cell class="number"><b>{{ $footer['total_net_profit_before_discount_selling'] }}</b></x-table-cell>
         <x-table-cell class="number"><b>{{ $footer['total_net_profit_after_discount_selling'] }}</b></x-table-cell>
@@ -100,6 +100,10 @@
       <x-table-row>
         <x-table-cell class="number" colspan="6"><b>{{ __('Profit after platform fee') }}</b></x-table-cell>
         <x-table-cell class="number" colspan="2"><b data-test="report-net-profit-after-fee">{{ $footer['total_net_profit_after_fee'] }}</b></x-table-cell>
+      </x-table-row>
+      <x-table-row>
+        <x-table-cell class="number" colspan="6"><b>{{ __('Unpaid credit sales (with tax)') }}</b></x-table-cell>
+        <x-table-cell class="number" colspan="2"><b>{{ $footer['total_unpaid'] }}</b></x-table-cell>
       </x-table-row>
     </tbody>
   </x-table>

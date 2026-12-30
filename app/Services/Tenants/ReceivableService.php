@@ -3,20 +3,32 @@
 namespace App\Services\Tenants;
 
 use App\Models\Tenants\Product;
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\Receivable;
 use App\Models\Tenants\ReceivableItem;
 use App\Models\Tenants\Selling;
-use Filament\Facades\Filament;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class ReceivableService
 {
+    public function __construct(private ReceivablePaymentService $payments) {}
+
     public function create(Selling $selling, array $data = [])
     {
+        $owed = round($selling->grand_total_price, 2);
+        if (round((float) $selling->payed_money, 2) > $owed) {
+            throw ValidationException::withMessages([
+                'payed_money' => __('The payment cannot be more than what is still owed.'),
+            ]);
+        }
+
         $receivable = new Receivable;
         $receivable->fill([
-            'total_receivable' => $selling->total_price,
-            'rest_receivable' => $selling->total_price - $selling->payed_money,
-            'due_date' => $data['due_date'] ?? now()->addWeek(2),
+            'total_receivable' => $owed,
+            'rest_receivable' => $owed,
+            'status' => $owed <= 0,
+            'due_date' => $data['due_date'] ?? now(Profile::currentTimezone())->addWeek(2)->toDateString(),
         ]);
         $receivable->selling()->associate($selling);
         $receivable->member()->associate($selling->member);
@@ -26,7 +38,7 @@ class ReceivableService
             $receivableItem = new ReceivableItem;
             $receivableItem->fill([
                 'price' => $item['price'] / $item['qty'],
-                'subtotal' => $item['price'],
+                'subtotal' => $item['price'] - ($item['discount_price'] ?? 0),
                 'amount' => $item['qty'],
             ]);
             $receivableItem->product()->associate(Product::find($item['product_id']));
@@ -35,15 +47,10 @@ class ReceivableService
         });
 
         if ($selling->payed_money != 0) {
-            $receivable->last_billing_date = $selling->date;
-            $receivable->save();
-            $receivable->receivablePayments()->create([
+            $this->payments->create($receivable, [
                 'payment_method_id' => $selling->payment_method_id,
                 'amount' => $selling->payed_money,
-                'date' => $selling->date,
-                'user_id' => Filament::auth()->id(),
-                'last_receivable' => $receivable->rest_receivable,
-                'receivable_id' => $receivable->getKey(),
+                'date' => Carbon::parse($selling->date, 'UTC')->setTimezone(Profile::currentTimezone())->toDateString(),
             ]);
         }
     }

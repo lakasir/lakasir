@@ -1,6 +1,7 @@
 @php
   use App\Features\{SellingTax};
   use App\Models\Tenants\{Profile, Setting, About};
+  use App\Services\Tenants\InitialPriceLock;
 @endphp
 <x-filament-panels::page>
   <x-filament::section id="printElement">
@@ -15,7 +16,7 @@
                 <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Table')</span><span>{{ $record->table?->number ?? 'N/A' }}</span></li>
               @endif
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Cashier')</span><span>{{ $record->user?->name }}</span></li>
-              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Date')</span><span>{{ now()->parse($record->date)->setTimezone(Profile::get()->timezone ?? 'UTC')->format('d F Y H:i') }}</span></li>
+              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Date')</span><span>{{ now()->parse($record->date)->setTimezone(Profile::currentTimezone())->format('d F Y H:i') }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Payment method')</span><span>{{ $record->paymentMethod?->name }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Sales channel')</span><span>{{ $record->channel?->label() ?? __('Direct sale') }}</span></li>
               @if ($record->fee > 0)
@@ -33,7 +34,7 @@
             <ul class="my-1">
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Name')</span><span>{{ $record->member?->name ?? 'N/A' }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Code')</span><span>{{ $record->member?->code ?? 'N/A' }}</span></li>
-              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Joined date')</span><span>{{ $record->member?->joined_date ? now()->parse($record->member?->joined_date)->setTimezone(Profile::get()->timezone ?? 'UTC')->format('d F Y H:i') : 'N/A' }}</span></li>
+              <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Joined date')</span><span>{{ $record->member?->joined_date ? now()->parse($record->member?->joined_date)->setTimezone(Profile::currentTimezone())->format('d F Y H:i') : 'N/A' }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Identity type')</span><span>{{ $record->member?->identity_type ?? 'N/A' }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Identity number')</span><span>{{ $record->member?->identity_number ?? 'N/A' }}</span></li>
               <li class="flex justify-between text-secondary text-sm mb-1"><span class="font-semibold">@lang('Contact')</span><span>{{ $record->member?->email ?? 'N/A' }}</span></li>
@@ -71,7 +72,7 @@
           <tr>
             <td class="p-2 border text-center text-primary" colspan="3"></td>
             <td class="p-2 border text-primary text-left">@lang('Subtotal')</td>
-            <td class="p-2 border text-right text-primary">{{ Number::currency($record->total_price, Setting::get('currency', 'IDR')) }}</td>
+            <td class="p-2 border text-right text-primary">{{ Number::currency($record->total_price - $record->tax_price, Setting::get('currency', 'IDR')) }}</td>
           </tr>
           <tr>
             <td class="p-2 border text-center text-primary" colspan="3"></td>
@@ -123,7 +124,6 @@
 </x-filament-panels::page>
 @script()
 <script>
-  console.log(@js($record));
   document.getElementById('printInvoice').addEventListener('click', () => {
     const printContents = document.getElementById("printElement").innerHTML;
     const originalContents = document.body.innerHTML;
@@ -136,7 +136,7 @@
     window.location.reload();
   });
   document.getElementById('printButton').addEventListener('click', async () => {
-    let selling = @js($record);
+    let selling = @js(InitialPriceLock::hide($record->toArray()));
     let about = @js($about);
     const printerData = getPrinter();
 
@@ -204,7 +204,7 @@
             .table(['@lang('Tax price')', moneyFormat(selling.tax_price)]);
         }
         printerAction
-          .table(['@lang('Subtotal')', moneyFormat(selling.total_price)])
+          .table(['@lang('Subtotal')', moneyFormat(selling.total_price - selling.tax_price)])
           .table(['@lang('Discount')', `(${moneyFormat(selling.total_discount_per_item + selling.discount_price)})`])
           .table(['@lang('Total price')', moneyFormat(selling.grand_total_price)])
           .text('-------------------------------')

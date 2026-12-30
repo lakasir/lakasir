@@ -2,7 +2,7 @@
 
 namespace App\Traits;
 
-use Filament\Facades\Filament;
+use App\Models\Tenants\Profile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
@@ -12,7 +12,7 @@ trait UseTimezoneAwareQuery
     {
         /** @var Carbon $start */
         [$start, $end] = $dates;
-        $timezone = Filament::auth()->user()->profile?->timezone;
+        $timezone = Profile::currentTimezone();
         $startDate = Carbon::parse($start)->setTimezone($timezone);
         $endDate = Carbon::parse($end)->setTimezone($timezone);
 

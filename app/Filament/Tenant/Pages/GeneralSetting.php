@@ -83,6 +83,7 @@ class GeneralSetting extends Page implements HasActions, HasForms
             }
             // Not in setting.key: that list is also writable through the API under a weaker permission.
             $this->setting['shift_reminder_hours'] = Setting::get('shift_reminder_hours');
+            $about['timezone'] = Profile::currentTimezone();
             $this->about = $about;
         }
 
@@ -109,7 +110,6 @@ class GeneralSetting extends Page implements HasActions, HasForms
             'phone' => $profile?->phone,
             'address' => $profile?->address,
             'locale' => $profile?->locale,
-            'timezone' => $profile?->timezone,
             'photo' => $profile?->photo ? [$profile->photo] : null,
             'default_company_id' => $user->default_company_id,
         ];
@@ -300,6 +300,7 @@ class GeneralSetting extends Page implements HasActions, HasForms
             'about.shop_name' => ['required'],
             'about.business_type' => ['required'],
             'about.shop_location' => ['required'],
+            'about.timezone' => ['required', 'timezone'],
         ]);
 
         if (isset($this->about['photo']) && $this->about['photo'] != null && array_values($this->about['photo'])[0] instanceof TemporaryUploadedFile) {
@@ -344,7 +345,6 @@ class GeneralSetting extends Page implements HasActions, HasForms
         $this->validate([
             'profile.name' => ['nullable', 'string', 'max:255'],
             'profile.email' => ['required', 'email', 'unique:users,email,'.auth()->id()],
-            'profile.timezone' => ['required'],
             'profile.locale' => ['required'],
             'profile.default_company_id' => [
                 'nullable',
@@ -379,7 +379,7 @@ class GeneralSetting extends Page implements HasActions, HasForms
             $user->save();
 
             /** @var Profile $profile */
-            $profile = $user->profile()->updateOrCreate([], Arr::except($data, ['name', 'email']));
+            $profile = $user->profile()->updateOrCreate([], Arr::except($data, ['name', 'email', 'timezone']));
 
             if (! feature('edit-profile')) {
                 return;

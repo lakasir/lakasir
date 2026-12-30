@@ -21,6 +21,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class StockOpnameResource extends Resource
 {
@@ -41,7 +42,7 @@ class StockOpnameResource extends Resource
                     ->label(__('PIC')),
                 DatePicker::make('date')
                     ->required()
-                    ->default(now())
+                    ->default(fn (): string => now(Profile::currentTimezone())->toDateString())
                     ->closeOnDateSelection()
                     ->native(false)
                     ->label(__('Date')),
@@ -62,7 +63,7 @@ class StockOpnameResource extends Resource
                 TextColumn::make('date')
                     ->date(),
                 TextColumn::make('approved_at')
-                    ->dateTime(timezone: Profile::get()->timezone),
+                    ->dateTime(timezone: Profile::currentTimezone()),
                 TextColumn::make('status')
                     ->translateLabel()
                     ->badge()
@@ -85,13 +86,13 @@ class StockOpnameResource extends Resource
                         DatePicker::make('start_date')
                             ->native(false)
                             ->format('Y-m-d')
-                            ->timezone(Profile::get()->timezone)
+                            ->timezone(Profile::currentTimezone())
                             ->date()
                             ->closeOnDateSelection(),
                         DatePicker::make('end_date')
                             ->native(false)
                             ->format('Y-m-d')
-                            ->timezone(Profile::get()->timezone)
+                            ->timezone(Profile::currentTimezone())
                             ->date()
                             ->closeOnDateSelection(),
                     ])
@@ -103,24 +104,16 @@ class StockOpnameResource extends Resource
                         return Carbon::parse($data['start_date'])->toFormattedDateString().' s/d '.Carbon::parse($data['end_date'])->toFormattedDateString();
                     })
                     ->query(function (Builder $query, array $data): Builder {
-                        $startDate = $data['start_date'];
-                        $endDate = $data['end_date'];
-                        if ($timezone = Profile::get()->timezone) {
-                            if (! $startDate && ! $endDate) {
-                                return $query;
-                            }
-                            $startDate = Carbon::parse($startDate, $timezone)->setTimezone('UTC');
-                            $endDate = Carbon::parse($endDate, $timezone)->addDay()->setTimezone('UTC');
-                        }
-
                         return $query
-                            ->when($startDate && $endDate, fn (Builder $builder) => $builder->whereBetween('date', [$startDate, $endDate]));
+                            ->when($data['start_date'], fn (Builder $query, string $date) => $query->whereDate('date', '>=', Carbon::parse($date)->toDateString()))
+                            ->when($data['end_date'], fn (Builder $query, string $date) => $query->whereDate('date', '<=', Carbon::parse($date)->toDateString()));
                     }),
             ])
             ->deferFilters()
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn (StockOpname $record): bool => Gate::allows('updateDetails', $record)),
             ]);
     }
 

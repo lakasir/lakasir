@@ -6,9 +6,12 @@ use App\Constants\Role as RoleName;
 use App\Features\Role;
 use App\Filament\Tenant\Resources\UserResource\Pages;
 use App\Models\Company;
-use App\Models\Tenants\Role as RoleModel;
 use App\Models\Tenants\User;
+use App\Services\RoleAssignment;
+use App\Services\UserCompanyAssignment;
 use App\Traits\HasTranslatableResource;
+use Closure;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
@@ -16,6 +19,8 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
@@ -32,39 +37,80 @@ class UserResource extends Resource
             ->schema([
                 TextInput::make('name')
                     ->label('Name')
+                    ->disabled(static::accountLocked(...))
                     ->required(),
                 TextInput::make('email')
                     ->label('Email')
+                    ->disabled(static::accountLocked(...))
+                    ->helperText(fn (?User $record): ?string => static::accountLocked($record)
+                        ? __('This account belongs to a shop owner or is used in another shop, so you can only change its role here.')
+                        : null)
                     ->unique(ignoreRecord: true)
                     ->email()
                     ->required(),
                 TextInput::make('profile.phone')
-                    ->label('Phone'),
+                    ->label('Phone')
+                    ->disabled(static::accountLocked(...)),
                 TextInput::make('profile.address')
-                    ->label('Address'),
+                    ->label('Address')
+                    ->disabled(static::accountLocked(...)),
                 TextInput::make('password')
+                    ->disabled(static::accountLocked(...))
                     ->password()
                     ->revealable(filament()->arePasswordsRevealable())
                     ->dehydrateStateUsing(fn ($state): string => Hash::make($state))
-                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->dehydrated(fn (?string $state, ?User $record): bool => filled($state) && ! static::accountLocked($record))
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->rules('confirmed'),
                 TextInput::make('password_confirmation')
+                    ->disabled(static::accountLocked(...))
                     ->password()
                     ->revealable(filament()->arePasswordsRevealable())
                     ->label('Confirm New Password'),
                 Select::make('roles')
                     ->label('Roles')
-                    ->default(fn (): ?int => RoleModel::query()
-                        ->where('name', RoleName::admin)
-                        ->where('company_id', Company::currentId())
-                        ->value('id'))
+                    ->default(fn (): ?int => app(RoleAssignment::class)
+                        ->assignableRoles(static::actor())
+                        ->firstWhere('name', RoleName::admin)?->getKey())
                     ->visible(hasFeatureAndPermission(Role::class))
-                    ->relationship('roles', 'name')
-                    ->saveRelationshipsUsing(fn (User $record, $state) => $record->syncRoles(
-                        array_map('intval', array_filter((array) $state)),
-                    )),
+                    ->disabled(fn (?User $record): bool => $record !== null
+                        && ! app(RoleAssignment::class)->mayChangeRoleOf(static::actor(), $record))
+                    ->relationship('roles', 'name', fn (Builder $query, ?User $record): Builder => $query->whereKey([
+                        ...app(RoleAssignment::class)->assignableRoles(static::actor())->modelKeys(),
+                        ...($record?->roles()->pluck('roles.id')->all() ?? []),
+                    ]))
+                    ->rule(fn (?User $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                        if ($reason = app(RoleAssignment::class)->refusal(static::actor(), $record, static::roleIds($value))) {
+                            $fail($reason);
+                        }
+                    })
+                    ->saveRelationshipsUsing(fn (User $record, $state) => app(RoleAssignment::class)
+                        ->assign(static::actor(), $record, static::roleIds($state))),
             ]);
+    }
+
+    protected static function actor(): User
+    {
+        /** @var User $actor */
+        $actor = Filament::auth()->user();
+
+        return $actor;
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    protected static function roleIds(mixed $state): array
+    {
+        return array_map('intval', array_filter((array) $state));
+    }
+
+    public static function accountLocked(?User $record): bool
+    {
+        $actor = Filament::auth()->user();
+
+        return $record !== null
+            && ! ($actor instanceof User && app(UserCompanyAssignment::class)->mayChangeAccount($actor, $record));
     }
 
     public static function table(Table $table): Table
@@ -111,7 +157,10 @@ class UserResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->using(fn (Collection $records) => $records
+                            ->filter(fn (User $record): bool => static::canDelete($record))
+                            ->each(fn (User $record) => $record->delete())),
                 ]),
             ]);
     }

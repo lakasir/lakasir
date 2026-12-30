@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * @property ?string $timezone
+ */
 class Company extends Model
 {
     use HasFactory, SoftDeletes;
@@ -21,6 +24,7 @@ class Company extends Model
         'enabled',
         'trial_ends_at',
         'provisioned_by',
+        'timezone',
     ];
 
     protected $casts = [

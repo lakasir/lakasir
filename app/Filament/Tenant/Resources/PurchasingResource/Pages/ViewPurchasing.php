@@ -9,6 +9,7 @@ use App\Filament\Tenant\Resources\PurchasingResource\RelationManagers\StocksRela
 use App\Filament\Tenant\Resources\Traits\RefreshThePage;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Purchasing;
+use App\Models\Tenants\Stock;
 use App\Services\Tenants\PurchasingService;
 use App\Services\Tenants\StockService;
 use Filament\Actions;
@@ -19,7 +20,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Enums\ActionSize;
 use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 
 class ViewPurchasing extends ViewRecord
 {
@@ -37,23 +38,16 @@ class ViewPurchasing extends ViewRecord
                     Select::make('status')
                         ->required()
                         ->default($this->record->status)
-                        ->options(Arr::where(PurchasingStatus::all()->toArray(), function ($key) {
-                            if ($key == PurchasingStatus::approved) {
-                                return can('approve purchasing');
-                            }
-
-                            return true;
-                        })),
+                        ->options(PurchasingResource::statusOptions($this->record)),
                 ])
                 ->action(function ($data, Purchasing $purchasing, PurchasingService $purchasingService) {
+                    Gate::authorize('changeStatus', [$purchasing, $data['status']]);
                     $purchasingService->updateStatus($purchasing, $data['status']);
 
                     $this->refreshPage();
                 })
                 ->icon('heroicon-s-pencil-square')
-                ->visible(function (Purchasing $purchasing) {
-                    return $purchasing->status != PurchasingStatus::approved;
-                }),
+                ->visible(fn (Purchasing $purchasing): bool => PurchasingResource::statusOptions($purchasing) !== []),
             ActionGroup::make([
                 Actions\EditAction::make()
                     ->visible(fn (Purchasing $purchasing) => $purchasing->status != PurchasingStatus::approved),
@@ -84,6 +78,8 @@ class ViewPurchasing extends ViewRecord
 
     public function storeProductUsingBarcode(string $barcode, PurchasingService $purchasingService, StockService $stockService): void
     {
+        Gate::authorize('update', $this->getRecord());
+
         if ($this->getRecord()->status == StockOpnameStatus::approved) {
             Notification::make()
                 ->title(__('This purchasing has been approved'))
@@ -121,13 +117,9 @@ class ViewPurchasing extends ViewRecord
 
         $pPProductId = $purchasing->stocks()->where('product_id', $product->getKey());
         if ($pPProductId->exists()) {
+            /** @var Stock $stock */
             $stock = $pPProductId->first();
-            $init_stock = $stock->init_stock + 1;
-            $stockService->update($stock, [
-                'init_stock' => $init_stock,
-                'stock' => $init_stock,
-                'product_id' => $product->getKey(),
-            ], $purchasing);
+            $stockService->update($stock, ['stock' => $stock->stock + 1], $purchasing);
         } else {
             $stockService->create([
                 'init_stock' => $init_stock,

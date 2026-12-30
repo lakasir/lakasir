@@ -18,8 +18,7 @@
   $delivery = $channel->isDelivery();
   $fee = (float) ($totals['fee'] ?? 0);
   $feePercent = (float) ($totals['fee_percent'] ?? 0);
-  // The friend price adds its difference to discount_price; the order discount is what was there before it.
-  $orderDiscount = (float) $totals['discount_price'] - ($friend ? (float) $totals['normal_amount_due'] - (float) $totals['amount_due'] : 0);
+  $orderDiscount = (float) $totals['order_discount'];
   $rowClass = 'flex w-full items-center gap-3 py-2.5 text-left text-sm hover:bg-pos-fill -mx-1 px-1';
 @endphp
 

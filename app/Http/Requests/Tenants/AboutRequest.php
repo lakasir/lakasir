@@ -21,6 +21,7 @@ class AboutRequest extends FormRequest
             'owner_name' => ['nullable', 'string'],
             'uploaded_file_id' => ['nullable', 'integer', 'exists:uploaded_files,id'],
             'currency' => ['nullable', 'string'],
+            'timezone' => ['nullable', 'timezone'],
         ];
     }
 }

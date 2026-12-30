@@ -2,15 +2,17 @@
 
 namespace App\Services\Tenants;
 
+use App\Models\Tenants\Receivable;
 use App\Models\Tenants\Selling;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The dashboard numbers, defined once for the API and the web widget so both
  * show the same thing.
  *
- * - revenue: what the shop keeps from its paid sales — the price after the
+ * - revenue: what the shop keeps from its sales, credit sales included — the price after the
  *   line and order discounts and after the tax it has to hand over.
  * - gross profit: revenue minus what the goods cost.
  * - sales: how many paid sales.
@@ -19,19 +21,36 @@ class DashboardService
 {
     public function revenue(Carbon $start, Carbon $end): float
     {
-        $totals = $this->totals($start, $end);
+        return $this->revenueOf($this->salesQuery($start, $end));
+    }
 
-        return (float) $totals->total_price
-            - (float) $totals->tax_price
-            - (float) $totals->total_discount_per_item
-            - (float) $totals->discount_price;
+    /**
+     * The revenue, without tax, of the sales in this query.
+     *
+     * @param  Builder<Selling>  $sales
+     */
+    public function revenueOf(Builder $sales): float
+    {
+        return (float) $sales->clone()->reorder()->sum(DB::raw(
+            'COALESCE(total_price, 0) - COALESCE(tax_price, 0) - COALESCE(total_discount_per_item, 0) - COALESCE(discount_price, 0)'
+        ));
+    }
+
+    /**
+     * What customers still owe, tax included, on the credit sales of this
+     * window. Those sales are part of the revenue from the day they were made.
+     */
+    public function unpaid(Carbon $start, Carbon $end): float
+    {
+        return (float) Receivable::query()
+            ->whereHas('selling', fn (Builder $query) => $query->soldBetween($start, $end))
+            ->where('rest_receivable', '>', 0)
+            ->sum('rest_receivable');
     }
 
     public function grossProfit(Carbon $start, Carbon $end): float
     {
-        $totals = $this->totals($start, $end);
-
-        return $this->revenue($start, $end) - (float) $totals->total_cost;
+        return $this->revenue($start, $end) - (float) $this->salesQuery($start, $end)->sum('total_cost');
     }
 
     public function sales(Carbon $start, Carbon $end): int
@@ -48,25 +67,8 @@ class DashboardService
         return $previous == 0.0 ? 0 : (int) round(($current - $previous) / $previous * 100);
     }
 
-    private function totals(Carbon $start, Carbon $end): object
-    {
-        return $this->salesQuery($start, $end)
-            ->selectRaw('COALESCE(SUM(total_price), 0) as total_price')
-            ->selectRaw('COALESCE(SUM(tax_price), 0) as tax_price')
-            ->selectRaw('COALESCE(SUM(total_discount_per_item), 0) as total_discount_per_item')
-            ->selectRaw('COALESCE(SUM(discount_price), 0) as discount_price')
-            ->selectRaw('COALESCE(SUM(total_cost), 0) as total_cost')
-            ->first();
-    }
-
-    /**
-     * Paid sales recorded in the window. `created_at` is when the till
-     * recorded the sale, which is what the web dashboard already uses.
-     */
     private function salesQuery(Carbon $start, Carbon $end): Builder
     {
-        return Selling::query()
-            ->isPaid()
-            ->whereBetween('created_at', [$start->copy()->setTimezone('UTC'), $end->copy()->setTimezone('UTC')]);
+        return Selling::query()->isPaid()->soldBetween($start, $end);
     }
 }

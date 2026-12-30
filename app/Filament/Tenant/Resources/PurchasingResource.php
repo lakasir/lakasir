@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Resources;
 
+use App\Constants\ImageUpload;
 use App\Constants\PurchasingStatus;
 use App\Filament\Tenant\Resources\PurchasingResource\Pages;
 use App\Filament\Tenant\Resources\PurchasingResource\Traits\HasPurchasingForm;
@@ -31,6 +32,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class PurchasingResource extends Resource
 {
@@ -63,7 +65,7 @@ class PurchasingResource extends Resource
                     ->readOnly(),
                 DatePicker::make('date')
                     ->closeOnDateSelection()
-                    ->default(now())
+                    ->default(fn (): string => now(Profile::currentTimezone())->toDateString())
                     ->translateLabel()
                     ->native(false)
                     ->required(),
@@ -75,21 +77,9 @@ class PurchasingResource extends Resource
                 FileUpload::make('image')
                     ->disk(config('filesystems.upload_disk'))
                     ->translateLabel()
-                    ->image(),
+                    ->image()
+                    ->acceptedFileTypes(ImageUpload::ACCEPTED_MIME_TYPES),
             ]);
-    }
-
-    /**
-     * Statuses a purchasing may be moved to: "approved" only for users who may approve.
-     *
-     * @return array<string, string>
-     */
-    public static function statusOptions(): array
-    {
-        return Arr::where(
-            PurchasingStatus::all()->toArray(),
-            fn (string $label, string $status): bool => $status !== PurchasingStatus::approved || can('approve purchasing'),
-        );
     }
 
     public static function table(Table $table): Table
@@ -114,7 +104,7 @@ class PurchasingResource extends Resource
                     ->label(__('Item amounts'))
                     ->counts('stocks'),
                 TextColumn::make('approved_at')
-                    ->dateTime(timezone: Profile::get()->timezone)
+                    ->dateTime(timezone: Profile::currentTimezone())
                     ->translateLabel(),
                 TextColumn::make('payment_status')
                     ->badge()
@@ -142,12 +132,14 @@ class PurchasingResource extends Resource
             ->actions([
                 ActionGroup::make([
                     Tables\Actions\ViewAction::make(),
-                    Tables\Actions\EditAction::make(),
+                    Tables\Actions\EditAction::make()
+                        ->visible(fn (Purchasing $record): bool => Gate::allows('updateDetails', $record)),
                     Action::make('set_paid')
                         ->translateLabel()
                         ->label(function (Purchasing $purchasing) {
                             return $purchasing->payment_status ? 'Set unpaid' : 'Set paid';
                         })
+                        ->authorize(fn (Purchasing $purchasing): bool => static::canEdit($purchasing))
                         ->action(function (Purchasing $purchasing) {
                             $purchasing->payment_status = ! $purchasing->payment_status;
                             $purchasing->save();
@@ -157,16 +149,14 @@ class PurchasingResource extends Resource
                         ->form([
                             Select::make('status')
                                 ->required()
-                                ->options(fn (): array => static::statusOptions())
-                                ->in(fn (): array => array_keys(static::statusOptions())),
+                                ->options(fn (Purchasing $record): array => static::statusOptions($record)),
                         ])
                         ->action(function ($data, Purchasing $purchasing, PurchasingService $purchasingService) {
+                            Gate::authorize('changeStatus', [$purchasing, $data['status']]);
                             $purchasingService->updateStatus($purchasing, $data['status']);
                         })
                         ->icon('heroicon-s-pencil-square')
-                        ->visible(function (Purchasing $purchasing) {
-                            return $purchasing->status != PurchasingStatus::approved;
-                        }),
+                        ->visible(fn (Purchasing $purchasing): bool => static::statusOptions($purchasing) !== []),
                 ])
                     ->icon('heroicon-m-ellipsis-vertical')
                     ->size(ActionSize::Small)
@@ -181,13 +171,13 @@ class PurchasingResource extends Resource
                         DatePicker::make('start_date')
                             ->native(false)
                             ->format('Y-m-d')
-                            ->timezone(Profile::get()->timezone)
+                            ->timezone(Profile::currentTimezone())
                             ->date()
                             ->closeOnDateSelection(),
                         DatePicker::make('end_date')
                             ->native(false)
                             ->format('Y-m-d')
-                            ->timezone(Profile::get()->timezone)
+                            ->timezone(Profile::currentTimezone())
                             ->date()
                             ->closeOnDateSelection(),
                     ])
@@ -199,21 +189,23 @@ class PurchasingResource extends Resource
                         return Carbon::parse($data['start_date'])->toFormattedDateString().' s/d '.Carbon::parse($data['end_date'])->toFormattedDateString();
                     })
                     ->query(function (Builder $query, array $data): Builder {
-                        $startDate = $data['start_date'];
-                        $endDate = $data['end_date'];
-                        if ($timezone = Profile::get()->timezone) {
-                            if (! $startDate && ! $endDate) {
-                                return $query;
-                            }
-                            $startDate = Carbon::parse($startDate, $timezone)->setTimezone('UTC');
-                            $endDate = Carbon::parse($endDate, $timezone)->addDay()->setTimezone('UTC');
-                        }
-
                         return $query
-                            ->when($startDate && $endDate, fn (Builder $builder) => $builder->whereBetween('date', [$startDate, $endDate]));
+                            ->when($data['start_date'], fn (Builder $query, string $date) => $query->whereDate('date', '>=', Carbon::parse($date)->toDateString()))
+                            ->when($data['end_date'], fn (Builder $query, string $date) => $query->whereDate('date', '<=', Carbon::parse($date)->toDateString()));
                     }),
             ])
             ->deferFilters();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function statusOptions(Purchasing $purchasing): array
+    {
+        return Arr::where(
+            PurchasingStatus::all()->toArray(),
+            fn (string $label, string $status): bool => Gate::allows('changeStatus', [$purchasing, $status]),
+        );
     }
 
     public static function infolist(Infolist $infolist): Infolist

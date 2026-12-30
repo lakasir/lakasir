@@ -277,7 +277,7 @@ trait ManagesShift
 
     public function shiftTimezone(): string
     {
-        return Profile::get()->timezone ?: (string) config('app.timezone');
+        return Profile::currentTimezone();
     }
 
     /** CashDrawerService::summary() with plain values only (Livewire-safe), times in the user's timezone. */

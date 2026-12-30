@@ -7,6 +7,7 @@ use App\Filament\Tenant\Resources\SellingDetailResource\RelationManagers\Selling
 use App\Filament\Tenant\Resources\SellingResource;
 use App\Models\Tenants\About;
 use App\Models\Tenants\Selling;
+use App\Services\Tenants\InitialPriceLock;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Colors\Color;
@@ -23,6 +24,11 @@ class ViewSelling extends ViewRecord
         parent::mount($record);
 
         $this->about = About::first();
+    }
+
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        return InitialPriceLock::hide($data);
     }
 
     public function getTitle(): string|Htmlable

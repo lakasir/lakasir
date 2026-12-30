@@ -4,22 +4,19 @@ namespace App\Services\Tenants;
 
 use App\Enums\SalesChannel;
 use App\Models\Tenants\About;
-use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\SellingDetail;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
+use App\Services\Tenants\Traits\ReportPeriod;
 use Illuminate\Support\Number;
 
 class SellingReportService
 {
+    use ReportPeriod;
+
     public function generate(array $data)
     {
-        $timezone = $this->timezone();
         $about = About::first();
-        // A missing date (the API allows null) means today, not a 500.
-        $startDate = Carbon::parse($data['start_date'] ?? now()->toDateString(), $timezone)->setTimezone('UTC');
-        $endDate = Carbon::parse($data['end_date'] ?? now()->toDateString(), $timezone)->addDay()->setTimezone('UTC');
+        [$startDate, $endDate] = $this->period($data);
 
         // Paged (and eager-loading each page's lines) instead of holding the
         // whole window — a year of sales — in memory at once.
@@ -30,9 +27,7 @@ class SellingReportService
                 'sellingDetails.product:id,name,initial_price,selling_price,sku',
                 'user:id,name,email'
             )
-            ->when(! empty($data['start_date']) && ! empty($data['end_date']), function (Builder $query) use ($startDate, $endDate) {
-                $query->whereBetween('date', [$startDate, $endDate]);
-            })
+            ->soldBetween($startDate, $endDate)
             // lazyByIdDesc pages by id, newest first, and owns the ordering:
             // mixing it with an orderBy on another column (created_at) made the
             // cursor skip rows, and the third argument is the *result key*
@@ -44,8 +39,8 @@ class SellingReportService
             'shop_location' => $about?->shop_location,
             'business_type' => $about?->business_type,
             'owner_name' => $about?->owner_name,
-            'start_date' => $startDate->copy()->setTimezone($timezone)->format('d F Y'),
-            'end_date' => $endDate->copy()->subDay()->setTimezone($timezone)->format('d F Y'),
+            'start_date' => $startDate->format('d F Y'),
+            'end_date' => $endDate->copy()->subDay()->format('d F Y'),
         ];
         $reports = [];
 
@@ -126,6 +121,7 @@ class SellingReportService
             'total_net_price_after_discount_per_item' => $this->formatCurrency($totalNet),
             'total_net_price_after_discount_selling' => $this->formatCurrency($totalNet - $totalDiscount),
             'total_discount' => $this->formatCurrency($totalDiscount),
+            'total_unpaid' => $this->formatCurrency(app(DashboardService::class)->unpaid($startDate, $endDate)),
             'total_discount_per_item' => $this->formatCurrency($totalDiscountPerItem),
             'total_gross_profit' => $this->formatCurrency($totalGross - $totalCost),
             'total_net_profit_before_discount_selling' => $this->formatCurrency($totalNet - $totalCost),
@@ -157,14 +153,5 @@ class SellingReportService
     private function formatCurrency($value)
     {
         return Number::format($value);
-    }
-
-    /**
-     * The cashier's time zone, falling back to the app's when the profile has
-     * none (a fresh tenant, or a request without a signed-in user).
-     */
-    private function timezone(): string
-    {
-        return Profile::get()->timezone ?? config('app.timezone');
     }
 }

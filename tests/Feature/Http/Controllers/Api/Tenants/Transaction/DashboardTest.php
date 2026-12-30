@@ -17,7 +17,7 @@ uses(RefreshDatabaseWithTenant::class);
 function paidSale(array $numbers): Selling
 {
     return Selling::create(array_merge([
-        'date' => now()->toDateString(),
+        'date' => now(),
         'payed_money' => 100000,
         'money_changes' => 0,
         'total_qty' => 1,

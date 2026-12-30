@@ -2,7 +2,9 @@
 
 namespace App\Models\Tenants;
 
+use App\Constants\ImageUpload;
 use App\Filament\Tenant\Resources\Traits\HasUploadFileField;
+use App\Models\Company;
 use App\Traits\BelongsToCompany;
 use Filament\Forms\Components\Actions;
 use Filament\Forms\Components\Actions\Action;
@@ -15,7 +17,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-use Tapp\FilamentTimezoneField\Forms\Components\TimezoneSelect;
 
 /**
  * @mixin IdeHelperProfile
@@ -24,6 +25,8 @@ class Profile extends Model
 {
     use BelongsToCompany, HasFactory,
         HasUploadFileField;
+
+    public const DEFAULT_TIMEZONE = 'Asia/Jakarta';
 
     protected $fillable = [
         'phone',
@@ -45,6 +48,16 @@ class Profile extends Model
         return once(fn () => Profile::select($key)->whereUserId(auth()->id())->first() ?? new Profile);
     }
 
+    /**
+     * The time zone of the current shop, the same for everyone who works
+     * there. Without one the shop's day is the Jakarta day, not the UTC day
+     * the server runs in.
+     */
+    public static function currentTimezone(): string
+    {
+        return Company::getCurrent()?->timezone ?: self::DEFAULT_TIMEZONE;
+    }
+
     public static function form(): array
     {
         return [
@@ -59,9 +72,6 @@ class Profile extends Model
                 ->required()
                 ->maxLength(255)
                 ->unique(ignoreRecord: true),
-            TimezoneSelect::make('timezone')
-                ->translateLabel()
-                ->searchable(),
             Select::make('locale')
                 ->label(__('Language'))
                 ->options([
@@ -78,6 +88,7 @@ class Profile extends Model
                 ->imageCropAspectRatio('1:1')
                 ->imageEditor()
                 ->image()
+                ->acceptedFileTypes(ImageUpload::ACCEPTED_MIME_TYPES)
                 ->getUploadedFileUsing(function ($file, string|array|null $storedFileNames, $component) {
                     $static = new static;
 

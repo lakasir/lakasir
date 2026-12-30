@@ -3,6 +3,7 @@
 namespace App\Filament\Tenant\Pages;
 
 use App\Filament\Tenant\Pages\Traits\HasReportPageSidebar;
+use App\Services\Tenants\InitialPriceLock;
 use App\Services\Tenants\ProductReportService;
 use App\Traits\HasTranslatableResource;
 use Filament\Actions\Action;
@@ -93,7 +94,7 @@ class ProductReport extends Page implements HasActions, HasForms
             'data.end_date' => 'required',
         ]);
 
-        $this->reports = $productReportService->generate($this->data);
+        $this->reports = InitialPriceLock::hide($productReportService->generate($this->data));
     }
 
     public function downloadPdf()

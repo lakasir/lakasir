@@ -33,12 +33,12 @@ class CartItem extends Page
     public function incrementQuantity(Product $product): void
     {
         $this->addCart($product);
-        $this->dispatch('cartUpdated', $this->cartItems);
+        $this->dispatch('cartUpdated');
     }
 
     public function decrementQuantity(Product $product): void
     {
         $this->reduceCart($product);
-        $this->dispatch('cartUpdated', $this->cartItems);
+        $this->dispatch('cartUpdated');
     }
 }

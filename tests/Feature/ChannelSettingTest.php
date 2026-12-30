@@ -139,7 +139,7 @@ test('a client-sent fee or fee percentage is ignored: the settings decide', func
         ->and($totals['fee_percent'])->toBe(20.0);
 });
 
-test('a friend price sale still computes the fee from the normal total', function () {
+test('a friend price sale computes the fee from the amount charged', function () {
     Setting::set(ChannelFeeSettings::percentKey(SalesChannel::GoFood), 20);
 
     $totals = channelFeeSale([
@@ -150,7 +150,7 @@ test('a friend price sale still computes the fee from the normal total', functio
     ]);
 
     expect($totals['amount_due'])->toBe(20000.0)
-        ->and($totals['fee'])->toBe(10000.0);
+        ->and($totals['fee'])->toBe(4000.0);
 });
 
 test('a gofood sale is a delivery sale: kept out of the expected cash and listed per channel', function () {

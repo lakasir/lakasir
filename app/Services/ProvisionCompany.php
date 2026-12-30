@@ -26,6 +26,7 @@ class ProvisionCompany
             'domain' => $data['domain'] ?? null,
             'enabled' => true,
             'provisioned_by' => $data['provisioned_by'] ?? 'local',
+            'timezone' => ($data['provisioned_by'] ?? 'local') === 'local' ? Company::getCurrent()?->timezone : null,
             'trial_ends_at' => isset($data['trial_days'])
                 ? now()->addDays($data['trial_days'])
                 : null,

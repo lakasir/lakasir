@@ -30,6 +30,7 @@ class SellingOverview extends BaseWidget
                 ->description($totalRevenue['description'])
                 ->chart([$totalRevenue['yesterdayRevenue'], $totalRevenue['todayRevenue']])
                 ->color($totalRevenue['color']) : null,
+            can('read revenue overview') ? Stat::make(__('Unpaid credit sales today (with tax)'), Number::abbreviate(app(DashboardService::class)->unpaid(...$this->today()))) : null,
             can('read sales overview') ? Stat::make(__('Sales today'), $todaySales) : null,
             can('read sales overview') ? Stat::make(__('Discount today'), $discountToday) : null,
         ];
@@ -37,15 +38,11 @@ class SellingOverview extends BaseWidget
 
     private function getDiscountToday()
     {
-        $carbon = now(Profile::get()->timezone);
-        $today = $carbon->startOfDay()->format('Y-m-d H:i:s e');
-        $startDate = Carbon::parse($today)->setTimezone('UTC');
-        $endDate = Carbon::parse($today)->setTimezone('UTC')->addDay();
-        $totalDiscountSellings = Selling::whereBetween('date', [$startDate, $endDate])
-            ->sum('discount_price');
+        [$startDate, $endDate] = $this->today();
+        $totalDiscountSellings = Selling::query()->soldBetween($startDate, $endDate)->sum('discount_price');
 
         $totalDiscountSellingDetails = SellingDetail::whereHas('selling', function ($query) use ($startDate, $endDate) {
-            $query->whereBetween('date', [$startDate, $endDate]);
+            $query->soldBetween($startDate, $endDate);
         })->sum('discount_price');
 
         $totalDiscount = $totalDiscountSellings + $totalDiscountSellingDetails;
@@ -55,21 +52,26 @@ class SellingOverview extends BaseWidget
 
     private function getSalesToday()
     {
-        $carbon = now(Profile::get()->timezone);
-        $today = $carbon->startOfDay()->format('Y-m-d H:i:s e');
-        $startDate = Carbon::parse($today)->setTimezone(Profile::get()->timezone ?? 'UTC');
+        return app(DashboardService::class)->sales(...$this->today());
+    }
 
-        $salesToday = Selling::whereDate('date', $startDate)->count();
+    /**
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    private function today(): array
+    {
+        $start = now(Profile::currentTimezone())->startOfDay();
 
-        return $salesToday;
+        return [
+            $start,
+            $start->copy()->addDay(),
+        ];
     }
 
     private function getTotalRevenue()
     {
         $dashboard = app(DashboardService::class);
-        $timezone = Profile::get()->timezone ?? config('app.timezone');
-        $carbon = now($timezone);
-        $startOfDay = $carbon->startOfDay();
+        [$startOfDay] = $this->today();
         $startOfYesterday = $startOfDay->copy()->subDay();
 
         $totalYesterdayRevenue = $dashboard->revenue($startOfYesterday, $startOfDay->copy());

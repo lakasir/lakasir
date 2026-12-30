@@ -56,8 +56,8 @@ test('voucher check explains why a voucher cannot be used', function (array $vou
     ])->assertUnprocessable()
         ->assertJsonValidationErrors(['code' => $reason]);
 })->with([
-    'expired' => [['start_date' => now()->subDays(10), 'expired' => now()->subDay()], 25000, 'expired'],
-    'not started' => [['start_date' => now()->addDay(), 'expired' => now()->addDays(5)], 25000, 'not active yet'],
+    'expired' => [['start_date' => now('Asia/Jakarta')->subDays(10), 'expired' => now('Asia/Jakarta')->subDay()], 25000, 'expired'],
+    'not started' => [['start_date' => now('Asia/Jakarta')->addDay(), 'expired' => now('Asia/Jakarta')->addDays(5)], 25000, 'not active yet'],
     'below minimum' => [['minimal_buying' => 30000], 25000, 'minimum'],
     'quota used up' => [['kuota' => 0], 25000, 'used up'],
 ]);

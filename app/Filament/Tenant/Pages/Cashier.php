@@ -19,6 +19,7 @@ use App\Models\Tenants\Setting;
 use App\Models\Tenants\Table;
 use App\Models\Tenants\Voucher as TenantsVoucher;
 use App\Services\Tenants\CashDrawerService;
+use App\Services\Tenants\InitialPriceLock;
 use App\Services\Tenants\SellingService;
 use App\Services\VoucherService;
 use App\Traits\HasTranslatableResource;
@@ -125,8 +126,8 @@ class Cashier extends Page implements HasForms, HasTable
             ->get();
         $vouchers = TenantsVoucher::query()
             ->where('minimal_buying', '<=', $this->cartItems->sum('price'))
-            ->where('start_date', '<=', today()->format('Y-m-d'))
-            ->where('expired', '>=', today()->format('Y-m-d'))
+            ->where('start_date', '<=', VoucherService::today())
+            ->where('expired', '>=', VoucherService::today())
             ->get();
 
         $this->availableVoucher = $vouchers;
@@ -412,7 +413,7 @@ class Cashier extends Page implements HasForms, HasTable
 
         $this->mount();
 
-        $this->dispatch('selling-created', selling: $selling->load('sellingDetails.product', 'table', 'user', 'paymentMethod', 'member'));
+        $this->dispatch('selling-created', selling: InitialPriceLock::hide($selling->load('sellingDetails.product', 'table', 'user', 'paymentMethod', 'member')->toArray()));
     }
 
     public function assignVoucher(string $code)

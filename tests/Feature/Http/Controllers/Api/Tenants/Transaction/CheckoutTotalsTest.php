@@ -181,7 +181,7 @@ test('friend price needs a reason', function () {
     ])->assertUnprocessable()->assertJsonValidationErrors('note');
 });
 
-test('friend price cannot go below cost or above the normal total', function (float $total) {
+test('friend price cannot go above the normal total', function (float $total) {
     checkout([
         'friend_price' => true,
         'payment_method_id' => PaymentMethod::first()->id,
@@ -190,7 +190,6 @@ test('friend price cannot go below cost or above the normal total', function (fl
         'products' => [['product_id' => $this->product->id, 'qty' => 1]],
     ])->assertUnprocessable()->assertJsonValidationErrors('total_price');
 })->with([
-    'below cost' => 9999,
     'above normal total' => 20001,
 ]);
 

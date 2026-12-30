@@ -6,6 +6,8 @@ use App\Filament\Tenant\Resources\PaymentMethodResource;
 use App\Models\Tenants\PaymentMethod;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 class EditPaymentMethod extends EditRecord
 {
@@ -17,6 +19,15 @@ class EditPaymentMethod extends EditRecord
             Actions\DeleteAction::make()
                 ->visible(fn (PaymentMethod $record): bool => $record->canBeDeleted()),
         ];
+    }
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        try {
+            return parent::handleRecordUpdate($record, $data);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(['data.is_cash' => $e->getMessage()]);
+        }
     }
 
     protected function getRedirectUrl(): string

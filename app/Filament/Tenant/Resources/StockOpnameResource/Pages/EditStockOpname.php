@@ -2,6 +2,7 @@
 
 namespace App\Filament\Tenant\Resources\StockOpnameResource\Pages;
 
+use App\Constants\StockOpnameStatus;
 use App\Filament\Tenant\Resources\StockOpnameResource;
 use App\Filament\Tenant\Resources\Traits\HasItemData;
 use App\Filament\Tenant\Resources\Traits\RedirectToIndex;
@@ -11,6 +12,7 @@ use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 class EditStockOpname extends EditRecord
 {
@@ -34,8 +36,14 @@ class EditStockOpname extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            Actions\DeleteAction::make()
+                ->visible(fn (StockOpname $record): bool => $record->status !== StockOpnameStatus::approved),
         ];
+    }
+
+    protected function authorizeAccess(): void
+    {
+        Gate::authorize('updateDetails', $this->getRecord());
     }
 
     public function getTitle(): string|Htmlable

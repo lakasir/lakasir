@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Tenants\Master;
 
+use App\Models\Tenants\Profile;
 use App\Services\Tenants\StockService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -35,7 +36,7 @@ class StockRequest extends FormRequest
         }
 
         if ($this->request->get('date') == null) {
-            $this->request->set('date', now()->format('Y-m-d'));
+            $this->request->set('date', now(Profile::currentTimezone())->toDateString());
         }
 
         if (! $this->request->get('selling_price')) {

@@ -2,14 +2,20 @@
 
 namespace App\Services\Tenants\Traits;
 
+use App\Models\Tenants\Profile;
+
 trait HasNumber
 {
     public function generateNumber($prefix, $length = 8): string
     {
-        $date = now()->format('Ymd');
+        $today = now(Profile::currentTimezone())->startOfDay();
+        $date = $today->format('Ymd');
 
-        $countForToday = ($this->model::whereDate('created_at', today())->latest()->first()?->id ?? 0);
-        $sequentialNumber = str_pad($countForToday + 1, $length, '0', STR_PAD_LEFT);
+        $lastIdOfToday = (int) $this->model::query()
+            ->where('created_at', '>=', $today->copy()->utc())
+            ->where('created_at', '<', $today->copy()->addDay()->utc())
+            ->max('id');
+        $sequentialNumber = str_pad((string) ($lastIdOfToday + 1), $length, '0', STR_PAD_LEFT);
 
         return $prefix.'-'.$date.$sequentialNumber;
     }

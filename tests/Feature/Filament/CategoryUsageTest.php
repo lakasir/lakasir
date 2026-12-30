@@ -37,17 +37,17 @@ function categorySelling(bool $paid = true): Selling
     return $selling;
 }
 
-function soldLine(Product $product, Selling $selling): SellingDetail
+function soldLine(Product $product, Selling $selling, float $qty = 1): SellingDetail
 {
     return SellingDetail::create([
         'selling_id' => $selling->getKey(),
         'product_id' => $product->getKey(),
         'price' => $product->selling_price,
-        'qty' => 1,
+        'qty' => $qty,
     ]);
 }
 
-test('the sold column counts the paid selling lines of the category products', function () {
+test('the sold column counts the units sold of the category products', function () {
     $first = Category::factory()->create(['name' => 'First']);
     $second = Category::factory()->create(['name' => 'Second']);
     $untouched = Category::factory()->create(['name' => 'Untouched']);
@@ -59,12 +59,12 @@ test('the sold column counts the paid selling lines of the category products', f
     soldLine($firstProduct, $sharedSale);
     soldLine($secondProduct, $sharedSale);
 
-    soldLine($firstProduct, categorySelling());
+    soldLine($firstProduct, categorySelling(), 2.5);
 
     soldLine($firstProduct, categorySelling(paid: false));
 
     Livewire::test(ListCategories::class)
-        ->assertTableColumnStateSet('sold_count', 2, $first->getKey())
+        ->assertTableColumnStateSet('sold_count', 3.5, $first->getKey())
         ->assertTableColumnStateSet('sold_count', 1, $second->getKey())
         ->assertTableColumnStateSet('sold_count', 0, $untouched->getKey())
         ->sortTable('sold_count')

@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Tenants\Member;
+use Illuminate\Support\Facades\DB;
 
 class MemberObserver
 {
@@ -18,12 +19,9 @@ class MemberObserver
             return;
         }
 
-        $lastCode = Member::query()
-            ->where('code', 'like', '%CUS%')
-            ->orderByRaw('LENGTH(code) desc, code desc')
-            ->value('code');
-
-        $lastNumber = $lastCode ? (int) substr($lastCode, 3) : 0;
+        $lastNumber = (int) Member::query()
+            ->where('code', 'regexp', '^CUS[0-9]{1,15}$')
+            ->max(DB::raw('CAST(SUBSTRING(code, 4) AS UNSIGNED)'));
 
         $member->code = 'CUS'.str_pad((string) ($lastNumber + 1), 4, '0', STR_PAD_LEFT);
     }

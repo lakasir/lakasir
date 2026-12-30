@@ -3,10 +3,12 @@
 namespace App\Filament\Tenant\Resources\ProductResource\RelationManagers;
 
 use App\Features\ProductStock;
+use App\Models\Tenants\PriceUnit;
 use App\Models\Tenants\Profile;
 use App\Models\Tenants\Setting;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\RawJs;
 use Filament\Tables;
@@ -27,6 +29,7 @@ class PriceUnitsRelationManager extends RelationManager
                     ->translateLabel()
                     ->helperText(__('Amount that sold or that filled in unit'))
                     ->numeric()
+                    ->rule('gt:0')
                     ->visible(Feature::active(ProductStock::class))
                     ->disabled(function ($get) {
                         return $get('is_non_stock') || $get('type') == 'service';
@@ -50,6 +53,7 @@ class PriceUnitsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('selling_price')
+            ->checkIfRecordIsSelectableUsing(fn (PriceUnit $record): bool => ! $record->isInUse())
             ->columns([
                 Tables\Columns\TextColumn::make('stock')
                     ->translateLabel(),
@@ -67,7 +71,16 @@ class PriceUnitsRelationManager extends RelationManager
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()
+                    ->before(function (PriceUnit $record, Tables\Actions\DeleteAction $action): void {
+                        if ($record->isInUse()) {
+                            Notification::make()
+                                ->title(__('This price unit is used in a sale or an open order and cannot be deleted.'))
+                                ->danger()
+                                ->send();
+                            $action->cancel();
+                        }
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

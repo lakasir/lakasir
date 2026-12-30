@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Events\RecalculateEvent;
 use App\Models\Tenants\Product;
+use App\Models\Tenants\Stock;
 
 class AdjustProduct
 {
@@ -23,9 +24,12 @@ class AdjustProduct
                 // both prices, instead of three separate lookups.
                 $batches = $product->stockLatestCalculateIn()->get();
 
+                /** @var ?Stock $first */
+                $first = $batches->first();
+
                 $product->stock = (float) $batches->sum('stock');
-                $product->initial_price = $batches->first()?->initial_price ?? $product->initial_price;
-                $product->selling_price = $batches->first()?->selling_price ?? $product->selling_price;
+                $product->initial_price = $first?->initial_price ?? $product->initial_price;
+                $product->selling_price = $first?->currentSellingPrice() ?? $product->selling_price;
                 $product->save();
             });
         }

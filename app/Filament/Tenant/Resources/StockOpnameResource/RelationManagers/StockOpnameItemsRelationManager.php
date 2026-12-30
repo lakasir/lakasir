@@ -3,6 +3,7 @@
 namespace App\Filament\Tenant\Resources\StockOpnameResource\RelationManagers;
 
 use App\Constants\StockOpnameStatus;
+use App\Filament\Tenant\Resources\StockOpnameResource;
 use App\Filament\Tenant\Resources\StockOpnameResource\Traits\HasStockOpnameItemForm;
 use App\Filament\Tenant\Resources\Traits\RefreshThePage;
 use App\Models\Tenants\StockOpnameItem;
@@ -47,27 +48,22 @@ class StockOpnameItemsRelationManager extends RelationManager
                         'match' => __('Match'),
                     ])
                     ->translateLabel()
-                    ->disabled(fn () => $this->getOwnerRecord()->status == StockOpnameStatus::approved)
-                    ->afterStateUpdated(function (StockOpnameItem $soi, $state) {
-                        $adjusment_stock = $soi->current_stock - $soi->actual_stock;
-
-                        $this->soIService->update($soi, [
-                            'missing_stock' => $adjusment_stock,
-                            'adjustment_type' => $state,
-                        ]);
-                    }),
+                    ->disabled(fn () => $this->isReadOnly()),
                 Tables\Columns\TextColumn::make('current_stock')
                     ->translateLabel(),
                 Tables\Columns\TextInputColumn::make('actual_stock')
                     ->type('number')
                     ->translateLabel()
-                    ->disabled(fn () => $this->getOwnerRecord()->status == StockOpnameStatus::approved)
-                    ->afterStateUpdated(function (StockOpnameItem $soi, $state) {
-                        $adjusment_stock = $soi->current_stock - $state;
-                        $this->soIService->update($soi, [
-                            'actual_stock' => $state,
-                            'missing_stock' => $adjusment_stock,
-                        ]);
+                    ->disabled(fn () => $this->isReadOnly())
+                    ->rules([
+                        'required',
+                        'numeric',
+                        'min:0',
+                    ])
+                    ->updateStateUsing(function (StockOpnameItem $record, $state) {
+                        $this->soIService->update($record, ['actual_stock' => $state]);
+
+                        return $state;
                     }),
                 Tables\Columns\TextColumn::make('missing_stock')
                     ->translateLabel(),
@@ -75,10 +71,12 @@ class StockOpnameItemsRelationManager extends RelationManager
                     ->translateLabel(),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                Tables\Actions\CreateAction::make()
+                    ->using(fn (array $data): StockOpnameItem => $this->soIService->record($this->getOwnerRecord(), $data)),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->using(fn (StockOpnameItem $record, array $data) => $this->soIService->update($record, $data)),
                 Tables\Actions\DeleteAction::make(),
             ]);
     }
@@ -87,6 +85,6 @@ class StockOpnameItemsRelationManager extends RelationManager
     {
         $so = $this->getOwnerRecord();
 
-        return $so->status == StockOpnameStatus::approved;
+        return $so->status == StockOpnameStatus::approved || ! StockOpnameResource::canEdit($so);
     }
 }

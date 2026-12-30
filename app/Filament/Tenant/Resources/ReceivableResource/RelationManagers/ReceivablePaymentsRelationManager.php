@@ -62,7 +62,7 @@ class ReceivablePaymentsRelationManager extends RelationManager
             ->actions([
                 Tables\Actions\EditAction::make()
                     ->action(function (array $data, ReceivablePayment $receivablePayment): void {
-                        $this->dPService->update($receivablePayment, $data);
+                        $this->storePayment(fn () => $this->dPService->update($receivablePayment, $data));
                         $this->refreshPage();
                     }),
                 Tables\Actions\DeleteAction::make()
