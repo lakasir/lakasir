@@ -15,6 +15,12 @@ use Livewire\Attributes\Computed;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * @extends FormScreen<Role>
+ *
+ * @property-read Collection<int, string> $webOptions
+ * @property-read Collection<int, string> $mobileOptions
+ */
 class Form extends FormScreen
 {
     use ConfirmsDeletion;
@@ -70,6 +76,9 @@ class Form extends FormScreen
     }
 
     /**
+     * Only what the user holds can be given or taken away. Other permissions of the role are not in the
+     * list and stay as they are.
+     *
      * @return Collection<int, string>
      */
     public function permissionsFor(string $guard): Collection

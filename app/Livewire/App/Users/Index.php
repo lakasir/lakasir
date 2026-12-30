@@ -11,6 +11,9 @@ use App\Models\Tenants\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * @extends ListScreen<User>
+ */
 class Index extends ListScreen
 {
     use SelectsRows;

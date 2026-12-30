@@ -10,6 +10,9 @@ use App\Models\Tenants\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Computed;
 
+/**
+ * @extends ListScreen<Product>
+ */
 class Index extends ListScreen
 {
     use SelectsRows;

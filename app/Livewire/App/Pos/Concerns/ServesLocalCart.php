@@ -53,7 +53,7 @@ trait ServesLocalCart
     }
 
     /**
-     * Friend price: a custom total with a reason, checked against the normal total and the cost.
+     * Friend price: a custom total with a reason, checked by SellingService::friendPriceRefusal().
      *
      * @param  array<string, mixed>  $input
      * @return array{errors: array<string, string>, friend?: array{total: float, reason: string}}

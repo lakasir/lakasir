@@ -3,6 +3,7 @@
 namespace App\Livewire\App\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
@@ -19,6 +20,8 @@ use Livewire\Attributes\Url;
  *
  * A filter sheet edits `$filterDraft` (a copy of `$filters`); nothing is queried
  * until ListScreen::applyFilterDraft() commits it.
+ *
+ * @template TModel of Model
  */
 trait WithInfiniteList
 {
@@ -34,8 +37,12 @@ trait WithInfiniteList
 
     public int $limit = 0;
 
+    /** @var ?Collection<int, TModel> */
     protected ?Collection $fetchedRows = null;
 
+    /**
+     * @return Builder<TModel>
+     */
     abstract protected function query(): Builder;
 
     public function mountWithInfiniteList(): void
@@ -79,6 +86,9 @@ trait WithInfiniteList
         $this->syncFilterDraft();
     }
 
+    /**
+     * @return Collection<int, TModel>
+     */
     #[Computed]
     public function rows(): Collection
     {
@@ -123,11 +133,20 @@ trait WithInfiniteList
         return [];
     }
 
+    /**
+     * @param  Builder<TModel>  $query
+     * @param  array<string, mixed>  $filters
+     * @return Builder<TModel>
+     */
     protected function applyFilters(Builder $query, array $filters): Builder
     {
         return $query;
     }
 
+    /**
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
     protected function applySearch(Builder $query, string $term): Builder
     {
         $columns = $this->searchColumns();
@@ -154,6 +173,9 @@ trait WithInfiniteList
         unset($this->rows, $this->hasMore);
     }
 
+    /**
+     * @return Collection<int, TModel>
+     */
     private function fetchRows(): Collection
     {
         if ($this->fetchedRows === null) {

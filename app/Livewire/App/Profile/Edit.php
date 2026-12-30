@@ -18,7 +18,7 @@ use Livewire\WithFileUploads;
 
 /**
  * The Profile tab of the Filament GeneralSetting page, as its own screen:
- * name, email, default shop, timezone, language, photo (EditProfile flag)
+ * name, email, default shop, language, photo (EditProfile flag)
  * and password.
  */
 class Edit extends Screen

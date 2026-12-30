@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Computed;
 
+/**
+ * @extends ListScreen<Voucher>
+ */
 class Index extends ListScreen
 {
     use SelectsRows;

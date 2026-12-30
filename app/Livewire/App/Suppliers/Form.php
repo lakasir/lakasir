@@ -7,6 +7,9 @@ use App\Livewire\App\FormScreen;
 use App\Models\Tenants\Supplier;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @extends FormScreen<Supplier>
+ */
 class Form extends FormScreen
 {
     public const PHONE_RULE = 'regex:/^(\\+?\\d{1,3}[-.\\s]?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$/';

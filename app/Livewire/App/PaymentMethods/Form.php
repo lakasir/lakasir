@@ -11,11 +11,17 @@ use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\WithFileUploads;
 
+/**
+ * @extends FormScreen<PaymentMethod>
+ */
 class Form extends FormScreen
 {
+    /** @use ConfirmsDeletion<PaymentMethod> */
     use ConfirmsDeletion;
+
     use WithFileUploads;
 
     protected ?string $feature = PaymentMethodFeature::class;
@@ -130,7 +136,11 @@ class Form extends FormScreen
             $data['qris_image'] = $this->qrisImage->store('qris', config('filesystems.upload_disk'));
         }
 
-        return parent::persist($data, $record);
+        try {
+            return parent::persist($data, $record);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(['form.is_cash' => $e->getMessage()]);
+        }
     }
 
     protected function redirectTo(Model $record): string
@@ -148,6 +158,9 @@ class Form extends FormScreen
         return $this->record instanceof PaymentMethod && $this->record->canBeDeleted() && $this->allows('delete payment method');
     }
 
+    /**
+     * @param  PaymentMethod  $record
+     */
     protected function performDelete(Model $record): void
     {
         if (! $record->canBeDeleted()) {

@@ -6,6 +6,9 @@ use App\Livewire\App\ListScreen;
 use App\Models\Tenants\Table;
 use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * @extends ListScreen<Table>
+ */
 class Index extends ListScreen
 {
     protected string|array|null $permission = 'read table';

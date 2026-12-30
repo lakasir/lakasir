@@ -38,7 +38,9 @@ const NEVER_CACHE = ['/app/offline/ping', '/app/offline/snapshot', '/app/offline
  *   network fails, so QRIS payment works offline. URLs no longer in the snapshot are removed.
  * - Background Sync (SYNC_TAG): an open tab sends the queue itself; with no tab open the
  *   worker replays the outbox (sales and cash movements, oldest first) from IndexedDB with the
- *   same request the page makes.
+ *   same rules and requests as the page (resources/js/mobile/offline/outbox.js, inlined above).
+ * - Update: a new worker installs only with its whole precache; the assets of the old build are
+ *   removed after the cashier pages of the new build are stored, so offline support never has a gap.
  */
 
 const keyOf = (url) => {

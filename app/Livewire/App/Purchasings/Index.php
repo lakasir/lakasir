@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Computed;
 
+/**
+ * @extends ListScreen<Purchasing>
+ */
 class Index extends ListScreen
 {
     use SecuresInitialPrice;
@@ -84,7 +87,7 @@ class Index extends ListScreen
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int, string>
      */
     public function paymentStatuses(): array
     {

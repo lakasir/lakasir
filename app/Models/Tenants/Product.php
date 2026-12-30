@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
@@ -20,7 +21,9 @@ use Illuminate\Support\Str;
  * @mixin IdeHelperProduct
  *
  * @property-read float|string|null $available_stock From scopeWithAvailableStock()
- * @property string $hero_images The comma-separated relative paths stored in DB (raw column)
+ * @property-read array<int, string> $hero_images The relative paths; stored comma-separated in the raw column
+ * @property-write array<int, string>|Collection<int, string>|null $hero_images
+ * @property-read string $hero_image The URL of the first hero image, or the placeholder
  * @property array $heroImages The array of relative paths (via accessor; same as $hero_images)
  * @property string $heroImage The URL of the first hero image (accessor)
  * @property array $heroImagesUrl The array of full URLs (accessor)
@@ -46,6 +49,7 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** @return HasMany<Stock, $this> */
     public function stocks(): HasMany
     {
         return $this->hasMany(Stock::class)
@@ -341,6 +345,8 @@ class Product extends Model
 
     /**
      * Get all barcodes associated with the product.
+     *
+     * @return HasMany<Barcode, $this>
      */
     public function barcodes(): HasMany
     {
@@ -349,6 +355,8 @@ class Product extends Model
 
     /**
      * Get the primary and active barcode(s) for the product.
+     *
+     * @return HasMany<Barcode, $this>
      */
     public function primaryBarcode(): HasMany
     {

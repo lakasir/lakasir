@@ -14,15 +14,17 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * Replays a sale the offline till queued, through the same SellingService::checkout()
- * as the online cashier. The till's client reference is stored on the sale (unique), so
- * the same sale sent twice is stored once and the second answer is the stored sale.
+ * Replays a sale the till already took: queued offline (app.offline.sync), or paid online without a clear
+ * answer (app.pos.checkout with replay, $online: voucher, friend price and credit are kept). The till's
+ * client reference is stored on the sale (unique), so the same sale sent twice is stored once and the
+ * second answer is the stored sale.
  *
- * The sale already happened at the counter, so a total that changed meanwhile (price,
- * tax, a deleted discount) does not refuse it: it is stored as the server computes it and
- * the difference is returned for the cashier. A closed shift holds the sale until a shift
- * is open; anything else (stock, a product that is gone) is refused with the reasons and
- * stays on the till for the cashier to decide.
+ * The customer has paid and left, so the sale is stored at the total the till took (expected_total). When
+ * the server computes another total (price, tax, an expired voucher, discounts switched off) the gap is
+ * booked as order discount (negative when the price dropped), written in the note and returned as a
+ * difference for the cashier. The sale belongs to the shift it was made in, also when that shift has
+ * closed since. Without a known shift a closed drawer holds the sale. Anything else (stock, a product
+ * that is gone) is refused with the reasons and stays on the till for the cashier to decide.
  *
  * Statuses: synced (201), duplicate (200), held (409), rejected (422).
  */
@@ -32,7 +34,7 @@ class OfflineSync
 
     /**
      * @param  array<string, mixed>  $input  the checkoutInput the till built (POS-STATE.md)
-     * @param  list<int>  $serverCartIds  server cart lines the offline cart started from
+     * @param  list<int>  $serverCartIds  server cart lines an offline cart of an older till started from
      * @return array{status: string, http: int, selling?: array<string, mixed>, differences?: list<array<string, mixed>>, errors?: array<string, list<string>>, message?: string}
      */
     public function replay(string $reference, array $input, ?string $soldAt = null, ?int $shiftId = null, array $serverCartIds = []): array
@@ -84,7 +86,7 @@ class OfflineSync
     }
 
     /**
-     * Only the fields an offline sale can carry. Voucher, friend price and credit are
+     * Only the fields a sale taken offline can carry. Voucher, friend price and credit are
      * online-only, so they are forced off whatever the till sent. The sales channel is kept;
      * SellingService checks its payment method and computes its fee from the shop settings.
      *
@@ -129,12 +131,13 @@ class OfflineSync
     }
 
     /**
-     * The total the cashier saw is not the server total: store it as the server computes
-     * it. Cash below the new total is recorded as the new total (the till shows the gap);
-     * other methods pay the server total.
+     * The checks of SellingService::checkout() that still apply to a sale that already happened: products,
+     * price units, stock, payment method, member. Its discounts and its total are not judged again, and the
+     * method the customer paid with counts also when it was deleted since.
      *
      * @param  array<string, mixed>  $input
-     * @param  list<int>  $serverCartIds
+     *
+     * @throws ValidationException
      */
     private function storeAsServerComputes(string $reference, array $input, ?PaymentMethod $method, ?int $shiftId, array $serverCartIds): array
     {
@@ -194,7 +197,7 @@ class OfflineSync
 
     /**
      * The offline cart started from these server cart lines: the sale is stored now, so
-     * they must not be sold again once the online cashier is back.
+     * they must not be sold again in /member. Only tills from before the local cart send these ids.
      *
      * @param  list<int>  $ids
      */

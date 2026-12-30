@@ -8,8 +8,10 @@ use App\Models\Tenants\Category;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * CategoryResource list: search by id or name, the paid "sold" count, edit
+ * CategoryResource list: search by id or name, the units sold, edit
  * on tap, delete (single and bulk).
+ *
+ * @extends ListScreen<Category>
  */
 class Index extends ListScreen
 {

@@ -21,6 +21,8 @@ use Livewire\Attributes\Computed;
  * searchable by code, cashier and customer number, filtered by cashier, date
  * window, sales channel, member and payment method, with the SellingOverview
  * stats on top.
+ *
+ * @extends ListScreen<Selling>
  */
 class Index extends ListScreen
 {

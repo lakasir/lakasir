@@ -13,6 +13,8 @@ use Livewire\Attributes\Computed;
  * Filament CashDrawerResource list: every shift, newest first, with its
  * expected cash and difference from CashDrawerService::summary(), filtered by
  * who opened it, still open (yes / no) and the opening date window. Read only.
+ *
+ * @extends ListScreen<CashDrawer>
  */
 class Index extends ListScreen
 {

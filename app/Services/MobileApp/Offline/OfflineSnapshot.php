@@ -38,7 +38,8 @@ use Laravel\Pennant\Feature;
  * online and offline from the same screens: the sellable catalog with price units, barcodes and stock, categories,
  * payment methods, the sales channels with their methods and platform fee, members, vouchers, tables, the settings
  * that change a total, and the open shift. version() is a cheap cursor over the same tables, so a till that is up to
- * date downloads nothing.
+ * date downloads nothing. updated_at has whole seconds: a version taken in the second of the last change is never
+ * reused, because another change may follow in that second.
  */
 class OfflineSnapshot
 {
@@ -77,7 +78,6 @@ class OfflineSnapshot
             Voucher::class,
             Table::class,
         ] as $model) {
-            /** @var Model $instance */
             $instance = new $model;
             $row = $model::query()->toBase()->selectRaw('count(*) as total, max('.$instance->getTable().'.updated_at) as changed')->first();
             $tables[$instance->getTable()] = [

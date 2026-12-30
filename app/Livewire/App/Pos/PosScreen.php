@@ -20,6 +20,8 @@ use Livewire\Attributes\Computed;
  * Base of the cashier screens: the POS v2 gate (create selling + PosV2 flag), the shift gate and
  * the server-only actions of the local-first cashier. Cart, totals and payment run in the browser
  * (Alpine.data('appPos'), POS-STATE.md), the same online and offline.
+ *
+ * @property-read PosShift $shift
  */
 abstract class PosScreen extends Screen
 {

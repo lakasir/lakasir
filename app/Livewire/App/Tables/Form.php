@@ -6,6 +6,9 @@ use App\Livewire\App\FormScreen;
 use App\Models\Tenants\Table;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @extends FormScreen<Table>
+ */
 class Form extends FormScreen
 {
     protected function model(): string

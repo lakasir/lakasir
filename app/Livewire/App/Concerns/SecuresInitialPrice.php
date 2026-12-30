@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Hash;
 /**
  * The shop setting `secure_initial_price_enabled` hides initial prices until
  * the user types their secure initial price password (or, without one, their
- * login password), the same check as SecureInitialPriceController::verify().
- * An unlock lasts a few minutes for this session. Screens render the
+ * login password). InitialPriceLock decides, for /member too. Screens render the
  * `livewire.app.partials.unlock-initial-price` sheet, show amounts with
  * <x-ui.initial-price :locked="$this->initialPriceLocked()"> (or
  * initialPriceText() for plain strings), and may override initialPriceUnlocked()
@@ -49,6 +48,7 @@ trait SecuresInitialPrice
             ['initialPricePassword' => __('Password')],
         );
 
+        /** @var User $user */
         $user = auth()->user();
         $secure = SecureInitialPrice::query()->where('user_id', $user->getKey())->first();
         $valid = $secure

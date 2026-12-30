@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 
+/**
+ * @extends FormScreen<Company>
+ */
 class Form extends FormScreen
 {
     public string $userSearch = '';

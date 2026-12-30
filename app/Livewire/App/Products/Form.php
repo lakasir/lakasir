@@ -27,6 +27,8 @@ use Livewire\WithFileUploads;
  * photos (multiple hero images), name, barcodes, SKU, category (with inline create), opening stock and
  * expiry on create, unit, initial and selling price, type and non-stock, each
  * behind the same Pennant flag as the Filament field.
+ *
+ * @extends FormScreen<Product>
  */
 class Form extends FormScreen
 {
@@ -327,7 +329,6 @@ class Form extends FormScreen
 
     protected function fillFrom(Model $record): array
     {
-        /** @var Product $record */
         return [
             'name' => $record->name,
             'category_id' => $record->category_id,
@@ -368,7 +369,6 @@ class Form extends FormScreen
             $data['stock'] = 0;
         }
 
-        /** @var Product $product */
         if ($record) {
             $product = $record;
             $product->update($data);

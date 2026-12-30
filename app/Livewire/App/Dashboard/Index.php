@@ -39,7 +39,7 @@ class Index extends Screen
     }
 
     /**
-     * @return Collection<int, SellingDetail>
+     * @return ?Collection<int, SellingDetail> null without the permission
      */
     #[Computed]
     public function bestSelling(): Collection

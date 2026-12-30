@@ -9,9 +9,8 @@ use App\Models\Tenants\CartItem;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The server cart from before the cashier became local-first: cart_items rows of the
- * signed-in cashier and an order in the session, one per company and cashier. The browser
- * moves it into its local cart once (POS-STATE.md); nothing writes it any more.
+ * Small rules shared by the cashier screens and the offline snapshot. The cart itself lives in the
+ * browser (POS-STATE.md); the cart_items of /member are never read or changed here.
  */
 class PosCart
 {

@@ -14,6 +14,10 @@ use Livewire\Attributes\Computed;
  *
  * Permission: `$createPermission` / `$updatePermission` when set, else the
  * model policy's create() / update().
+ *
+ * @template TModel of Model
+ *
+ * @property-read ?TModel $record
  */
 abstract class FormScreen extends Screen
 {
@@ -27,7 +31,7 @@ abstract class FormScreen extends Screen
     protected ?string $updatePermission = null;
 
     /**
-     * @return class-string<Model>
+     * @return class-string<TModel>
      */
     abstract protected function model(): string;
 
@@ -36,6 +40,9 @@ abstract class FormScreen extends Screen
      */
     abstract protected function rules(): array;
 
+    /**
+     * @param  TModel  $record
+     */
     abstract protected function redirectTo(Model $record): string;
 
     public function mount(int|string|null $record = null): void
@@ -62,6 +69,9 @@ abstract class FormScreen extends Screen
         $this->redirect($this->redirectTo($record), navigate: true);
     }
 
+    /**
+     * @return ?TModel
+     */
     #[Computed]
     public function record(): ?Model
     {
@@ -82,6 +92,7 @@ abstract class FormScreen extends Screen
     }
 
     /**
+     * @param  TModel  $record
      * @return array<string, mixed>
      */
     protected function fillFrom(Model $record): array
@@ -97,6 +108,11 @@ abstract class FormScreen extends Screen
         return [];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  ?TModel  $record
+     * @return TModel
+     */
     protected function persist(array $data, ?Model $record): Model
     {
         if ($record) {

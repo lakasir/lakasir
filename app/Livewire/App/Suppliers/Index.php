@@ -9,6 +9,9 @@ use App\Models\Tenants\Supplier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * @extends ListScreen<Supplier>
+ */
 class Index extends ListScreen
 {
     use SelectsRows;

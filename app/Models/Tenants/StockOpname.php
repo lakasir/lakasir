@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @mixin IdeHelperStockOpname
+ *
+ * @property int $user_id
  */
 class StockOpname extends Model
 {
@@ -17,6 +19,7 @@ class StockOpname extends Model
 
     protected $guarded = ['id'];
 
+    /** @return HasMany<StockOpnameItem, $this> */
     public function stockOpnameItems(): HasMany
     {
         return $this->hasMany(StockOpnameItem::class);

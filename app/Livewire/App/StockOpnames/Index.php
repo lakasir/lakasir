@@ -14,6 +14,8 @@ use Livewire\Attributes\Computed;
 /**
  * StockOpnameResource list: the StockOpnameOverview counts, status and date
  * range filters, search by number.
+ *
+ * @extends ListScreen<StockOpname>
  */
 class Index extends ListScreen
 {

@@ -14,6 +14,8 @@ use Picqer\Barcode\BarcodeGeneratorSVG;
 /**
  * ProductResource PrintLabel page: pick a barcode and a quantity, lay the
  * labels out (per row, gaps) and print them from the browser.
+ *
+ * @property-read Product $product
  */
 class PrintLabel extends Screen
 {

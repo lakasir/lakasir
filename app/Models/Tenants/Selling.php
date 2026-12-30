@@ -42,16 +42,19 @@ class Selling extends Model
         return $this->hasMany(SellingDetail::class);
     }
 
+    /** @return BelongsTo<PaymentMethod, $this> */
     public function paymentMethod(): BelongsTo
     {
         return $this->belongsTo(PaymentMethod::class)->withTrashed();
     }
 
+    /** @return BelongsTo<Member, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -100,6 +103,7 @@ class Selling extends Model
         return Attribute::make(get: fn () => $this->grand_total_price - (float) ($this->fee ?? 0));
     }
 
+    /** @return BelongsTo<Table, $this> */
     public function table(): BelongsTo
     {
         return $this->belongsTo(Table::class);

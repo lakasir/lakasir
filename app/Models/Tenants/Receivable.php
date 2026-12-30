@@ -28,6 +28,7 @@ class Receivable extends Model
         return $this->belongsTo(Selling::class);
     }
 
+    /** @return HasMany<ReceivableItem, $this> */
     public function receivableItems(): HasMany
     {
         return $this->hasMany(ReceivableItem::class);

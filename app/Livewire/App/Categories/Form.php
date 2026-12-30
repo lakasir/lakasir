@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * CategoryResource create / edit (name), with the edit page's delete action.
+ *
+ * @extends FormScreen<Category>
  */
 class Form extends FormScreen
 {

@@ -12,6 +12,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 
+/**
+ * @extends ListScreen<PaymentMethod>
+ *
+ * @property-read bool $moreThanOneMethod
+ */
 class Index extends ListScreen
 {
     use SelectsRows;

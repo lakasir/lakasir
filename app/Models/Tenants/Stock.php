@@ -32,6 +32,7 @@ class Stock extends Model
         'total_initial_price',
     ];
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

@@ -17,6 +17,7 @@ class SellingDetail extends Model
 
     protected $guarded = ['id'];
 
+    /** @return BelongsTo<Selling, $this> */
     public function selling(): BelongsTo
     {
         return $this->belongsTo(Selling::class);

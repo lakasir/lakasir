@@ -6,8 +6,13 @@ use App\Livewire\App\ListScreen;
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * @extends ListScreen<Company>
+ */
 class Index extends ListScreen
 {
+    protected bool $deletes = false;
+
     protected function authorizeScreen(): void
     {
         abort_unless(CompanyAccess::allows(), 403);

@@ -15,6 +15,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 
+/**
+ * @property-read Receivable $receivable
+ * @property-read array<int, string> $paymentMethods
+ */
 class Show extends Screen
 {
     use ConfirmsDeletion;

@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * StockOpnameResource create / edit: PIC (the signed-in user, read only) and
  * date; the number comes from StockOpnameService. An approved opname is no
  * longer editable.
+ *
+ * @extends FormScreen<StockOpname>
  */
 class Form extends FormScreen
 {

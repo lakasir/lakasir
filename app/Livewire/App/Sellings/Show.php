@@ -14,6 +14,8 @@ use Livewire\Attributes\Computed;
  * Filament ViewSelling: the sale, its member, its items (the
  * SellingDetailsRelationManager) and the totals, with the print invoice
  * (PrintSellingA5) and print receipt actions.
+ *
+ * @property-read Selling $selling
  */
 class Show extends Screen
 {

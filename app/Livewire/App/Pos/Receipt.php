@@ -10,6 +10,8 @@ use Livewire\Attributes\Computed;
 /**
  * A sale's receipt from the POS history (POS v2 BrowsesHistory detail) with reprint.
  * Any sale with read selling, otherwise only the cashier's own.
+ *
+ * @property-read ?Selling $selling
  */
 class Receipt extends PosScreen
 {

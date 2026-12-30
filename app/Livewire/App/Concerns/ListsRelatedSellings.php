@@ -23,6 +23,9 @@ trait ListsRelatedSellings
 
     public int $sellingLimit = 15;
 
+    /**
+     * @return Builder<Selling>
+     */
     abstract protected function relatedSellingsQuery(): Builder;
 
     public function canSeeSellings(): bool

@@ -8,6 +8,9 @@ use App\Livewire\App\ListScreen;
 use App\Models\Tenants\Member;
 use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * @extends ListScreen<Member>
+ */
 class Index extends ListScreen
 {
     use SelectsRows;

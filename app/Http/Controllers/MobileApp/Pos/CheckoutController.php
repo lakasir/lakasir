@@ -17,6 +17,9 @@ use Illuminate\Validation\ValidationException;
  *
  * 201 stored · 409 shift (no open drawer) · 422 refused (before sending) or rejected (the server
  * refused it; a changed total comes with the server totals). Nothing is stored unless 201.
+ *
+ * replay: the till already took this payment and got no clear answer. OfflineSync::replay() then stores
+ * it at the total the customer paid, with its voucher, friend price and credit, and reports what changed.
  */
 class CheckoutController extends Controller
 {

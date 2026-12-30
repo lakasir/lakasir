@@ -27,9 +27,12 @@ use Livewire\WithFileUploads;
  * ViewStockOpname: status / PIC / date, the update-status action (approve
  * needs "approve stock opname"), edit and delete while not approved, adding
  * items by scanning a barcode, and the StockOpnameItems relation manager.
+ *
+ * @property-read StockOpname $stockOpname
  */
 class Show extends Screen
 {
+    /** @use ConfirmsDeletion<StockOpname> */
     use ConfirmsDeletion;
     use SearchesProducts;
     use WithFileUploads;
@@ -368,11 +371,17 @@ class Show extends Screen
         return StockOpname::query();
     }
 
+    /**
+     * @param  StockOpname  $record
+     */
     protected function canDelete(Model $record): bool
     {
         return $record->status !== StockOpnameStatus::approved && Gate::allows('delete', $record);
     }
 
+    /**
+     * @param  StockOpname  $record
+     */
     protected function performDelete(Model $record): void
     {
         if ((int) $record->user_id !== (int) auth()->id()) {

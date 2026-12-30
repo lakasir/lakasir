@@ -9,16 +9,23 @@ use Illuminate\Support\Carbon;
 /**
  * A searchable, filterable, infinitely scrolling list with delete. Implement
  * query(); override searchColumns(), applyFilters(), filterChips(), `$perPage`,
- * `$deletePermission`.
+ * `$deletePermission`, `$deletes` (false for a list without delete).
  *
  * Filters live in `$filters`, bound to the URL as `?f[<key>]=`. The filter sheet (<x-ui.filter-sheet>) binds the draft
  * (`filterDraft.<key>`, not live) and applyFilterDraft() commits it; status tabs outside the sheet bind `filters.<key>`. The active
  * ones are shown under the search with <x-ui.filter-chips :chips="$this->filterChips()" />,
  * removed one by one with clearFilter() or all at once with resetFilters().
+ *
+ * @template TModel of Model
+ *
+ * @property-read Collection<int, TModel> $rows
  */
 abstract class ListScreen extends Screen
 {
+    /** @use ConfirmsDeletion<TModel> */
     use ConfirmsDeletion;
+
+    /** @use WithInfiniteList<TModel> */
     use WithInfiniteList;
 
     protected int $perPage = 20;
@@ -93,7 +100,7 @@ abstract class ListScreen extends Screen
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int, string>
      */
     public function yesNoOptions(): array
     {

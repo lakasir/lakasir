@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Computed;
 
+/**
+ * @property-read Voucher $voucher
+ */
 class Show extends Screen
 {
     use ConfirmsDeletion;

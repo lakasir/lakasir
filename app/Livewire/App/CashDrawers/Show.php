@@ -13,6 +13,8 @@ use Livewire\Attributes\Url;
  * Filament ViewCashDrawer: the shift summary infolist, then the
  * MovementsRelationManager ("Cash in / out") and the SellingsRelationManager
  * ("Transaction History", paid sales only) as tabs.
+ *
+ * @property-read CashDrawer $drawer
  */
 class Show extends Screen
 {
@@ -92,11 +94,6 @@ class Show extends Screen
     public function loadMoreSellings(): void
     {
         $this->sellingLimit += 20;
-    }
-
-    public function canSeeSellings(): bool
-    {
-        return $this->allows('read selling');
     }
 
     public function render()

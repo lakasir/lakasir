@@ -23,8 +23,12 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 
+/**
+ * @property-read Purchasing $purchasing
+ */
 class Show extends Screen
 {
+    /** @use ConfirmsDeletion<Purchasing> */
     use ConfirmsDeletion;
     use SearchesProducts;
     use SecuresInitialPrice;
@@ -424,6 +428,9 @@ class Show extends Screen
         return Purchasing::query();
     }
 
+    /**
+     * @param  Purchasing  $record
+     */
     protected function canDelete(Model $record): bool
     {
         return $record->status !== PurchasingStatus::approved && Gate::allows('delete', $record);

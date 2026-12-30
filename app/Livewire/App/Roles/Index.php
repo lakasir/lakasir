@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * @extends ListScreen<Role>
+ */
 class Index extends ListScreen
 {
     use SelectsRows;

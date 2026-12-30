@@ -125,6 +125,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
         return (bool) $this->companies()->wherePivot('is_owner', true)->exists();
     }
 
+    /** @return HasOne<Profile, $this> */
     public function profile(): HasOne
     {
         return $this->hasOne(Profile::class);

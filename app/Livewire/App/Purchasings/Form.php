@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\WithFileUploads;
 
+/**
+ * @extends FormScreen<Purchasing>
+ */
 class Form extends FormScreen
 {
     use WithFileUploads;

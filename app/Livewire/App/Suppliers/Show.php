@@ -14,6 +14,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Livewire\Attributes\Computed;
 
+/**
+ * @property-read Supplier $supplier
+ */
 class Show extends Screen
 {
     use ConfirmsDeletion;

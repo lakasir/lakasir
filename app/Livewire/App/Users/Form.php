@@ -15,6 +15,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
+/**
+ * @extends FormScreen<User>
+ */
 class Form extends FormScreen
 {
     use ConfirmsDeletion;

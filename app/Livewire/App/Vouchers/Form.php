@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 
+/**
+ * @extends FormScreen<Voucher>
+ */
 class Form extends FormScreen
 {
     use ConfirmsDeletion;

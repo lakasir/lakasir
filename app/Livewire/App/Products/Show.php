@@ -35,6 +35,8 @@ use Livewire\Attributes\Url;
  * (add barcode, print label, activate, non-stock, delete, restore, force
  * delete) and the relation managers as tabs: stock history, barcodes,
  * selling details and price units.
+ *
+ * @property-read Product $product
  */
 class Show extends Screen
 {
@@ -232,7 +234,7 @@ class Show extends Screen
     }
 
     /**
-     * StatsProduct: stock (with the low-stock note), sold, revenue, discount.
+     * Stock (with the low-stock note), sold, profit (sales after line discounts minus cost), discount.
      *
      * @return array<string, mixed>
      */

@@ -17,11 +17,13 @@ class Purchasing extends Model
 
     protected $guarded = ['id'];
 
+    /** @return HasMany<Stock, $this> */
     public function stocks(): HasMany
     {
         return $this->hasMany(Stock::class);
     }
 
+    /** @return BelongsTo<Supplier, $this> */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);

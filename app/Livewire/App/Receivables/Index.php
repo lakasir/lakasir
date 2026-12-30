@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 
+/**
+ * @extends ListScreen<Receivable>
+ */
 class Index extends ListScreen
 {
     protected string|array|null $permission = 'read receivable';

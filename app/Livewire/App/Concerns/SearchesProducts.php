@@ -7,7 +7,8 @@ use Livewire\Attributes\Renderless;
 
 /**
  * Server search behind <x-ui.product-picker>: name, SKU or an active barcode, 20 rows of
- * {value, label, description: "SKU · price", image}. Override productOptionPrice() to show another price.
+ * {value, label, description: "SKU · price", image}. Override productOptionPrice() to show another price
+ * and authorizeProductSearch() when only some users of the screen may search.
  */
 trait SearchesProducts
 {

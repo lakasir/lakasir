@@ -1,7 +1,7 @@
 {{--
   <x-ui.status-badge status="approved" />   <x-ui.status-badge :status="$paid ? 'paid' : 'unpaid'" />
-  One colour + icon + label per status (App\Livewire\App\Support\StatusBadge): pending, draft, reviewing, approved,
-  rejected, paid, paid_off, unpaid, active, inactive, expired, deleted, open, closed, non_stock. Unknown: gray.
+  One colour + icon + label per status (App\Livewire\App\Support\StatusBadge): pending, reviewing, approved,
+  paid, paid_off, partly_paid, unpaid, active, inactive, expired, deleted, open, closed, non_stock. Unknown: gray.
   icon: false hides the icon.
 --}}
 @props([

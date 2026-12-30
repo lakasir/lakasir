@@ -9,6 +9,9 @@ use App\Models\Tenants\Member;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 
+/**
+ * @extends FormScreen<Member>
+ */
 class Form extends FormScreen
 {
     protected ?string $feature = MemberFeature::class;

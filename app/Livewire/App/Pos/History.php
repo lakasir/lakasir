@@ -15,6 +15,10 @@ use Throwable;
 /**
  * POS sales history (POS v2 BrowsesHistory): paid sales of this shift, today or a chosen
  * day, newest first, searchable by code. Tap → app.pos.history.show (receipt + reprint).
+ *
+ * @extends ListScreen<Selling>
+ *
+ * @property-read ?CashDrawer $drawer
  */
 class History extends ListScreen
 {

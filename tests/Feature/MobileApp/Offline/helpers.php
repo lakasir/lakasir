@@ -55,7 +55,7 @@ function offlineLaneProduct(array $attributes = []): Product
 }
 
 /**
- * A line of the server cart from before the local-first cashier.
+ * A line of the cashier's /member cart (cart_items).
  */
 function offlineLaneCartItem(Product $product, float $qty): CartItem
 {

@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Cookie;
 /**
  * Which interface a person starts in: the mobile-first app at /app or the
  * desktop-first panel at /member. The choice is made on /onboard, carried in
- * the session and a cookie while signed out, then stored on the user at sign-in.
+ * the session and a cookie while signed out, and stored on the user only when
+ * they asked for it to be always remembered.
  */
 class InterfacePreference
 {
@@ -74,9 +75,9 @@ class InterfacePreference
      * The interface a person enters at sign-in. A choice made on /onboard in
      * this session wins, then the account's own saved preference, then the
      * device cookie of a new account, then the login page's own default.
-     * The result is written to the account and remembered on the device; the
-     * per-session choice is consumed so it never overrides the preference of
-     * the next person to sign in on the same device.
+     * The result is remembered on the device, but written to the account only
+     * for an "always" choice. The per-session choice is consumed so it never
+     * overrides the preference of the next person to sign in on the same device.
      */
     public static function consume(User $user, string $fallback): string
     {

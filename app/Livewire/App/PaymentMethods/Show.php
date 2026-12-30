@@ -18,9 +18,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 
+/**
+ * @property-read PaymentMethod $method
+ */
 class Show extends Screen
 {
+    /** @use ConfirmsDeletion<PaymentMethod> */
     use ConfirmsDeletion;
+
     use ListsRelatedSellings;
     use SecuresInitialPrice;
 
@@ -97,7 +102,7 @@ class Show extends Screen
         unset($this->purchasingRows);
     }
 
-    public function purchasingSubtitle(Purchasing $purchasing): string
+    protected function purchasingSubtitle(Purchasing $purchasing): string
     {
         return collect([
             '#'.$purchasing->number,
@@ -136,6 +141,9 @@ class Show extends Screen
         return PaymentMethod::query();
     }
 
+    /**
+     * @param  PaymentMethod  $record
+     */
     protected function performDelete(Model $record): void
     {
         if (! $record->canBeDeleted()) {
