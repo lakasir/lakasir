@@ -27,7 +27,7 @@
   </label>
   @if ($model)
     @error($model)
-      <p class="mt-1 text-xs text-pos-danger">{{ $message }}</p>
+      <p class="mt-1 text-xs text-pos-danger" role="alert">{{ $message }}</p>
     @enderror
   @endif
 </div>
