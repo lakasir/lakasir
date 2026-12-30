@@ -37,16 +37,23 @@ class Index extends ListScreen
 
     protected function applyFilters(Builder $query, array $filters): Builder
     {
-        $query = match ($filters['status'] ?? null) {
-            'paid' => $query->where('status', true),
-            'unpaid' => $query->where('status', false),
-            default => $query,
-        };
-
         return $query
+            ->when(array_key_exists((string) ($filters['status'] ?? ''), $this->statuses()), fn (Builder $q) => $q->withPaymentStatus($filters['status']))
             ->when($filters['member_id'] ?? null, fn (Builder $q, $memberId) => $q->where('member_id', $memberId))
             ->when($filters['due_from'] ?? null, fn (Builder $q, string $date) => $q->whereDate('due_date', '>=', $date))
             ->when($filters['due_until'] ?? null, fn (Builder $q, string $date) => $q->whereDate('due_date', '<=', $date));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function statuses(): array
+    {
+        return [
+            'unpaid' => __('Unpaid'),
+            'partly_paid' => __('Partly paid'),
+            'paid' => __('Paid off'),
+        ];
     }
 
     /**

@@ -98,15 +98,15 @@ class ProductStockHistory
             ->orderByDesc('stocks.id')
             ->limit($limit)
             ->get()
-            ->map(fn (Stock $stock) => $this->entry(self::PURCHASE, $stock->id, $stock->moved_at, [
+            ->map(fn (Stock $stock) => $this->entry(self::PURCHASE, $stock->id, $stock->getAttribute('moved_at'), [
                 'qty' => (float) $stock->init_stock,
-                'pending' => ! $stock->is_ready || $stock->purchasing_status !== PurchasingStatus::approved,
+                'pending' => ! $stock->is_ready || $stock->getAttribute('purchasing_status') !== PurchasingStatus::approved,
                 'stock' => $stock,
-                'reference' => $stock->purchasing_number,
+                'reference' => $stock->getAttribute('purchasing_number'),
                 'reference_id' => $stock->purchasing_id,
-                'status' => $stock->purchasing_status,
-                'supplier' => $stock->supplier_name,
-                'user' => $stock->user_name ?: $stock->user_email,
+                'status' => $stock->getAttribute('purchasing_status'),
+                'supplier' => $stock->getAttribute('supplier_name'),
+                'user' => $stock->getAttribute('user_name') ?: $stock->getAttribute('user_email'),
             ]));
     }
 
@@ -129,12 +129,12 @@ class ProductStockHistory
             ->orderByDesc('stock_opname_items.id')
             ->limit($limit)
             ->get()
-            ->map(fn (StockOpnameItem $item) => $this->entry(self::OPNAME, $item->id, $item->moved_at, [
+            ->map(fn (StockOpnameItem $item) => $this->entry(self::OPNAME, $item->id, $item->getAttribute('moved_at'), [
                 'qty' => -1 * (float) $item->missing_stock,
-                'reference' => $item->opname_number,
+                'reference' => $item->getAttribute('opname_number'),
                 'reference_id' => $item->stock_opname_id,
                 'status' => StockOpnameStatus::approved,
-                'user' => $item->user_name ?: ($item->pic ?: $item->user_email),
+                'user' => $item->getAttribute('user_name') ?: ($item->getAttribute('pic') ?: $item->getAttribute('user_email')),
                 'current_stock' => (float) $item->current_stock,
                 'actual_stock' => (float) $item->actual_stock,
             ]));

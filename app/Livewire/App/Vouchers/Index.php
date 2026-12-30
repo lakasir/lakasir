@@ -5,6 +5,7 @@ namespace App\Livewire\App\Vouchers;
 use App\Features\Voucher as VoucherFeature;
 use App\Livewire\App\Concerns\SelectsRows;
 use App\Livewire\App\ListScreen;
+use App\Livewire\App\Support\LocalDay;
 use App\Models\Tenants\Voucher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -37,19 +38,20 @@ class Index extends ListScreen
 
     protected function applyFilters(Builder $query, array $filters): Builder
     {
+        $today = LocalDay::today();
         $active = static::yesNo($filters['active'] ?? null);
         $expired = static::yesNo($filters['expired'] ?? null);
 
         return $query
-            ->when(($filters['status'] ?? null) === 'active', fn (Builder $q) => $q->whereDate('expired', '>=', today()))
-            ->when(($filters['status'] ?? null) === 'expired', fn (Builder $q) => $q->whereDate('expired', '<', today()))
+            ->when(($filters['status'] ?? null) === 'active', fn (Builder $q) => $q->whereDate('expired', '>=', $today))
+            ->when(($filters['status'] ?? null) === 'expired', fn (Builder $q) => $q->whereDate('expired', '<', $today))
             ->when($filters['type'] ?? null, fn (Builder $q, string $type) => $q->where('type', $type))
-            ->when($active === true, fn (Builder $q) => $q->whereDate('start_date', '<=', now())->whereDate('expired', '>=', now()))
+            ->when($active === true, fn (Builder $q) => $q->whereDate('start_date', '<=', $today)->whereDate('expired', '>=', $today))
             ->when($active === false, fn (Builder $q) => $q->where(fn (Builder $q) => $q
-                ->whereDate('start_date', '>', now())
-                ->orWhereDate('expired', '<', now())))
-            ->when($expired === true, fn (Builder $q) => $q->whereDate('expired', '<', now()))
-            ->when($expired === false, fn (Builder $q) => $q->whereDate('expired', '>=', now()))
+                ->whereDate('start_date', '>', $today)
+                ->orWhereDate('expired', '<', $today)))
+            ->when($expired === true, fn (Builder $q) => $q->whereDate('expired', '<', $today))
+            ->when($expired === false, fn (Builder $q) => $q->whereDate('expired', '>=', $today))
             ->when($filters['period_from'] ?? null, fn (Builder $q, string $date) => $q->whereDate('start_date', '>=', $date))
             ->when($filters['period_until'] ?? null, fn (Builder $q, string $date) => $q->whereDate('expired', '<=', $date));
     }
@@ -93,7 +95,7 @@ class Index extends ListScreen
 
     public function isExpired(Voucher $voucher): bool
     {
-        return now()->gt($voucher->expired);
+        return $voucher->isExpiredOn(LocalDay::today());
     }
 
     public function period(Voucher $voucher): string

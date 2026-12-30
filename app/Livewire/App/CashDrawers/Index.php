@@ -3,6 +3,8 @@
 namespace App\Livewire\App\CashDrawers;
 
 use App\Livewire\App\ListScreen;
+use App\Livewire\App\Support\LocalDay;
+use App\Models\Company;
 use App\Models\Tenants\CashDrawer;
 use App\Models\Tenants\User;
 use App\Services\Tenants\CashDrawerService;
@@ -19,6 +21,8 @@ use Livewire\Attributes\Computed;
 class Index extends ListScreen
 {
     protected string|array|null $permission = 'read selling';
+
+    protected bool $deletes = false;
 
     protected function query(): Builder
     {
@@ -39,8 +43,8 @@ class Index extends ListScreen
             ->when($filters['opened_by'] ?? null, fn (Builder $q, $userId) => $q->where('opened_by', $userId))
             ->when($open === true, fn (Builder $q) => $q->whereNull('closed_by'))
             ->when($open === false, fn (Builder $q) => $q->whereNotNull('closed_by'))
-            ->when($filters['from'] ?? null, fn (Builder $q, string $date) => $q->whereDate('created_at', '>=', $date))
-            ->when($filters['until'] ?? null, fn (Builder $q, string $date) => $q->whereDate('created_at', '<=', $date));
+            ->when($filters['from'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '>=', LocalDay::start($date)))
+            ->when($filters['until'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '<', LocalDay::end($date)));
     }
 
     /**
@@ -61,6 +65,8 @@ class Index extends ListScreen
     public function users(): array
     {
         return User::query()
+            ->whereHas('companies', fn (Builder $query) => $query->whereKey(Company::currentId()))
+            ->orWhereIn('id', CashDrawer::query()->select('opened_by'))
             ->get([
                 'id',
                 'name',

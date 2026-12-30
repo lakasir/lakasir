@@ -17,14 +17,7 @@
 
     <x-ui.tabs wire:model.live="filters.status" :options="['' => __('All')] + $this->statuses()" />
 
-    @if (filled($filters['start_date'] ?? null) && filled($filters['end_date'] ?? null))
-      <x-ui.chip-group>
-        <x-ui.chip active removable wire:click="$set('filters.start_date', null)">
-          {{ \Illuminate\Support\Carbon::parse($filters['start_date'])->toFormattedDateString() }} s/d
-          {{ \Illuminate\Support\Carbon::parse($filters['end_date'])->toFormattedDateString() }}
-        </x-ui.chip>
-      </x-ui.chip-group>
-    @endif
+    <x-ui.filter-chips :chips="$this->filterChips()" />
   </x-ui.page>
 
   <div wire:loading.delay wire:target="search,filters,applyFilterDraft"><x-ui.skeleton variant="list" :count="4" /></div>
@@ -45,7 +38,7 @@
                 $stockOpname->date ? \Illuminate\Support\Carbon::parse($stockOpname->date)->translatedFormat('d M Y') : null,
                 __('Item amounts') . ': ' . $stockOpname->stock_opname_items_count,
                 $stockOpname->approved_at
-                    ? __('Approved') . ' ' . \Illuminate\Support\Carbon::parse($stockOpname->approved_at)->setTimezone($this->timezone())->translatedFormat('d M Y H:i')
+                    ? __('Approved') . ' ' . \Illuminate\Support\Carbon::parse($stockOpname->approved_at)->setTimezone(\App\Livewire\App\Support\LocalDay::timezone())->translatedFormat('d M Y H:i')
                     : null,
             ])->filter()->implode(' · ')"
             :href="route('app.stock-opnames.show', ['record' => $stockOpname->id])" icon="heroicon-o-circle-stack"

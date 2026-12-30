@@ -14,4 +14,12 @@ class Voucher extends Model
     use BelongsToCompany, HasFactory;
 
     protected $guarded = ['id'];
+
+    /**
+     * The expiry is a plain date and the voucher still counts on that day.
+     */
+    public function isExpiredOn(string $date): bool
+    {
+        return substr((string) $this->expired, 0, 10) < $date;
+    }
 }

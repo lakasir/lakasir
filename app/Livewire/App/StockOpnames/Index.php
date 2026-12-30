@@ -5,10 +5,8 @@ namespace App\Livewire\App\StockOpnames;
 use App\Constants\StockOpnameStatus;
 use App\Features\StockOpname as StockOpnameFeature;
 use App\Livewire\App\ListScreen;
-use App\Models\Tenants\Profile;
 use App\Models\Tenants\StockOpname;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 use Livewire\Attributes\Computed;
 
 /**
@@ -22,6 +20,8 @@ class Index extends ListScreen
     protected string|array|null $permission = 'read stock opname';
 
     protected ?string $feature = StockOpnameFeature::class;
+
+    protected bool $deletes = false;
 
     /**
      * @return array<string, int>
@@ -48,11 +48,6 @@ class Index extends ListScreen
         ];
     }
 
-    public function timezone(): string
-    {
-        return Profile::get()->timezone ?: config('app.timezone');
-    }
-
     protected function query(): Builder
     {
         return StockOpname::query()->withCount('stockOpnameItems')->latest()->latest('id');
@@ -65,15 +60,24 @@ class Index extends ListScreen
 
     protected function applyFilters(Builder $query, array $filters): Builder
     {
-        $start = $filters['start_date'] ?? null;
-        $end = $filters['end_date'] ?? null;
-
         return $query
             ->when(filled($filters['status'] ?? null), fn (Builder $query) => $query->where('status', $filters['status']))
-            ->when(filled($start) && filled($end), fn (Builder $query) => $query->whereBetween('date', [
-                Carbon::parse($start, $this->timezone())->setTimezone('UTC'),
-                Carbon::parse($end, $this->timezone())->addDay()->setTimezone('UTC'),
-            ]));
+            ->when($filters['start_date'] ?? null, fn (Builder $query, string $date) => $query->whereDate('date', '>=', $date))
+            ->when($filters['end_date'] ?? null, fn (Builder $query, string $date) => $query->whereDate('date', '<=', $date));
+    }
+
+    public function filterChips(): array
+    {
+        return array_filter([
+            'start_date' => $this->dateChip(__('From'), $this->filters['start_date'] ?? null),
+            'end_date' => $this->dateChip(__('Until'), $this->filters['end_date'] ?? null),
+        ]);
+    }
+
+    public function resetFilters(): void
+    {
+        $this->filters = array_filter(['status' => $this->filters['status'] ?? null]);
+        $this->filtersChanged();
     }
 
     public function render()

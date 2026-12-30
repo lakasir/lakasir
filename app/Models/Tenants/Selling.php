@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @mixin IdeHelperSelling
@@ -107,5 +108,32 @@ class Selling extends Model
     public function table(): BelongsTo
     {
         return $this->belongsTo(Table::class);
+    }
+
+    /** @return HasOne<Receivable, $this> */
+    public function receivable(): HasOne
+    {
+        return $this->hasOne(Receivable::class);
+    }
+
+    /**
+     * paid, partly_paid or unpaid. A credit sale is recorded as is_paid like any other sale: its debt tells.
+     */
+    public function paymentStatus(): string
+    {
+        return $this->receivable?->paymentStatus() ?? ($this->is_paid ? 'paid' : 'unpaid');
+    }
+
+    /**
+     * @param  Builder<self>  $builder
+     * @return Builder<self>
+     */
+    public function scopeWithPaymentStatus(Builder $builder, string $status): Builder
+    {
+        return $builder->where(fn (Builder $query) => $query
+            ->whereHas('receivable', fn (Builder $receivable) => $receivable->withPaymentStatus($status))
+            ->when($status !== 'partly_paid', fn (Builder $query) => $query->orWhere(fn (Builder $query) => $query
+                ->whereDoesntHave('receivable')
+                ->where('is_paid', $status === 'paid'))));
     }
 }

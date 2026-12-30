@@ -21,11 +21,7 @@
     </x-ui.search-bar>
 
     <x-ui.tabs wire:model.live="filters.status"
-      :options="[
-          '' => __('All'),
-          'unpaid' => __('Unpaid'),
-          'paid' => __('Paid off'),
-      ]" />
+      :options="['' => __('All')] + $this->statuses()" />
 
     <x-ui.filter-chips :chips="$this->filterChips()" />
   </x-ui.page>
@@ -49,7 +45,7 @@
             :meta="price_format((float) $receivable->rest_receivable)"
             :href="route('app.receivables.show', ['record' => $receivable->id])" avatar>
             <x-slot:trailing>
-              <x-ui.badge :color="$receivable->status ? 'success' : 'danger'">{{ $receivable->status ? __('Paid off') : __('Unpaid') }}</x-ui.badge>
+              <x-ui.status-badge :status="$receivable->paymentStatus() === 'paid' ? 'paid_off' : $receivable->paymentStatus()" :icon="false" />
             </x-slot:trailing>
             <span class="mt-0.5 block truncate text-xs text-pos-muted">
               {{ __('Total') }} {{ price_format((float) $receivable->total_receivable) }}@if ($receivable->last_billing_date) · {{ __('Last billing date') }} {{ $presenter::date($receivable->last_billing_date) }}@endif
@@ -63,7 +59,7 @@
 
   <x-ui.filter-sheet name="receivable-filters">
     <x-ui.select wire:model="filterDraft.status" :label="__('Status')"
-      :options="['unpaid' => __('Unpaid'), 'paid' => __('Paid off')]" :placeholder="__('All')" />
+      :options="$this->statuses()" :placeholder="__('All')" />
     <x-ui.select wire:model="filterDraft.member_id" :label="__('Member')" :options="$this->members" :placeholder="__('All')"
       data-test="receivable-filter-member" />
     <x-ui.date-input wire:model="filterDraft.due_from" :label="__('Due from')" />
