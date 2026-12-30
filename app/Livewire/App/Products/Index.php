@@ -100,9 +100,7 @@ class Index extends ListScreen
 
         return $query
             ->when($expired === true, fn (Builder $query) => $query->nearestExpiredProduct())
-            ->when($expired === false, fn (Builder $query) => $query->whereDoesntHave('stocks', fn (Builder $stocks) => $stocks
-                ->whereNotNull('expired')
-                ->whereDate('expired', '<=', now()->addDays(20))))
+            ->when($expired === false, fn (Builder $query) => $query->whereNot(fn (Builder $query) => $query->nearestExpiredProduct()))
             ->when(filled($category), fn (Builder $query) => $query->where('category_id', $category))
             ->when($nonStock !== null, fn (Builder $query) => $query->where('is_non_stock', $nonStock))
             ->when($status !== '' && $status !== null, fn (Builder $query) => $query->where('show', (bool) $status))

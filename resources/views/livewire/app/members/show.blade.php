@@ -34,7 +34,7 @@
                 :subtitle="$this->sellingSubtitle($selling)"
                 :meta="price_format((float) $selling->grand_total_price)" :href="$this->sellingUrl($selling->id)">
                 <x-slot:trailing>
-                  <x-ui.status-badge :status="\App\Livewire\App\Support\StatusBadge::paid((bool) $selling->is_paid)" :icon="false" />
+                  <x-ui.status-badge :status="$selling->paymentStatus()" :icon="false" />
                 </x-slot:trailing>
               </x-ui.list-item>
             @endforeach

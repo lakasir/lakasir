@@ -45,7 +45,8 @@
           :trend="$stats['stock_note'] ? 'flat' : null" />
       @endif
       <x-ui.stat :label="__('Sold')" :value="(float) $stats['sold']" />
-      <x-ui.stat :label="__('Revenue')" :value="\Illuminate\Support\Number::abbreviate($stats['revenue'])" />
+      <x-ui.stat :label="__('Profit')" :value="$locked ? $this->initialPriceText(null) : \Illuminate\Support\Number::abbreviate($stats['profit'])"
+        data-test="product-profit" />
       <x-ui.stat :label="__('Discount')" :value="\Illuminate\Support\Number::abbreviate($stats['discount'])" />
     </div>
 
@@ -164,7 +165,7 @@
   <x-ui.sheet name="product-stock" :title="filled($stockForm['id'] ?? null) ? __('Edit stock') : __('Add stock')">
     <form wire:submit="saveStock" id="product-stock-form" class="space-y-4">
       <x-ui.select wire:model="stockForm.type" :label="__('Type')" required
-        :options="collect(\App\Constants\StockType::all()->keys())->mapWithKeys(fn ($type) => [$type => __(ucfirst($type))])->all()" />
+        :options="$this->stockTypes()" />
       <x-ui.input wire:model="stockForm.stock" type="number" inputmode="decimal" step="any" :label="__('Stock')" />
       @if ($this->enabled(\App\Features\ProductExpired::class))
         <x-ui.date-input wire:model="stockForm.expired" :label="__('Expired')" />

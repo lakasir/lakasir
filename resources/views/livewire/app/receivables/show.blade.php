@@ -8,7 +8,7 @@
 
   <x-ui.page>
     <x-ui.status-row>
-      <x-ui.status-badge :status="$receivable->status ? 'paid_off' : 'unpaid'" data-test="receivable-status" />
+      <x-ui.status-badge :status="$receivable->paymentStatus() === 'paid' ? 'paid_off' : $receivable->paymentStatus()" data-test="receivable-status" />
     </x-ui.status-row>
 
     <x-ui.card :padding="false">

@@ -9,7 +9,7 @@
     @if ($withDiscount ?? false)
       <x-ui.stat :label="__('Total discount')" :value="price_format($summary['discount'])" data-test="{{ $test }}-discount" />
     @else
-      <x-ui.stat :label="__('Total amount')" :value="price_format($summary['total'])" data-test="{{ $test }}-total" />
+      <x-ui.stat :label="__('Total amount (with tax)')" :value="price_format($summary['total'])" data-test="{{ $test }}-total" />
     @endif
   </div>
   <x-ui.search-bar wire:model.live.debounce.400ms="sellingSearch" :placeholder="__('Search code')" />
@@ -22,7 +22,7 @@
           :title="$selling->code" :subtitle="$this->sellingSubtitle($selling, $withDiscount ?? false)"
           :meta="price_format((float) $selling->grand_total_price)" :href="$this->sellingUrl($selling->id)">
           <x-slot:trailing>
-            <x-ui.status-badge :status="\App\Livewire\App\Support\StatusBadge::paid((bool) $selling->is_paid)" :icon="false" />
+            <x-ui.status-badge :status="$selling->paymentStatus()" :icon="false" />
           </x-slot:trailing>
         </x-ui.list-item>
       @endforeach

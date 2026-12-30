@@ -71,6 +71,8 @@
     "Sales count": "Jumlah penjualan",
     "Total discount": "Total diskon",
     "Total amount": "Total nominal",
+    "Total amount (with tax)": "Total nominal (dengan pajak)",
+    "Gross (with tax)": "Bruto (dengan pajak)",
     "Purchases count": "Jumlah pembelian",
     "Sales using this voucher": "Penjualan dengan voucher ini",
     "Sales with this payment method": "Penjualan dengan metode pembayaran ini",

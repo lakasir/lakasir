@@ -26,7 +26,7 @@
         </x-ui.card>
       @endforeach
 
-      @if ($this->isEditing() && $this->allows('delete role'))
+      @if ($this->isEditing() && \Illuminate\Support\Facades\Gate::allows('delete', $this->record))
         <x-ui.danger-zone data-test="role-delete"
           wire:click="confirmDelete({{ $recordId }}, {{ \Illuminate\Support\Js::from($form['name'] ?? '') }})" />
       @endif

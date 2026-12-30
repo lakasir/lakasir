@@ -52,3 +52,4 @@ modules-*-backup-*.json
 .env.testing
 .memory/
 .playwright-mcp/
+.openclaw/

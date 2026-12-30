@@ -15,15 +15,18 @@ use Illuminate\Http\Request;
  */
 class SyncController extends Controller
 {
+    use GuardsTill;
+
     public function __invoke(Request $request, OfflineSync $sync): JsonResponse
     {
-        abort_unless(OfflineSnapshot::allowed(), 403);
+        $this->guardTill($request, OfflineSnapshot::allowed());
 
         $data = $request->validate([
             'client_reference' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
             'input' => ['required', 'array'],
             'input.products' => ['required', 'array', 'min:1'],
             'sold_at' => ['nullable', 'string', 'max:40'],
+            'sent_at' => ['nullable', 'string', 'max:40'],
             'shift_id' => ['nullable', 'integer'],
             'server_cart_ids' => ['nullable', 'array'],
             'server_cart_ids.*' => ['integer'],
@@ -33,6 +36,7 @@ class SyncController extends Controller
             $data['client_reference'],
             (array) $request->input('input'),
             $data['sold_at'] ?? null,
+            $data['sent_at'] ?? null,
             isset($data['shift_id']) ? (int) $data['shift_id'] : null,
             array_map('intval', $data['server_cart_ids'] ?? []),
         );

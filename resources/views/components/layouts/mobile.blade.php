@@ -86,7 +86,8 @@
                     const s = this.store;
                     if (!s) return '';
                     if (!s.online) return s.t('Offline') + (s.unsent > 0 ? ' · ' + s.unsent : '');
-                    return s.unsent > 0 ? s.t(':count unsent', { count: s.unsent }) : '';
+                    if (s.unsent > 0) return s.t(':count unsent', { count: s.unsent });
+                    return s.reviews.length > 0 ? s.t(':count to check', { count: s.reviews.length }) : '';
                 },
             }"
             :title="store?.syncing ? store.t('Sending…') : text"

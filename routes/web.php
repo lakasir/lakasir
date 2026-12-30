@@ -2,8 +2,6 @@
 
 use App\Livewire\Onboard;
 use Illuminate\Support\Facades\Route;
-use Livewire\Volt\Volt;
-
 
 Route::get('/onboard', Onboard::class)->name('onboard');
 

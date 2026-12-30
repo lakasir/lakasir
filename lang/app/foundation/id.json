@@ -31,7 +31,7 @@
     "You are offline. Changes will not be saved until the connection is back.": "Anda sedang offline. Perubahan tidak tersimpan sampai koneksi kembali.",
     "Sign out": "Keluar",
     "New sale": "Penjualan baru",
-    "Today total revenue": "Total pendapatan hari ini",
+    "Today total revenue": "Total pendapatan hari ini (tanpa pajak)",
     "Sales today": "Penjualan hari ini",
     "Discount today": "Diskon hari ini",
     "Yesterday": "Kemarin",
@@ -76,8 +76,6 @@
     "System": "Sistem",
     "Light": "Terang",
     "Dark": "Gelap",
-    "Draft": "Draf",
-    "Rejected": "Ditolak",
     "No payments yet": "Belum ada pembayaran",
     "Scan a product barcode or add an item.": "Pindai barcode produk atau tambah item.",
     "A phone-sized till for the counter and the floor.": "Kasir seukuran ponsel untuk meja kasir dan area toko.",
@@ -89,6 +87,6 @@
     "Mobile first": "Mobile dulu",
     "Pick where you want to start. You can change it any time before signing in.": "Pilih tempat Anda ingin mulai. Anda bisa menggantinya kapan saja sebelum masuk.",
     "The full back office: products, reports, settings.": "Back office lengkap: produk, laporan, pengaturan.",
-    "Your choice is remembered on this device and saved to your account.": "Pilihan Anda diingat di perangkat ini dan disimpan ke akun Anda.",
+    "Your choice is remembered on this device. Tick “Remember my preferences” to save it to your account.": "Pilihan Anda diingat di perangkat ini. Centang “Ingat preferensi saya” untuk menyimpannya ke akun Anda.",
     "Remember my preferences": "Ingat preferensi saya"
 }

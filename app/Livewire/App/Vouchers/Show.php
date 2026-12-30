@@ -6,6 +6,7 @@ use App\Features\Voucher as VoucherFeature;
 use App\Livewire\App\Concerns\ConfirmsDeletion;
 use App\Livewire\App\Concerns\ListsRelatedSellings;
 use App\Livewire\App\Screen;
+use App\Livewire\App\Support\LocalDay;
 use App\Models\Tenants\Selling;
 use App\Models\Tenants\Voucher;
 use Illuminate\Database\Eloquent\Builder;
@@ -68,7 +69,7 @@ class Show extends Screen
 
     public function isExpired(): bool
     {
-        return now()->gt($this->voucher->expired);
+        return $this->voucher->isExpiredOn(LocalDay::today());
     }
 
     protected function deletableQuery(): Builder

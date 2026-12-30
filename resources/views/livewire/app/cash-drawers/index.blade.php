@@ -1,5 +1,5 @@
 @php
-  $timezone = \App\Models\Tenants\Profile::get()->timezone ?? config('app.timezone');
+  $timezone = \App\Livewire\App\Support\LocalDay::timezone();
   $users = $this->users;
   $summaries = $this->summaries;
 @endphp

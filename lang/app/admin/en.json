@@ -71,6 +71,8 @@
     "Sales count": "Sales count",
     "Total discount": "Total discount",
     "Total amount": "Total amount",
+    "Total amount (with tax)": "Total amount (with tax)",
+    "Gross (with tax)": "Gross (with tax)",
     "Purchases count": "Purchases count",
     "Sales using this voucher": "Sales using this voucher",
     "Sales with this payment method": "Sales with this payment method",

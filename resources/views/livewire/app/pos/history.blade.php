@@ -42,7 +42,11 @@
                 $selling->member?->name,
             ])->filter()->join(' · ')"
             :meta="price_format((float) $selling->grand_total_price)" icon="heroicon-o-receipt-percent"
-            :href="route('app.pos.history.show', ['record' => $selling->id])" />
+            :href="route('app.pos.history.show', ['record' => $selling->id])">
+            <x-slot:trailing>
+              <x-ui.status-badge :status="$selling->paymentStatus()" :icon="false" />
+            </x-slot:trailing>
+          </x-ui.list-item>
         @endforeach
       </x-ui.list>
       <x-ui.infinite-scroll :has-more="$this->hasMore" />

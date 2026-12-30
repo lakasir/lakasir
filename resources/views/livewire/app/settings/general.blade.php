@@ -12,6 +12,8 @@
           <x-ui.input wire:model="about.other_business_type" :label="__('Other')" required />
         @endif
         <x-ui.textarea wire:model="about.shop_location" :label="__('Shop location')" rows="3" required />
+        <x-ui.select wire:model="about.timezone" :label="__('Timezone')" :options="$this->timezones()" :placeholder="__('Choose')"
+          :hint="__('Decides the day of a sale, report and voucher for everyone in this shop.')" required />
         <x-ui.image-picker wire:model="aboutPhoto" :label="__('Photo')" :current="$this->aboutPhotoUrl()" />
         @if ($this->aboutPhotoUrl() && ! $aboutPhoto)
           <x-ui.toggle wire:model.live="removeAboutPhoto" :label="__('Remove photo')" />

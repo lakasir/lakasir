@@ -54,7 +54,7 @@ test('a voucher is checked against the local cart: refused with its reason, or i
         ]);
 });
 
-test('a friend price needs the permission, a reason and stays between the cost and the normal total', function () {
+test('a friend price needs the permission, a reason and stays below the normal total', function () {
     posLaneActingAs();
     $product = posLaneProduct();
     $page = Livewire::test(Cart::class);
@@ -62,7 +62,6 @@ test('a friend price needs the permission, a reason and stays between the cost a
 
     expect($page->instance()->checkCustomTotal(30000, '', $input)['errors'])->toHaveKey('friend_reason')
         ->and($page->instance()->checkCustomTotal(50000, 'teman', $input)['errors'])->toHaveKey('custom_total')
-        ->and($page->instance()->checkCustomTotal(15000, 'teman', $input)['errors'])->toHaveKey('custom_total')
         ->and($page->instance()->checkCustomTotal('30000', 'teman', $input))->toMatchArray([
             'errors' => [],
             'friend' => ['total' => 30000.0, 'reason' => 'teman'],

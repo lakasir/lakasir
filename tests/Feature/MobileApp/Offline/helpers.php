@@ -7,6 +7,7 @@ use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
+use App\Services\MobileApp\Offline\OfflineSnapshot;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Pennant\Feature;
@@ -86,6 +87,7 @@ function offlineLaneSale(Product $product, PaymentMethod $method, array $input =
 {
     return array_merge([
         'client_reference' => 'c0ffee00-0000-4000-8000-000000000001',
+        'scope' => OfflineSnapshot::scope(),
         'sold_at' => now()->subMinutes(30)->toIso8601String(),
         'shift_id' => null,
         'server_cart_ids' => [],

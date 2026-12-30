@@ -2,7 +2,7 @@
 
 namespace App\Livewire\App\Concerns;
 
-use App\Models\Tenants\Profile;
+use App\Livewire\App\Support\LocalDay;
 use App\Models\Tenants\Selling;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -47,6 +47,7 @@ trait ListsRelatedSellings
                 'user',
                 'member',
                 'paymentMethod',
+                'receivable',
             ])
             ->when($term !== '', fn (Builder $query) => $query->where('code', 'like', "%{$term}%"))
             ->orderByDesc('date')
@@ -102,9 +103,9 @@ trait ListsRelatedSellings
         return Route::has('app.sellings.show') ? route('app.sellings.show', ['record' => $id]) : null;
     }
 
-    public function sellingSubtitle(Selling $selling, bool $withDiscount = false): string
+    protected function sellingSubtitle(Selling $selling, bool $withDiscount = false): string
     {
-        $date = $selling->date ? Carbon::parse($selling->date)->timezone(Profile::get()->timezone ?: config('app.timezone'))->translatedFormat('d M Y H:i') : null;
+        $date = $selling->date ? Carbon::parse($selling->date)->timezone(LocalDay::timezone())->translatedFormat('d M Y H:i') : null;
         $discount = $withDiscount && (float) $selling->discount_price > 0 ? __('Discount').' '.price_format((float) $selling->discount_price) : null;
 
         return collect([

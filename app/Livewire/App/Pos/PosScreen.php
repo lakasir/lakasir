@@ -12,6 +12,7 @@ use App\Features\Voucher as VoucherFeature;
 use App\Livewire\App\Pos\Concerns\ServesLocalCart;
 use App\Livewire\App\Screen;
 use App\Livewire\App\Support\Access;
+use App\Livewire\App\Support\LocalDay;
 use App\Services\MobileApp\Pos\PosCart;
 use App\Services\MobileApp\Pos\PosShift;
 use Livewire\Attributes\Computed;
@@ -114,7 +115,7 @@ abstract class PosScreen extends Screen
                 'receipt' => route('app.pos.history.show', ['record' => '__ID__']),
             ],
             'successShell' => Success::SHELL,
-            'dueDate' => now()->addDays(14)->toDateString(),
+            'dueDate' => now(LocalDay::timezone())->addDays(14)->toDateString(),
             'sale' => $sale,
         ];
     }

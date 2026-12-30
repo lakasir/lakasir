@@ -53,8 +53,9 @@ test('the overview stats follow the widget permissions', function () {
     get('/app')
         ->assertOk()
         ->assertDontSee(__('Today total revenue'))
+        ->assertDontSee('data-test="stat-unpaid"', false)
         ->assertDontSee(__('Sales today'))
-        ->assertSee(__('Todays best selling product'));
+        ->assertDontSee(__('Todays best selling product'));
 });
 
 test('a user with only the sales overview sees the sales stats but not the revenue', function () {
@@ -63,5 +64,6 @@ test('a user with only the sales overview sees the sales stats but not the reven
     get('/app')
         ->assertOk()
         ->assertSee(__('Sales today'))
+        ->assertSee(__('Todays best selling product'))
         ->assertDontSee(__('Today total revenue'));
 });

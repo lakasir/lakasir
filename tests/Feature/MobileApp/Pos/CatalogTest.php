@@ -80,5 +80,5 @@ test('the payment options carry the urls and a due date for credit', function ()
 
     expect($options['urls']['success'])->toBe(route('app.pos.success', ['record' => '__REF__']))
         ->and($options['urls']['cart'])->toBe(route('app.pos.cart'))
-        ->and($options['dueDate'])->toBe(now()->addDays(14)->toDateString());
+        ->and($options['dueDate'])->toBe(now('Asia/Jakarta')->addDays(14)->toDateString());
 });

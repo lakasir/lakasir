@@ -22,7 +22,7 @@ class Index extends ListScreen
     protected function query(): Builder
     {
         return Category::query()
-            ->withCount(['paidSellingDetails as sold_count'])
+            ->withSum('paidSellingDetails as sold_count', 'qty')
             ->latest()
             ->latest('id');
     }

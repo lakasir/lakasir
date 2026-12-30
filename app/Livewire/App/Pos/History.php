@@ -26,6 +26,8 @@ class History extends ListScreen
 
     protected ?string $feature = PosV2::class;
 
+    protected bool $deletes = false;
+
     public function mount(): void
     {
         $this->filters = array_merge([
@@ -69,6 +71,7 @@ class History extends ListScreen
             ->with([
                 'paymentMethod:id,name',
                 'member:id,name',
+                'receivable',
             ])
             ->orderByDesc('date')
             ->orderByDesc('id');
@@ -98,8 +101,7 @@ class History extends ListScreen
             }
         }
 
-        return $query->where('date', '>=', $day->copy()->utc()->format('Y-m-d H:i:s'))
-            ->where('date', '<', $day->copy()->addDay()->utc()->format('Y-m-d H:i:s'));
+        return $query->soldBetween($day, $day->copy()->addDay());
     }
 
     public function render()

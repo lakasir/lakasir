@@ -2,7 +2,6 @@
 
 namespace App\Livewire\App\Shift;
 
-use App\Features\PosV2;
 use App\Livewire\App\Pos\Concerns\PrintsReceipts;
 use App\Livewire\App\Pos\PosScreen;
 use App\Models\Tenants\CashDrawer;
@@ -18,8 +17,6 @@ class Report extends PosScreen
     use PrintsReceipts;
 
     protected string|array|null $permission = 'close cash drawer';
-
-    protected ?string $feature = PosV2::class;
 
     public ?int $recordId = null;
 

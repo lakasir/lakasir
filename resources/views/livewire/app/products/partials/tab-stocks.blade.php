@@ -95,7 +95,7 @@
               <span>{{ __('Expired') }} {{ \Illuminate\Support\Carbon::parse($stock->expired)->translatedFormat('d M Y') }}</span>
             @endif
             @if ($stock)
-              <span class="pos-num">{{ price_format((float) $stock->selling_price) }}</span>
+              <span class="pos-num">{{ price_format((float) $stock->currentSellingPrice()) }}</span>
               @unless ($locked)
                 <span class="pos-num">{{ __('Initial price') }}: {{ price_format((float) $stock->initial_price) }}</span>
               @endunless

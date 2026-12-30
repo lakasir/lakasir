@@ -2,8 +2,8 @@
 
 namespace App\Services\MobileApp\Pos;
 
+use App\Livewire\App\Support\LocalDay;
 use App\Models\Tenants\CashDrawer;
-use App\Models\Tenants\Profile;
 use App\Models\Tenants\Setting;
 use App\Services\Tenants\CashDrawerService;
 use Carbon\CarbonInterface;
@@ -158,6 +158,6 @@ class PosShift
 
     public function timezone(): string
     {
-        return Profile::get()->timezone ?: (string) config('app.timezone', 'UTC');
+        return LocalDay::timezone();
     }
 }

@@ -91,7 +91,10 @@ test('the owner sees the overview stats', function () {
 
 test('the total revenue card follows its feature flag', function () {
     actingAs(User::firstOrFail());
-    salesLaneSelling(['total_price' => 75000]);
+    salesLaneSelling([
+        'total_price' => 82500,
+        'tax_price' => 7500,
+    ]);
 
     Feature::deactivate(TotalRevenueInSellingTable::class);
     get(route('app.sellings.index'))->assertDontSee('data-test="sellings-total-revenue"', false);

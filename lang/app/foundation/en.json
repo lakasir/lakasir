@@ -31,7 +31,7 @@
     "You are offline. Changes will not be saved until the connection is back.": "You are offline. Changes will not be saved until the connection is back.",
     "Sign out": "Sign out",
     "New sale": "New sale",
-    "Today total revenue": "Today total revenue",
+    "Today total revenue": "Today total revenue (without tax)",
     "Sales today": "Sales today",
     "Discount today": "Discount today",
     "Yesterday": "Yesterday",
@@ -76,8 +76,6 @@
     "System": "System",
     "Light": "Light",
     "Dark": "Dark",
-    "Draft": "Draft",
-    "Rejected": "Rejected",
     "No payments yet": "No payments yet",
     "Scan a product barcode or add an item.": "Scan a product barcode or add an item.",
     "A phone-sized till for the counter and the floor.": "A phone-sized till for the counter and the floor.",
@@ -89,6 +87,6 @@
     "Mobile first": "Mobile first",
     "Pick where you want to start. You can change it any time before signing in.": "Pick where you want to start. You can change it any time before signing in.",
     "The full back office: products, reports, settings.": "The full back office: products, reports, settings.",
-    "Your choice is remembered on this device and saved to your account.": "Your choice is remembered on this device and saved to your account.",
+    "Your choice is remembered on this device. Tick “Remember my preferences” to save it to your account.": "Your choice is remembered on this device. Tick “Remember my preferences” to save it to your account.",
     "Remember my preferences": "Remember my preferences"
 }

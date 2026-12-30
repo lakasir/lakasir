@@ -5,6 +5,7 @@ namespace App\Livewire\App\StockOpnames;
 use App\Constants\StockOpnameStatus;
 use App\Features\StockOpname as StockOpnameFeature;
 use App\Livewire\App\FormScreen;
+use App\Livewire\App\Support\LocalDay;
 use App\Models\Tenants\StockOpname;
 use App\Services\Tenants\StockOpnameService;
 use Illuminate\Database\Eloquent\Model;
@@ -56,7 +57,7 @@ class Form extends FormScreen
 
     protected function defaults(): array
     {
-        return ['date' => now()->toDateString()];
+        return ['date' => LocalDay::today()];
     }
 
     protected function fillFrom(Model $record): array

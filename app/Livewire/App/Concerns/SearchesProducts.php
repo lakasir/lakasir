@@ -18,6 +18,8 @@ trait SearchesProducts
     #[Renderless]
     public function searchProducts(string $query = ''): array
     {
+        $this->authorizeProductSearch();
+
         return Product::query()
             ->matchingSearch(trim($query))
             ->orderBy('name')
@@ -26,6 +28,8 @@ trait SearchesProducts
             ->map(fn (Product $product) => $this->productOption($product))
             ->all();
     }
+
+    protected function authorizeProductSearch(): void {}
 
     /**
      * @return array{value: int, label: string, description: string, image: ?string}

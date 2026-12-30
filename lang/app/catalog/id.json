@@ -70,5 +70,9 @@
     "Unlock": "Buka",
     "Update status": "Ubah status",
     "With trashed": "Dengan yang dihapus",
-    "Without trashed": "Tanpa yang dihapus"
+    "Without trashed": "Tanpa yang dihapus",
+    "Profit": "Laba",
+    "Saved. The initial price is hidden, so it was not compared with the selling price.": "Tersimpan. Harga modal disembunyikan, jadi tidak dibandingkan dengan harga jual.",
+    "Saved. The cost of purchased stock stays as it was bought, so the new initial price does not apply to it.": "Tersimpan. Modal stok yang sudah dibeli tetap sesuai harga belinya, jadi harga modal baru tidak berlaku untuk stok itu.",
+    "Too many attempts. Try again in :minutes minutes.": "Terlalu banyak percobaan. Coba lagi dalam :minutes menit."
 }

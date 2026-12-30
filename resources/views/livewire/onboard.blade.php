@@ -131,6 +131,6 @@
   </x-ui.button>
 
   <p class="mt-3 text-center text-xs text-pos-muted">
-    {{ __('Your choice is remembered on this device and saved to your account.') }}
+    {{ __('Your choice is remembered on this device. Tick “Remember my preferences” to save it to your account.') }}
   </p>
 </div>

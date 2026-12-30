@@ -116,6 +116,7 @@ test('the purchasing report includes purchases on the last day and shows its rea
             'supplier' => $supplier,
             'date' => $date,
             'number' => 'PO-'.$label,
+            'status' => 'approved',
         ]);
     }
 

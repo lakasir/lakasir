@@ -4,7 +4,7 @@ namespace App\Livewire\App\Reports;
 
 use App\Livewire\App\Concerns\SecuresInitialPrice;
 use App\Livewire\App\Screen;
-use App\Models\Tenants\Profile;
+use App\Livewire\App\Support\LocalDay;
 use App\Services\Tenants\CashierReportService;
 use App\Services\Tenants\ProductReportService;
 use App\Services\Tenants\PurchasingReportService;
@@ -48,7 +48,7 @@ abstract class ReportScreen extends Screen
 
     public function mount(): void
     {
-        $today = now(Profile::get()->timezone ?? config('app.timezone'))->toDateString();
+        $today = LocalDay::today();
         $this->startDate = $this->startDate !== '' ? $this->startDate : $today;
         $this->endDate = $this->endDate !== '' ? $this->endDate : $today;
     }
@@ -108,7 +108,7 @@ abstract class ReportScreen extends Screen
     {
         return [
             'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
         ];
     }
 
@@ -117,7 +117,7 @@ abstract class ReportScreen extends Screen
         $this->validate(
             [
                 'startDate' => ['required', 'date'],
-                'endDate' => ['required', 'date'],
+                'endDate' => ['required', 'date', 'after_or_equal:startDate'],
             ],
             [],
             [

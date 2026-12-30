@@ -84,7 +84,7 @@ class Login extends Component
             session()->put('company_id', $company->id);
         }
 
-        $user->profile()->firstOrCreate(['user_id' => $user->getKey()], ['timezone' => 'Asia/Jakarta']);
+        $user->profile()->firstOrCreate();
 
         $mode = InterfacePreference::consume($user, InterfacePreference::APP);
 

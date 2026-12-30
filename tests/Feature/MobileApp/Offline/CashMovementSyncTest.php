@@ -22,6 +22,7 @@ function offlineLaneMovement(CashDrawer $drawer, array $overrides = []): array
 {
     return array_merge([
         'client_reference' => 'cafe0000-0000-4000-8000-000000000001',
+        'scope' => OfflineSnapshot::scope(),
         'type' => 'out',
         'amount' => 5000,
         'reason' => 'parking',
@@ -146,7 +147,7 @@ test('the snapshot carries the shift movements and, for a supervisor, the till w
 
     expect($shift['movements'])->toHaveCount(1)
         ->and($shift['movements'][0]['client_reference'])->toBe('cafe0000-0000-4000-8000-000000000001')
-        ->and($shift['till']['expected_cash'])->toBe(45000.0)
+        ->and($shift['till']['opening_cash'])->toBe(50000.0)
         ->and($shift['till']['cash_out'])->toBe(5000.0)
         ->and($shift['till']['sales'])->toBe([]);
 

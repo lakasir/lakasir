@@ -38,10 +38,11 @@ class Show extends Screen
         return Selling::query()
             ->with([
                 'sellingDetails.product',
-                'user',
+                'user' => fn ($query) => $query->withTrashed(),
                 'paymentMethod',
                 'member',
                 'table',
+                'receivable',
             ])
             ->findOrFail($this->recordId);
     }

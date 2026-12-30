@@ -25,12 +25,12 @@
       <x-ui.list>
         @foreach ($this->rows as $role)
           <x-ui.list-item wire:key="role-{{ $role->id }}" data-test="role-{{ $role->id }}" :title="$role->name" icon="heroicon-o-list-bullet"
-            :href="$this->allows('update role') ? route('app.roles.edit', ['record' => $role->id]) : null"
+            :href="\Illuminate\Support\Facades\Gate::allows('update', $role) ? route('app.roles.edit', ['record' => $role->id]) : null"
             :selectable="$selecting" :selected="$this->isSelected($role->id)" :value="$role->id">
             <x-slot:trailing>
               <x-ui.badge :color="$role->usersCount() > 0 ? 'warning' : 'gray'">{{ trans_choice(':count user|:count users', $role->usersCount(), ['count' => $role->usersCount()]) }}</x-ui.badge>
             </x-slot:trailing>
-            @if ($this->allows('delete role'))
+            @if (\Illuminate\Support\Facades\Gate::allows('delete', $role))
               <x-slot:actions>
                 <x-ui.icon-button icon="heroicon-m-trash" variant="danger" size="sm" :label="__('Delete')"
                   wire:click="confirmDelete({{ $role->id }}, {{ \Illuminate\Support\Js::from($role->name) }})" />

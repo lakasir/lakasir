@@ -42,10 +42,8 @@ test('every status maps to one colour and icon', function (string|bool|null $sta
         ->and(StatusBadge::icon($status) !== null)->toBe($hasIcon);
 })->with([
     ['pending', 'gray', true],
-    ['draft', 'gray', true],
     ['reviewing', 'warning', true],
     ['approved', 'success', true],
-    ['rejected', 'danger', true],
     ['paid', 'success', true],
     ['Paid off', 'success', true],
     ['unpaid', 'danger', true],
@@ -69,8 +67,8 @@ test('status labels are translated and paid() picks paid or unpaid', function ()
         ->and(StatusBadge::label('unpaid'))->toBe('Belum lunas')
         ->and(StatusBadge::label('custom_state'))->toBe('Custom state');
 
-    $html = Blade::render('<x-ui.status-badge status="rejected" />');
-    expect($html)->toContain('data-status="rejected"')->toContain('text-pos-danger')->toContain('Ditolak');
+    $html = Blade::render('<x-ui.status-badge status="unpaid" />');
+    expect($html)->toContain('data-status="unpaid"')->toContain('text-pos-danger')->toContain('Belum lunas');
 });
 
 test('the indonesian buttons use the imperative form', function () {

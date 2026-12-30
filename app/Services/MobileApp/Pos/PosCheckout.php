@@ -212,13 +212,11 @@ class PosCheckout
             'amount_due' => (float) $selling->grand_total_price,
             'payed_money' => (float) $selling->payed_money,
             'money_changes' => (float) $selling->money_changes,
-            'payment_method' => $method?->name,
             'method' => (string) ($method?->name ?? ''),
             'is_cash' => $method && $method->type === PaymentMethod::TYPE_CASH && ! $method->is_credit,
             'is_credit' => (bool) $method?->is_credit,
             'cashier' => (string) ($selling->user?->name ?: $selling->user?->email),
             'created_at' => $selling->created_at?->toIso8601String(),
-            'url' => route('app.pos.history.show', ['record' => $selling->id]),
         ];
     }
 }

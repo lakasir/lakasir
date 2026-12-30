@@ -37,7 +37,7 @@
       <li wire:key="receipt-{{ $selling->id }}-line-{{ $detail->id }}">
         <p class="break-words">{{ $detail->product?->name ?? '#' . $detail->product_id }}</p>
         <div class="flex justify-between gap-2 pl-2">
-          <span>{{ $number($detail->qty) }} × {{ price_format((float) $detail->price / max((float) $detail->qty, 0.0001)) }}</span>
+          <span>{{ $number($detail->qty) }} × {{ price_format((float) $detail->qty > 0 ? (float) $detail->price / (float) $detail->qty : (float) $detail->price) }}</span>
           <span class="text-right">{{ price_format((float) $detail->price) }}</span>
         </div>
         @if ($detail->note)

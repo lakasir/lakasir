@@ -10,7 +10,7 @@
       @foreach ($rows->take($tabLimit) as $detail)
         <x-ui.list-item wire:key="detail-{{ $detail->id }}" :title="$detail->selling?->code ?? '#' . $detail->selling_id"
           :subtitle="collect([
-              $detail->selling?->date ? \Illuminate\Support\Carbon::parse($detail->selling->date)->translatedFormat('d M Y H:i') : null,
+              $detail->selling?->date ? \App\Livewire\App\Purchasings\PurchasingPresenter::dateTime($detail->selling->date) : null,
               __('Qty') . ' ' . (float) $detail->qty,
               (float) $detail->discount_price > 0 ? __('Discount') . ' ' . price_format((float) $detail->discount_price) : null,
           ])->filter()->implode(' · ')"

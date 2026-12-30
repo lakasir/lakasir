@@ -70,5 +70,9 @@
     "Unlock": "Unlock",
     "Update status": "Update status",
     "With trashed": "With trashed",
-    "Without trashed": "Without trashed"
+    "Without trashed": "Without trashed",
+    "Profit": "Profit",
+    "Saved. The initial price is hidden, so it was not compared with the selling price.": "Saved. The initial price is hidden, so it was not compared with the selling price.",
+    "Saved. The cost of purchased stock stays as it was bought, so the new initial price does not apply to it.": "Saved. The cost of purchased stock stays as it was bought, so the new initial price does not apply to it.",
+    "Too many attempts. Try again in :minutes minutes.": "Too many attempts. Try again in :minutes minutes."
 }

@@ -96,6 +96,10 @@ trait ConfirmsDeletion
      */
     protected function canDelete(Model $record): bool
     {
+        if (property_exists($this, 'deletes') && ! $this->deletes) {
+            return false;
+        }
+
         $permission = property_exists($this, 'deletePermission') ? $this->deletePermission : null;
 
         return $permission ? (bool) auth()->user()?->can($permission) : Gate::allows('delete', $record);

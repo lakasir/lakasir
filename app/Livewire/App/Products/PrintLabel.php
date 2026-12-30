@@ -9,6 +9,7 @@ use App\Models\Tenants\Setting;
 use Illuminate\Support\Number;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Picqer\Barcode\BarcodeGeneratorSVG;
 
 /**
@@ -32,6 +33,7 @@ class PrintLabel extends Screen
     public array $data = [];
 
     /** @var array<int, array<string, string>> */
+    #[Locked]
     public array $labels = [];
 
     public function mount(int $record): void
@@ -51,7 +53,7 @@ class PrintLabel extends Screen
     public function product(): Product
     {
         return Product::with([
-            'barcodes',
+            'barcodes' => fn ($query) => $query->where('is_active', true),
             'primaryBarcode',
         ])->findOrFail($this->recordId);
     }

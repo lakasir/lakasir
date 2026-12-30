@@ -16,9 +16,11 @@ use Illuminate\Validation\Rule;
  */
 class CashMovementController extends Controller
 {
+    use GuardsTill;
+
     public function __invoke(Request $request, OfflineCashMovements $movements): JsonResponse
     {
-        abort_unless(OfflineCashMovements::allowed(), 403);
+        $this->guardTill($request, OfflineCashMovements::allowed());
 
         $data = $request->validate([
             'client_reference' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
@@ -26,6 +28,7 @@ class CashMovementController extends Controller
             'amount' => ['required', 'numeric', 'gt:0'],
             'reason' => ['required', 'string', 'max:255'],
             'created_at' => ['nullable', 'string', 'max:40'],
+            'sent_at' => ['nullable', 'string', 'max:40'],
             'shift_id' => ['nullable', 'integer'],
         ]);
 
@@ -38,6 +41,7 @@ class CashMovementController extends Controller
             ],
             isset($data['shift_id']) ? (int) $data['shift_id'] : null,
             $data['created_at'] ?? null,
+            $data['sent_at'] ?? null,
         );
 
         return response()->json(collect($result)->except('http')->all(), $result['http'])

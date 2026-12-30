@@ -170,7 +170,7 @@ class TenantPanelProvider extends PanelProvider
                 'interface' => MenuItem::make()
                     ->label(__('Change interface'))
                     ->icon('heroicon-o-arrows-right-left')
-                    ->url(fn (): string => route('onboard'))
+                    ->url(fn (): string => route('onboard', ['from' => 'setting']))
                     ->sort(-1),
             ])
             ->navigation(fn (NavigationBuilder $navigationBuilder) => $this->buildNavigation($navigationBuilder))

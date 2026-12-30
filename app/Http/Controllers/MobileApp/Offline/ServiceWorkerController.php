@@ -53,6 +53,8 @@ class ServiceWorkerController extends Controller
                 'successShell' => route('app.pos.success', ['record' => Success::SHELL], absolute: false),
                 'syncUrl' => route('app.offline.sync', absolute: false),
                 'cashUrl' => route('app.offline.cash-movements', absolute: false),
+                'checkoutUrl' => route('app.pos.checkout', absolute: false),
+                'outboxRules' => str_replace('export const ', 'const ', (string) file_get_contents(resource_path('js/mobile/offline/outbox.js'))),
                 'logoutUrl' => route('app.logout', absolute: false),
                 'scope' => self::SCOPE,
             ])

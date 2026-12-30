@@ -32,7 +32,7 @@ class PosReceipts
         return Selling::query()
             ->with([
                 'sellingDetails.product:id,name',
-                'user:id,name,email',
+                'user' => fn ($query) => $query->withTrashed()->select('id', 'name', 'email'),
                 'paymentMethod',
                 'member:id,name',
                 'table',
@@ -127,7 +127,7 @@ class PosReceipts
                 't' => 'text',
                 'text' => (string) ($detail->product?->name ?? '#'.$detail->product_id),
             ];
-            $rows[] = $this->pair('  '.$number($qty).' x '.price_format($price / max($qty, 0.0001)), price_format($price));
+            $rows[] = $this->pair('  '.$number($qty).' x '.price_format($qty > 0 ? $price / $qty : $price), price_format($price));
             if ($detail->note) {
                 $rows[] = [
                     't' => 'text',

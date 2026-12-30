@@ -4,7 +4,9 @@ namespace App\Livewire\App;
 
 use App\Livewire\App\Concerns\ConfirmsDeletion;
 use App\Livewire\App\Concerns\WithInfiniteList;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * A searchable, filterable, infinitely scrolling list with delete. Implement
@@ -31,6 +33,8 @@ abstract class ListScreen extends Screen
     protected int $perPage = 20;
 
     protected ?string $deletePermission = null;
+
+    protected bool $deletes = true;
 
     /**
      * Active filters as chip labels, keyed by filter key; several keys joined with "|" share one chip.

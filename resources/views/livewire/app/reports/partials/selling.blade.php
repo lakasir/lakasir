@@ -8,10 +8,11 @@
     __('Selling') => $footer['total_gross'],
     __('Discount per selling') => $footer['total_discount'],
     __('Discount per item') => $footer['total_discount_per_item'],
-    __('Selling after discount') => $footer['total_net_price_after_discount_per_item'],
+    __('Selling after discount') => $footer['total_net'],
     __('Gross Profit') => $this->initialPriceText($footer['total_gross_profit']),
     __('Net profit before selling discount') => $this->initialPriceText($footer['total_net_profit_before_discount_selling']),
     __('Net profit after selling discount') => $this->initialPriceText($footer['total_net_profit_after_discount_selling']),
+    __('Unpaid credit sales (with tax)') => $footer['total_unpaid'],
     __('Platform fee') => $footer['total_fee'],
     __('Profit after platform fee') => $this->initialPriceText($footer['total_net_profit_after_fee']),
 ]])
@@ -22,7 +23,7 @@
     <x-ui.list inset>
       @foreach ($report['channels'] as $channel)
         <x-ui.list-item wire:key="channel-{{ $channel['channel'] }}" :title="$channel['name']"
-          :subtitle="__('Number of sales') . ': ' . $channel['count'] . ' · ' . __('Gross') . ' ' . $channel['gross'] . ' · ' . __('Platform fee') . ' ' . $channel['fee']"
+          :subtitle="__('Number of sales') . ': ' . $channel['count'] . ' · ' . __('Gross (with tax)') . ' ' . $channel['gross'] . ' · ' . __('Platform fee') . ' ' . $channel['fee']"
           :meta="$channel['net']" />
       @endforeach
     </x-ui.list>

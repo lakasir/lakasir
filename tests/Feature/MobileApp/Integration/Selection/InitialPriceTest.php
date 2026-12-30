@@ -156,7 +156,7 @@ test('a purchasing item added while locked takes the product initial price', fun
         ->and((float) $stock->selling_price)->toBe(9000.0);
 });
 
-test('the purchasing report masks initial prices but downloads the PDF without the password, like Filament', function () {
+test('the purchasing report masks initial prices and its PDF downloads without the password (masked too, see AuditFindingsTest)', function () {
     actingAs(selectionLaneOwner());
     Setting::set('secure_initial_price_enabled', true);
     $today = now()->toDateString();

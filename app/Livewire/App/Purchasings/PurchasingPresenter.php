@@ -3,7 +3,7 @@
 namespace App\Livewire\App\Purchasings;
 
 use App\Constants\PurchasingStatus;
-use App\Models\Tenants\Profile;
+use App\Livewire\App\Support\LocalDay;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -36,10 +36,9 @@ class PurchasingPresenter
     /**
      * @return array<string, string>
      */
-    public static function statusOptions(bool $canApprove = true): array
+    public static function statusOptions(): array
     {
         return collect(PurchasingStatus::all()->keys())
-            ->filter(fn (string $status) => $status !== PurchasingStatus::approved || $canApprove)
             ->mapWithKeys(fn (string $status) => [$status => self::statusLabel($status)])
             ->all();
     }
@@ -61,6 +60,6 @@ class PurchasingPresenter
 
         $date = $value instanceof CarbonInterface ? $value : Carbon::parse($value);
 
-        return $date->copy()->setTimezone(Profile::get()->timezone ?: config('app.timezone'))->translatedFormat('d M Y H:i');
+        return $date->copy()->setTimezone(LocalDay::timezone())->translatedFormat('d M Y H:i');
     }
 }

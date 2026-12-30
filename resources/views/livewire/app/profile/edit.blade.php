@@ -16,7 +16,6 @@
       <x-ui.input wire:model="form.address" :label="__('Address')" />
       <x-ui.select wire:model="form.default_company_id" :label="__('Default shop')" :options="$this->companies()"
         :placeholder="__('First shop')" :hint="__('The shop entered after signing in.')" />
-      <x-ui.select wire:model="form.timezone" :label="__('Timezone')" :options="$this->timezones()" :placeholder="__('Choose')" required />
       <x-ui.select wire:model="form.locale" :label="__('Language')" :options="$this->locales()" :placeholder="__('Choose')" required />
 
       <x-ui.section-header :title="__('Change password')" />

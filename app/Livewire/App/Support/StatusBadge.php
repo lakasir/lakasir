@@ -13,12 +13,11 @@ class StatusBadge
      */
     private const MAP = [
         'pending' => ['gray', 'heroicon-s-clock', 'Pending'],
-        'draft' => ['gray', 'heroicon-s-pencil', 'Draft'],
         'reviewing' => ['warning', 'heroicon-s-eye', 'Reviewing'],
         'approved' => ['success', 'heroicon-s-check-circle', 'Approved'],
-        'rejected' => ['danger', 'heroicon-s-x-circle', 'Rejected'],
         'paid' => ['success', 'heroicon-s-check-circle', 'Paid'],
         'paid_off' => ['success', 'heroicon-s-check-circle', 'Paid off'],
+        'partly_paid' => ['warning', 'heroicon-s-clock', 'Partly paid'],
         'unpaid' => ['danger', 'heroicon-s-exclamation-circle', 'Unpaid'],
         'active' => ['success', 'heroicon-s-check-circle', 'Active'],
         'inactive' => ['gray', 'heroicon-s-minus-circle', 'Inactive'],

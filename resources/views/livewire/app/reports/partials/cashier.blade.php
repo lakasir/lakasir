@@ -11,6 +11,7 @@
     __('Gross Profit') => $this->initialPriceText($footer['total_gross_profit']),
     __('Net profit before selling discount') => $this->initialPriceText($footer['total_net_profit_before_discount_selling']),
     __('Net profit after selling discount') => $this->initialPriceText($footer['total_net_profit_after_discount_selling']),
+    __('Unpaid credit sales (with tax)') => $footer['total_unpaid'],
 ]])
 
 <section class="space-y-2" data-test="report-rows">

@@ -22,7 +22,7 @@ class SnapshotController extends Controller
         $meta = [
             'version' => $version,
             'csrf_token' => csrf_token(),
-            'cart' => $snapshot->cart(),
+            'scope' => OfflineSnapshot::scope(),
             'shift' => $snapshot->shift(),
         ];
 

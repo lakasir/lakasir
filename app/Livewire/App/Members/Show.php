@@ -5,8 +5,8 @@ namespace App\Livewire\App\Members;
 use App\Features\Member as MemberFeature;
 use App\Livewire\App\Concerns\ConfirmsDeletion;
 use App\Livewire\App\Screen;
+use App\Livewire\App\Support\LocalDay;
 use App\Models\Tenants\Member;
-use App\Models\Tenants\Profile;
 use App\Models\Tenants\Selling;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -62,6 +62,7 @@ class Show extends Screen
             ->with([
                 'user',
                 'paymentMethod',
+                'receivable',
             ])
             ->when($term !== '', fn (Builder $query) => $query->where('code', 'like', "%{$term}%"))
             ->orderByDesc('date')
@@ -87,9 +88,9 @@ class Show extends Screen
         return Route::has('app.sellings.show') ? route('app.sellings.show', ['record' => $id]) : null;
     }
 
-    public function sellingSubtitle(Selling $selling): string
+    protected function sellingSubtitle(Selling $selling): string
     {
-        $date = $selling->date ? Carbon::parse($selling->date)->timezone(Profile::get()->timezone ?: config('app.timezone'))->translatedFormat('d M Y H:i') : null;
+        $date = $selling->date ? Carbon::parse($selling->date)->timezone(LocalDay::timezone())->translatedFormat('d M Y H:i') : null;
 
         return collect([
             $date,
