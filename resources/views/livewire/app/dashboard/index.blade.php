@@ -32,6 +32,8 @@
               <span>{{ __('Yesterday') }}</span><span>{{ __('Today') }}</span>
             </div>
           </x-ui.stat>
+          <x-ui.stat class="col-span-2" :label="__('Unpaid credit sales today (with tax)')" :value="price_format($this->unpaidToday)"
+            data-test="stat-unpaid" />
         @endif
         @if ($salesToday !== null)
           <x-ui.stat :label="__('Sales today')" :value="number_format($salesToday)" data-test="stat-sales" />
@@ -41,22 +43,24 @@
     @endif
 
     <div class="space-y-4 pos:grid pos:grid-cols-2 pos:items-start pos:gap-4 pos:space-y-0">
-      <section class="space-y-2" data-test="dashboard-best-selling">
-        <x-ui.section-header :title="__('Todays best selling product')" />
-        @if ($this->bestSelling->isEmpty())
-          <x-ui.card>
-            <p class="text-center text-sm text-pos-muted">{{ __('No sales yet today.') }}</p>
-          </x-ui.card>
-        @else
-          <x-ui.list>
-            @foreach ($this->bestSelling as $i => $line)
-              <x-ui.list-item wire:key="best-{{ $line->product_id }}" :title="$line->product?->name ?? __('Deleted product')"
-                :image="$line->product?->hero_image" :meta="(float) $line->total_qty + 0"
-                :subtitle="'#' . ($i + 1)" />
-            @endforeach
-          </x-ui.list>
-        @endif
-      </section>
+      @if ($this->bestSelling !== null)
+        <section class="space-y-2" data-test="dashboard-best-selling">
+          <x-ui.section-header :title="__('Todays best selling product')" />
+          @if ($this->bestSelling->isEmpty())
+            <x-ui.card>
+              <p class="text-center text-sm text-pos-muted">{{ __('No sales yet today.') }}</p>
+            </x-ui.card>
+          @else
+            <x-ui.list>
+              @foreach ($this->bestSelling as $i => $line)
+                <x-ui.list-item wire:key="best-{{ $line->product_id }}" :title="$line->product?->name ?? __('Deleted product')"
+                  :image="$line->product?->hero_image" :meta="(float) $line->total_qty + 0"
+                  :subtitle="'#' . ($i + 1)" />
+              @endforeach
+            </x-ui.list>
+          @endif
+        </section>
+      @endif
 
       <section class="space-y-2" data-test="dashboard-expiring">
         <x-ui.section-header :title="__('Expired product')" />
@@ -73,7 +77,7 @@
               <x-ui.list-item wire:key="expiring-{{ $product->id }}" :title="$product->name" :image="$product->hero_image"
                 :subtitle="$expired ? __('Expires :date', ['date' => \Illuminate\Support\Carbon::parse($expired)->translatedFormat('d M Y')]) : null"
                 :href="$editRoute ? route('app.products.edit', ['record' => $product->id]) : null">
-                @if ($expired && \Illuminate\Support\Carbon::parse($expired)->isPast())
+                @if ($expired && \Illuminate\Support\Carbon::parse($expired)->toDateString() < \App\Livewire\App\Support\LocalDay::today())
                   <x-slot:trailing><x-ui.badge color="danger">{{ __('Expired') }}</x-ui.badge></x-slot:trailing>
                 @endif
               </x-ui.list-item>

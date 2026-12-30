@@ -3,6 +3,7 @@
 namespace App\Livewire\App\Dashboard;
 
 use App\Livewire\App\Screen;
+use App\Livewire\App\Support\LocalDay;
 use App\Models\Tenants\Product;
 use App\Models\Tenants\SellingDetail;
 use App\Services\MobileApp\TodayOverview;
@@ -27,6 +28,12 @@ class Index extends Screen
     }
 
     #[Computed]
+    public function unpaidToday(): ?float
+    {
+        return app(TodayOverview::class)->unpaidToday();
+    }
+
+    #[Computed]
     public function salesToday(): ?int
     {
         return app(TodayOverview::class)->salesToday();
@@ -42,14 +49,16 @@ class Index extends Screen
      * @return ?Collection<int, SellingDetail> null without the permission
      */
     #[Computed]
-    public function bestSelling(): Collection
+    public function bestSelling(): ?Collection
     {
+        if (! $this->allows('read sales overview')) {
+            return null;
+        }
+
         return SellingDetail::query()
             ->select('product_id', DB::raw('SUM(qty) as total_qty'))
-            ->whereHas('selling', fn ($query) => $query->whereBetween('date', [
-                today()->startOfDay(),
-                today()->endOfDay(),
-            ]))
+            ->whereHas('selling', fn ($query) => $query
+                ->soldBetween(LocalDay::start(LocalDay::today()), LocalDay::end(LocalDay::today())))
             ->groupBy('product_id')
             ->orderByDesc('total_qty')
             ->limit(5)
