@@ -7,8 +7,10 @@ use App\Models\Company;
 use App\Models\Tenants\User;
 use App\Services\ProvisionCompany;
 use App\Services\UserCompanyAssignment;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 
 /**
@@ -31,7 +33,11 @@ class Form extends FormScreen
         return [
             'name' => ['required', 'string', 'max:255'],
             'domain' => ['nullable', 'string', 'max:255'],
-            'enabled' => ['boolean'],
+            'enabled' => ['boolean', function (string $attribute, mixed $value, Closure $fail): void {
+                if (! $value && $this->record?->enabled && ! app(UserCompanyAssignment::class)->mayDisable($this->record)) {
+                    $fail(__('This is the only active shop of its owner, so it cannot be disabled.'));
+                }
+            }],
             'users' => ['array'],
             'users.*' => ['integer'],
         ];
@@ -73,6 +79,7 @@ class Form extends FormScreen
 
         if ($this->isEditing()) {
             abort_unless(Company::query()->hasUser()->whereKey($this->recordId)->exists(), 404);
+            Gate::authorize('update', $this->record);
         }
     }
 
