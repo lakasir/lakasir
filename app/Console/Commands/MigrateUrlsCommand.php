@@ -146,7 +146,7 @@ class MigrateUrlsCommand extends Command
             }
 
             if (! empty($relativePaths)) {
-                $product->hero_images = implode(',', $relativePaths);
+                $product->hero_images = $relativePaths;
                 $product->save();
                 $updated++;
             }
