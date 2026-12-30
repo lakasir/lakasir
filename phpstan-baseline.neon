@@ -121,30 +121,6 @@ parameters:
 			path: app/Filament/Tenant/Pages/CashierReport.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$address\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Pages/GeneralSetting.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$locale\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Pages/GeneralSetting.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Pages/GeneralSetting.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$photo\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Pages/GeneralSetting.php
-
-		-
 			message: '#^Access to an undefined property App\\Filament\\Tenant\\Pages\\ChannelSetting\:\:\$form\.$#'
 			identifier: property.notFound
 			count: 2
@@ -329,12 +305,6 @@ parameters:
 			identifier: new.static
 			count: 1
 			path: app/Filament/Tenant/Pages/SellingReport.php
-
-		-
-			message: '#^Method App\\Filament\\Tenant\\Pages\\TenantLogin\:\:authenticate\(\) should return Filament\\Http\\Responses\\Auth\\LoginResponse\|null but returns Filament\\Http\\Responses\\Auth\\Contracts\\LoginResponse\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Filament/Tenant/Pages/TenantLogin.php
 
 		-
 			message: '#^Access to an undefined static property static\(App\\Filament\\Tenant\\Resources\\CashDrawerResource\)\:\:\$title\.$#'
@@ -529,26 +499,8 @@ parameters:
 			path: app/Filament/Tenant/Resources/ProductResource.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$expired\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Resources/ProductResource/Pages/CreateProduct.php
-
-		-
-			message: '#^Property App\\Models\\Tenants\\Product\:\:\$hero_images \(string\) does not accept array\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Filament/Tenant/Resources/ProductResource/Pages/CreateProduct.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:barcodes\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Filament/Tenant/Resources/ProductResource/Pages/EditProduct.php
-
-		-
-			message: '#^Property App\\Models\\Tenants\\Product\:\:\$hero_images \(string\) does not accept array\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: app/Filament/Tenant/Resources/ProductResource/Pages/EditProduct.php
 
@@ -781,12 +733,6 @@ parameters:
 			path: app/Filament/Tenant/Resources/StockOpnameResource/Pages/EditStockOpname.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Tenants\\StockOpname\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Tenant/Resources/StockOpnameResource/Pages/ViewStockOpname.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number\.$#'
 			identifier: property.notFound
 			count: 1
@@ -919,12 +865,6 @@ parameters:
 			path: app/Filament/Tenant/Resources/VoucherResource.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$photo\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Api/Tenants/ProfileController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$password\.$#'
 			identifier: property.notFound
 			count: 1
@@ -959,12 +899,6 @@ parameters:
 			identifier: return.missing
 			count: 1
 			path: app/Http/Middleware/Authenticate.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:primary\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Requests/Tenants/Master/ProductRequest.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\NotificationCollection\:\:\$created_at\.$#'
@@ -1069,30 +1003,6 @@ parameters:
 			path: app/Http/Resources/ProductCollection.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$address\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ProfileResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$locale\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ProfileResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ProfileResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$photo\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ProfileResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\StockCollection\:\:\$date\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1139,12 +1049,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/StockCollection.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_credit\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Listeners/CreateReceivableIfCredit.php
 
 		-
 			message: '#^PHPDoc tag @mixin contains unknown class App\\Models\\Tenants\\IdeHelperAbout\.$#'
@@ -1239,12 +1143,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Tenants\\Product\:\:\$stock_calculate\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Models/Tenants/Product.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:newestFirst\(\)\.$#'
-			identifier: method.notFound
 			count: 1
 			path: app/Models/Tenants/Product.php
 
@@ -1417,12 +1315,6 @@ parameters:
 			path: app/Models/Tenants/UploadedFile.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$photo\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Tenants/User.php
-
-		-
 			message: '#^PHPDoc tag @mixin contains unknown class App\\Models\\Tenants\\IdeHelperUser\.$#'
 			identifier: class.notFound
 			count: 1
@@ -1445,12 +1337,6 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: app/Models/Tenants/Voucher.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$locale\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Notifications/StockRunsOut.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Tenants\\Product\:\:\$expired\.$#'
@@ -1478,18 +1364,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Tenants\\About\:\:\$owner_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/CashierReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/CashierReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Tenants/CashierReportService.php
@@ -1525,24 +1399,6 @@ parameters:
 			path: app/Services/Tenants/ProductReportService.php
 
 		-
-			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Services/Tenants/ProductService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:primary\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Tenants/ProductService.php
-
-		-
-			message: '#^Property App\\Models\\Tenants\\Product\:\:\$hero_images \(string\) does not accept array\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/Tenants/ProductService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Tenants\\About\:\:\$owner_name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1559,12 +1415,6 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: app/Services/Tenants/PurchasingReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_ready\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tenants/PurchasingService.php
 
 		-
 			message: '#^Method Carbon\\Carbon\:\:addWeek\(\) invoked with 1 parameter, 0 required\.$#'
@@ -1589,10 +1439,4 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: app/Services/Tenants/SellingService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:newestFirst\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Tenants/StockService.php
 
