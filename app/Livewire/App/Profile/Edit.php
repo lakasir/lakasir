@@ -8,7 +8,6 @@ use App\Livewire\App\Settings\StoresUploadedFile;
 use App\Models\Tenants\Profile;
 use App\Models\Tenants\UploadedFile;
 use App\Models\Tenants\User;
-use DateTimeZone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -51,7 +50,6 @@ class Edit extends Screen
             'phone' => $profile?->phone,
             'address' => $profile?->address,
             'locale' => $profile?->locale,
-            'timezone' => $profile?->timezone,
             'default_company_id' => $user->default_company_id ? (string) $user->default_company_id : null,
             'password' => null,
             'password_confirmation' => null,
@@ -90,16 +88,6 @@ class Edit extends Screen
     }
 
     /**
-     * @return array<string, string>
-     */
-    public function timezones(): array
-    {
-        $zones = DateTimeZone::listIdentifiers();
-
-        return array_combine($zones, $zones);
-    }
-
-    /**
      * @return array<int, string>
      */
     public function companies(): array
@@ -116,7 +104,6 @@ class Edit extends Screen
             'form.email' => ['required', 'email', 'max:255', Rule::unique(User::class, 'email')->ignore($user->getKey())],
             'form.phone' => ['nullable', 'string', 'max:30'],
             'form.address' => ['nullable', 'string', 'max:255'],
-            'form.timezone' => ['required', Rule::in(DateTimeZone::listIdentifiers())],
             'form.locale' => ['required', Rule::in(array_keys($this->locales()))],
             'form.default_company_id' => ['nullable', Rule::in($user->companies()->pluck('companies.id')->all())],
             'form.password' => ['nullable', 'confirmed', Password::default()],
@@ -126,7 +113,6 @@ class Edit extends Screen
             'form.email' => __('Email'),
             'form.phone' => __('Phone'),
             'form.address' => __('Address'),
-            'form.timezone' => __('Timezone'),
             'form.locale' => __('Language'),
             'form.default_company_id' => __('Default shop'),
             'form.password' => __('Password'),
@@ -154,7 +140,6 @@ class Edit extends Screen
                 'phone' => $data['phone'] ?? null,
                 'address' => $data['address'] ?? null,
                 'locale' => $data['locale'],
-                'timezone' => $data['timezone'],
             ]);
 
             if (! $this->photoEnabled()) {

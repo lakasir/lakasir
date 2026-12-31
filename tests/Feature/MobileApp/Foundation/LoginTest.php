@@ -41,6 +41,28 @@ test('a user signs in with the same credentials as the admin panel', function ()
         ->and($user->profile()->exists())->toBeTrue();
 });
 
+test('signing in no longer writes a timezone', function (?string $stored, ?string $expected) {
+    $user = User::firstOrFail();
+    $user->profile()->updateOrCreate([], ['timezone' => $stored]);
+
+    Livewire::test(Login::class)
+        ->set('email', $user->email)
+        ->set('password', 'password')
+        ->call('authenticate')
+        ->assertHasNoErrors();
+
+    expect($user->profile()->sole()->timezone)->toBe($expected);
+})->with([
+    'missing' => [
+        null,
+        null,
+    ],
+    'chosen' => [
+        'Asia/Makassar',
+        'Asia/Makassar',
+    ],
+]);
+
 test('a wrong password is refused', function () {
     Livewire::test(Login::class)
         ->set('email', User::firstOrFail()->email)

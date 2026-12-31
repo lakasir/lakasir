@@ -5,11 +5,13 @@ namespace App\Livewire\App\Settings;
 use App\Livewire\App\Screen;
 use App\Models\License;
 use App\Models\Tenants\About;
+use App\Models\Tenants\Profile;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
 use App\Services\License\License as LicenseGate;
 use App\Services\Tenants\AboutService;
 use App\Services\Tenants\InitialPriceLock;
+use DateTimeZone;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Laravel\Pennant\Feature;
@@ -67,6 +69,7 @@ class General extends Screen
             'business_type' => $about?->business_type,
             'other_business_type' => $about?->other_business_type,
             'shop_location' => $about?->shop_location,
+            'timezone' => Profile::currentTimezone(),
         ];
         $this->aboutPhoto = null;
         $this->removeAboutPhoto = false;
@@ -117,6 +120,16 @@ class General extends Screen
             'pharmacy' => __('Pharmacy'),
             'other' => __('Other'),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function timezones(): array
+    {
+        $zones = DateTimeZone::listIdentifiers();
+
+        return array_combine($zones, $zones);
     }
 
     /**
@@ -175,21 +188,21 @@ class General extends Screen
 
     public function saveAbout(AboutService $aboutService): void
     {
-        $this->validate([
+        $data = $this->validate([
             'about.shop_name' => ['required', 'string', 'max:255'],
             'about.business_type' => ['required', Rule::in(array_keys($this->businessTypes()))],
             'about.other_business_type' => [($this->about['business_type'] ?? null) === 'other' ? 'required' : 'nullable', 'string', 'max:255'],
             'about.shop_location' => ['required', 'string'],
+            'about.timezone' => ['required', 'timezone'],
             'aboutPhoto' => ['nullable', 'image', 'max:4096'],
         ], [], [
             'about.shop_name' => __('Shop name'),
             'about.business_type' => __('Business type'),
             'about.other_business_type' => __('Other'),
             'about.shop_location' => __('Shop location'),
+            'about.timezone' => __('Timezone'),
             'aboutPhoto' => __('Photo'),
-        ]);
-
-        $data = $this->about;
+        ])['about'];
 
         if ($this->aboutPhoto) {
             $data['uploaded_file_id'] = $this->storeAsUploadedFile($this->aboutPhoto);

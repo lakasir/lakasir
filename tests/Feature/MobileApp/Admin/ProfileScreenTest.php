@@ -29,19 +29,14 @@ test('the profile is forbidden and hidden from More without access general setti
     get(route('app.more'))->assertOk()->assertDontSee(route('app.profile'), false);
 });
 
-test('the profile saves name, locale, timezone, default shop and password', function () {
+test('the profile saves name, locale, default shop and password', function () {
     $user = adminLaneUser(['access general setting']);
     actingAs($user);
 
     Livewire::test(Edit::class)
-        ->set('form.timezone', null)
         ->call('save')
-        ->assertHasErrors([
-            'form.timezone',
-            'form.locale',
-        ])
+        ->assertHasErrors('form.locale')
         ->set('form.name', 'Nama Baru')
-        ->set('form.timezone', 'Asia/Jakarta')
         ->set('form.locale', 'id')
         ->set('form.default_company_id', (string) Company::currentId())
         ->set('form.password', 'KataSandi-Baru-2026')
@@ -54,7 +49,7 @@ test('the profile saves name, locale, timezone, default shop and password', func
     expect($user->name)->toBe('Nama Baru')
         ->and($user->default_company_id)->toBe(Company::currentId())
         ->and(Hash::check('KataSandi-Baru-2026', $user->password))->toBeTrue()
-        ->and($user->profile()->first())->locale->toBe('id')->timezone->toBe('Asia/Jakarta');
+        ->and($user->profile()->first())->locale->toBe('id')->timezone->toBeNull();
 });
 
 test('the profile rejects a shop the user does not belong to and a taken email', function () {
@@ -67,7 +62,6 @@ test('the profile rejects a shop the user does not belong to and a taken email',
     actingAs($user);
 
     Livewire::test(Edit::class)
-        ->set('form.timezone', 'Asia/Jakarta')
         ->set('form.locale', 'en')
         ->set('form.email', 'taken@toko.test')
         ->set('form.default_company_id', (string) $foreign->id)
