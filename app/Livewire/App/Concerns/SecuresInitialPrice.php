@@ -2,9 +2,8 @@
 
 namespace App\Livewire\App\Concerns;
 
-use App\Models\Tenants\SecureInitialPrice;
-use App\Models\Tenants\Setting;
-use Illuminate\Support\Facades\Hash;
+use App\Models\Tenants\User;
+use App\Services\Tenants\InitialPriceLock;
 
 /**
  * The shop setting `secure_initial_price_enabled` hides initial prices until
@@ -23,8 +22,7 @@ trait SecuresInitialPrice
 
     public function initialPriceLocked(): bool
     {
-        return $this->initialPriceLockedCache ??= Setting::get('secure_initial_price_enabled', false)
-            && (int) session($this->initialPriceSessionKey(), 0) < now()->getTimestamp();
+        return $this->initialPriceLockedCache ??= InitialPriceLock::locked();
     }
 
     /**
@@ -34,10 +32,19 @@ trait SecuresInitialPrice
     public function initialPriceText(mixed $amount): string
     {
         if ($this->initialPriceLocked()) {
-            return '••••••';
+            return InitialPriceLock::MASK;
         }
 
         return is_numeric($amount) ? price_format((float) $amount) : (string) $amount;
+    }
+
+    /**
+     * Shown after every save while the cost is hidden, whatever the price: a refusal or a warning for some
+     * prices only would tell the cost.
+     */
+    protected function hiddenInitialPriceNotice(): string
+    {
+        return __('Saved. The initial price is hidden, so it was not compared with the selling price.');
     }
 
     public function unlockInitialPrice(): void
@@ -50,20 +57,15 @@ trait SecuresInitialPrice
 
         /** @var User $user */
         $user = auth()->user();
-        $secure = SecureInitialPrice::query()->where('user_id', $user->getKey())->first();
-        $valid = $secure
-            ? Hash::check($this->initialPricePassword, $secure->password)
-            : Hash::check($this->initialPricePassword, $user->password);
-
+        $error = InitialPriceLock::unlock($user, $this->initialPricePassword);
         $this->initialPricePassword = '';
 
-        if (! $valid) {
-            $this->addError('initialPricePassword', __('The password is not valid.'));
+        if ($error !== null) {
+            $this->addError('initialPricePassword', $error);
 
             return;
         }
 
-        session()->put($this->initialPriceSessionKey(), now()->addMinutes(15)->getTimestamp());
         $this->initialPriceLockedCache = null;
 
         $this->closeSheet();
@@ -72,9 +74,4 @@ trait SecuresInitialPrice
     }
 
     protected function initialPriceUnlocked(): void {}
-
-    protected function initialPriceSessionKey(): string
-    {
-        return 'app.catalog.initial_price_unlocked_until.'.auth()->id();
-    }
 }

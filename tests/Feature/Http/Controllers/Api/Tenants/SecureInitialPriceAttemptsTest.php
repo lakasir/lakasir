@@ -1,9 +1,12 @@
 <?php
 
+use App\Models\Company;
 use App\Models\Tenants\SecureInitialPrice;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
 use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\RefreshDatabaseWithTenant;
 
 uses(RefreshDatabaseWithTenant::class);
@@ -62,4 +65,66 @@ test('a right password starts the count again', function () {
         }
         ($this->verify)('password')->assertOk();
     }
+});
+
+function secureApiStaff(string $email, string $permission): User
+{
+    $user = User::create([
+        'name' => 'Staff',
+        'email' => $email,
+        'password' => bcrypt('password'),
+    ]);
+    $user->companies()->syncWithoutDetaching([Company::currentId() => ['is_owner' => false]]);
+    $user->givePermissionTo($permission);
+
+    return $user->fresh();
+}
+
+test('only the owner sets the password and a cashier needs it', function () {
+    $cashier = secureApiStaff('kasir@toko.test', 'verify secure initial price');
+    $manager = secureApiStaff('manager@toko.test', 'enable secure initial price');
+    $set = fn () => $this->postJson('/api/setting/secure-initial-price', [
+        'password' => 'secret',
+        'password_confirmation' => 'secret',
+    ]);
+
+    Sanctum::actingAs($cashier);
+    ($this->verify)('password')->assertForbidden()->assertJsonPath('message', 'secure initial price password is not valid');
+
+    Sanctum::actingAs($manager);
+    $set()->assertForbidden()->assertJsonPath('message', 'only the shop owner can set the secure initial price password');
+    expect(SecureInitialPrice::query()->exists())->toBeFalse();
+
+    Sanctum::actingAs($this->user);
+    $set()->assertOk();
+
+    Sanctum::actingAs($cashier);
+    ($this->verify)('password')->assertForbidden()->assertJsonPath('message', 'secure initial price password is not valid');
+    ($this->verify)('secret')->assertOk();
+});
+
+test('the migration lets every role with the sanctum permission verify', function () {
+    $name = 'verify secure initial price';
+    $migration = require database_path('migrations/2026_12_30_000001_copy_verify_secure_initial_price_permission_to_web.php');
+    $migration->down();
+
+    $cashierRole = Role::create(['name' => 'kasir', 'guard_name' => 'web']);
+    $cashierRole->permissions()->attach(Permission::where('name', $name)->where('guard_name', 'sanctum')->sole());
+    $otherRole = Role::create(['name' => 'gudang', 'guard_name' => 'web']);
+    $cashier = secureApiStaff('kasir@toko.test', 'read selling');
+    $cashier->assignRole($cashierRole);
+    SecureInitialPrice::create([
+        'user_id' => $this->user->id,
+        'password' => bcrypt('secret'),
+    ]);
+
+    Sanctum::actingAs($cashier->fresh());
+    ($this->verify)('secret')->assertForbidden();
+
+    $migration->up();
+    $migration->up();
+
+    Sanctum::actingAs($cashier->fresh());
+    ($this->verify)('secret')->assertOk();
+    expect($otherRole->permissions()->count())->toBe(0);
 });

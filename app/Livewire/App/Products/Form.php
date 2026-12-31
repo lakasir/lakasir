@@ -237,8 +237,6 @@ class Form extends FormScreen
                 'lte:form.selling_price',
             ];
             $rules['selling_price'][] = 'gte:form.initial_price';
-        } elseif ($this->isEditing() && $this->enabled(ProductInitialPrice::class)) {
-            $rules['selling_price'][] = 'min:'.(float) $this->record->initial_price;
         }
 
         if ($this->enabled(ProductType::class)) {
@@ -388,6 +386,14 @@ class Form extends FormScreen
         $this->syncImages($product);
 
         return $product;
+    }
+
+    protected function savedMessage(bool $created): string
+    {
+        return match (true) {
+            ! $created && $this->enabled(ProductInitialPrice::class) && $this->initialPriceLocked() => $this->hiddenInitialPriceNotice(),
+            default => parent::savedMessage($created),
+        };
     }
 
     protected function redirectTo(Model $record): string

@@ -77,5 +77,11 @@
     "Sales using this voucher": "Sales using this voucher",
     "Sales with this payment method": "Sales with this payment method",
     "Purchases with this payment method": "Purchases with this payment method",
-    "Current shop": "Current shop"
+    "Current shop": "Current shop",
+    "Hide initial price": "Hide initial price",
+    "Initial prices and profit stay hidden until the user enters their password.": "Initial prices and profit stay hidden until the user enters their password.",
+    "Initial price password": "Initial price password",
+    "Login password": "Login password",
+    "Needed to set a new password.": "Needed to set a new password.",
+    "One password for this shop: anyone who knows it can see initial prices. Leave empty to keep the current one.": "One password for this shop: anyone who knows it can see initial prices. Leave empty to keep the current one."
 }

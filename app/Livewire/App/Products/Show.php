@@ -270,7 +270,7 @@ class Show extends Screen
             'stock' => $stock,
             'stock_note' => $stockNote,
             'sold' => (float) ($sold->sold ?? 0),
-            'revenue' => (float) ($sold->price ?? 0) - (float) ($sold->cost ?? 0),
+            'profit' => (float) ($sold->price ?? 0) - (float) ($sold->cost ?? 0),
             'discount' => (float) ($sold->discount_price ?? 0),
         ];
     }

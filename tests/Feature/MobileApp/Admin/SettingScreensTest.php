@@ -8,6 +8,7 @@ use App\Models\Tenants\About;
 use App\Models\Tenants\PaymentMethod;
 use App\Models\Tenants\Setting;
 use App\Services\Tenants\ChannelFeeSettings;
+use App\Services\Tenants\InitialPriceLock;
 use Laravel\Pennant\Feature;
 use Livewire\Livewire;
 use Tests\RefreshDatabaseWithTenant;
@@ -84,6 +85,95 @@ test('the app tab skips cash drawer keys without enable cash drawer', function (
 
     expect(Setting::get('cash_drawer_enabled'))->toBe('1')
         ->and((int) Setting::get('shift_reminder_hours'))->toBe(6);
+});
+
+test('hiding the initial price needs enable secure initial price', function () {
+    actingAs(adminLaneUser(['access general setting']));
+
+    Livewire::test(General::class)
+        ->set('tab', 'app')
+        ->assertDontSeeHtml('data-test="setting-secure-initial-price"')
+        ->set('setting.secure_initial_price_enabled', true)
+        ->call('saveApp')
+        ->assertHasNoErrors();
+
+    expect((bool) Setting::get('secure_initial_price_enabled'))->toBeFalse();
+
+    actingAs(adminLaneUser(['access general setting', 'enable secure initial price'], 'manager@toko.test'));
+
+    Livewire::test(General::class)
+        ->set('tab', 'app')
+        ->assertSeeHtml('data-test="setting-secure-initial-price"')
+        ->set('setting.secure_initial_price_enabled', true)
+        ->call('saveApp')
+        ->assertHasNoErrors()
+        ->assertSet('setting.secure_initial_price_enabled', true);
+
+    expect(InitialPriceLock::locked())->toBeTrue();
+
+    Livewire::test(General::class)
+        ->set('setting.secure_initial_price_enabled', false)
+        ->call('saveApp')
+        ->assertHasNoErrors();
+
+    expect(InitialPriceLock::locked())->toBeFalse();
+});
+
+test('the owner sets one initial price password for the shop', function () {
+    $owner = adminLaneOwner();
+    $owner->update(['password' => bcrypt('password')]);
+    $cashier = adminLaneUser();
+    actingAs($owner);
+    $save = fn (string $login, string $password, ?string $confirmation = null) => Livewire::test(General::class)
+        ->set('tab', 'app')
+        ->set('setting.secure_initial_price_enabled', true)
+        ->assertSeeHtml('data-test="setting-price-password"')
+        ->set('pricePassword.current', $login)
+        ->set('pricePassword.password', $password)
+        ->set('pricePassword.password_confirmation', $confirmation ?? $password)
+        ->call('saveApp');
+
+    $save('', 'secret')->assertHasErrors('pricePassword.current');
+    $save('password', 'secret', 'other')->assertHasErrors('pricePassword.password');
+    $save('wrong', 'secret')->assertHasErrors('pricePassword.current');
+    expect(InitialPriceLock::hasPassword())->toBeFalse();
+
+    $save('password', 'secret')->assertHasNoErrors()->assertSet('pricePassword.password', '');
+    $save('password', 'changed')->assertHasNoErrors();
+
+    actingAs($cashier);
+    expect(InitialPriceLock::unlock($cashier, 'password'))->not->toBeNull()
+        ->and(InitialPriceLock::unlock($cashier, 'secret'))->not->toBeNull()
+        ->and(InitialPriceLock::unlock($cashier, 'changed'))->toBeNull()
+        ->and(InitialPriceLock::locked())->toBeFalse();
+});
+
+test('only the owner sets the initial price password', function () {
+    Setting::set('secure_initial_price_enabled', true);
+    actingAs(adminLaneUser(['access general setting', 'enable secure initial price']));
+
+    Livewire::test(General::class)
+        ->set('tab', 'app')
+        ->assertSeeHtml('data-test="setting-secure-initial-price"')
+        ->assertDontSeeHtml('data-test="setting-price-password"')
+        ->set('pricePassword.current', 'password')
+        ->set('pricePassword.password', 'secret')
+        ->set('pricePassword.password_confirmation', 'secret')
+        ->call('saveApp');
+
+    expect(InitialPriceLock::hasPassword())->toBeFalse();
+});
+
+test('the login password shows the initial price only to who may manage it', function () {
+    Setting::set('secure_initial_price_enabled', true);
+
+    actingAs($cashier = adminLaneUser());
+    expect(InitialPriceLock::unlock($cashier, 'password'))->toBe(__('The shop owner has not set an initial price password yet.'))
+        ->and(InitialPriceLock::locked())->toBeTrue();
+
+    actingAs($manager = adminLaneUser(['enable secure initial price'], 'manager@toko.test'));
+    expect(InitialPriceLock::unlock($manager, 'password'))->toBeNull()
+        ->and(InitialPriceLock::locked())->toBeFalse();
 });
 
 test('feature flags are toggled only with access feature flag', function () {

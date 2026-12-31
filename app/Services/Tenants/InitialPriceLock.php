@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Tenants\SecureInitialPrice;
 use App\Models\Tenants\Setting;
 use App\Models\Tenants\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -29,18 +30,21 @@ class InitialPriceLock
     }
 
     /**
-     * Unlock with the secure initial price password or, without one, the login
-     * password. Returns why it was refused, or null when the cost is shown.
+     * Unlock with the password of the shop. Until the owner sets one, who may
+     * manage the lock uses the login password and nobody else gets in. Returns
+     * why it was refused, or null when the cost is shown.
      */
     public static function unlock(User $user, string $password): ?string
     {
+        if (! self::hasPassword() && ! self::mayUseLoginPassword($user)) {
+            return __('The shop owner has not set an initial price password yet.');
+        }
+
         if ($refusal = self::countAttempt($user)) {
             return $refusal;
         }
 
-        $secure = SecureInitialPrice::query()->where('user_id', $user->getKey())->first();
-
-        if (! Hash::check($password, $secure->password ?? $user->password)) {
+        if (! self::matches($user, $password)) {
             return __('The password is not valid.');
         }
 
@@ -48,6 +52,52 @@ class InitialPriceLock
         session()->put(self::sessionKey(), now()->addMinutes(self::MINUTES)->getTimestamp());
 
         return null;
+    }
+
+    /**
+     * Shops from before the shared password may hold one per user: each of them
+     * works until the owner sets a new one.
+     */
+    public static function matches(User $user, string $password): bool
+    {
+        $hashes = SecureInitialPrice::query()->pluck('password');
+
+        if ($hashes->isEmpty()) {
+            return self::mayUseLoginPassword($user) && Hash::check($password, $user->password);
+        }
+
+        return $hashes->contains(fn (string $hash): bool => Hash::check($password, $hash));
+    }
+
+    public static function hasPassword(): bool
+    {
+        return SecureInitialPrice::query()->exists();
+    }
+
+    /**
+     * Replace the password of the shop in context. Only its owner may.
+     */
+    public static function setPassword(User $owner, string $password): void
+    {
+        abort_unless($owner->isOwner(), 403);
+
+        DB::transaction(function () use ($owner, $password): void {
+            SecureInitialPrice::query()->delete();
+            SecureInitialPrice::create([
+                'user_id' => $owner->getKey(),
+                'password' => Hash::make($password),
+            ]);
+        });
+
+        session()->forget(self::sessionKey());
+    }
+
+    /**
+     * The web permission, also for the API: cashier roles may hold the sanctum one.
+     */
+    private static function mayUseLoginPassword(User $user): bool
+    {
+        return $user->isOwner() || $user->checkPermissionTo('enable secure initial price', 'web');
     }
 
     /**

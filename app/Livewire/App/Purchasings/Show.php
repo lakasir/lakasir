@@ -235,16 +235,24 @@ class Show extends Screen
     {
         abort_unless($this->canChangeItems(), 403);
 
-        if ($this->initialPriceLocked()) {
-            $this->item['initial_price'] = $this->hiddenInitialPrice();
-        }
+        $locked = $this->initialPriceLocked();
+        $hiddenInitialPrice = $locked ? $this->hiddenInitialPrice() : null;
 
         $rules = [
             'item.product_id' => ['required', 'integer', 'exists:products,id'],
             'item.stock' => ['required', 'numeric', 'gt:0'],
-            'item.initial_price' => ['required', 'numeric', 'min:0', 'lte:item.selling_price'],
-            'item.selling_price' => ['required', 'numeric', 'min:0', 'gte:item.initial_price'],
+            'item.selling_price' => ['required', 'numeric', 'min:0'],
         ];
+
+        if (! $locked) {
+            $rules['item.selling_price'][] = 'gte:item.initial_price';
+            $rules['item.initial_price'] = [
+                'required',
+                'numeric',
+                'min:0',
+                'lte:item.selling_price',
+            ];
+        }
 
         if ($this->expiredEnabled()) {
             $rules['item.expired'] = [
@@ -264,6 +272,10 @@ class Show extends Screen
 
         if (! $this->expiredEnabled()) {
             unset($data['expired']);
+        }
+
+        if ($locked) {
+            $data['initial_price'] = $hiddenInitialPrice;
         }
 
         $purchasing = $this->purchasing;
@@ -288,7 +300,7 @@ class Show extends Screen
         $this->item = [];
         $this->refreshRecord();
         $this->closeSheet();
-        $this->toast($created ? __('Item added') : __('Saved'));
+        $locked ? $this->toast($this->hiddenInitialPriceNotice()) : $this->toast($created ? __('Item added') : __('Saved'));
     }
 
     /**

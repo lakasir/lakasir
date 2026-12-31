@@ -44,6 +44,22 @@
           <x-ui.input wire:model="setting.shift_reminder_hours" type="number" inputmode="numeric" placeholder="8" :suffix="__('hours')"
             :label="__('Shift reminder')" :hint="__('Remind the cashier to close a shift open this long. 0 turns it off.')" />
         @endif
+        @if ($this->canSecureInitialPrice())
+          <x-ui.toggle wire:model.live="setting.secure_initial_price_enabled" :label="__('Hide initial price')"
+            :description="__('Initial prices and profit stay hidden until the user enters their password.')" data-test="setting-secure-initial-price" />
+          @if ($setting['secure_initial_price_enabled'] && $this->canSetPricePassword())
+            <x-ui.card :title="__('Initial price password')" data-test="setting-price-password">
+              <div class="space-y-4">
+                <x-ui.input wire:model="pricePassword.password" type="password" autocomplete="new-password" :label="__('New password')"
+                  :hint="__('One password for this shop: anyone who knows it can see initial prices. Leave empty to keep the current one.')" />
+                <x-ui.input wire:model="pricePassword.password_confirmation" type="password" autocomplete="new-password"
+                  :label="__('Confirm New Password')" />
+                <x-ui.input wire:model="pricePassword.current" type="password" autocomplete="current-password"
+                  :label="__('Login password')" :hint="__('Needed to set a new password.')" />
+              </div>
+            </x-ui.card>
+          @endif
+        @endif
         <x-ui.action-bar>
           <x-ui.button block @click="sheet = 'confirm-app'">{{ __('Save') }}</x-ui.button>
         </x-ui.action-bar>

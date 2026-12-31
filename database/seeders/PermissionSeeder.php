@@ -89,11 +89,17 @@ class PermissionSeeder extends Seeder
                         ],
                         'guard' => ['web', 'sanctum'],
                     ],
+                    'enable secure initial price' => [
+                        'permission' => [
+                            '',
+                        ],
+                        'guard' => ['web', 'sanctum'],
+                    ],
                     'secure initial price' => [
                         'permission' => [
-                            'enable', 'verify',
+                            'verify',
                         ],
-                        'guard' => ['sanctum'],
+                        'guard' => ['web', 'sanctum'],
                     ],
                     'currency' => [
                         'permission' => [

@@ -1,6 +1,6 @@
 <x-ui.sheet name="unlock-initial-price" :title="__('Show initial price')">
   <form wire:submit="unlockInitialPrice" class="space-y-4" id="unlock-initial-price-form">
-    <p class="text-sm text-pos-muted">{{ __('Initial prices are protected. Enter your secure initial price password, or your login password if you have not set one.') }}</p>
+    <p class="text-sm text-pos-muted">{{ __('Initial prices are protected. Enter the initial price password of this shop. Until the owner sets one, admins can use their login password.') }}</p>
     <x-ui.input wire:model="initialPricePassword" type="password" autocomplete="current-password" :label="__('Password')"
       required />
   </form>

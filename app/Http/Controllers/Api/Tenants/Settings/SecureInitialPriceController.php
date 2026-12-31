@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\Api\Tenants\Settings;
 
 use App\Http\Controllers\Controller;
-use App\Models\Tenants\SecureInitialPrice;
 use App\Models\Tenants\Setting;
 use App\Services\Tenants\InitialPriceLock;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class SecureInitialPriceController extends Controller
 {
@@ -20,13 +18,20 @@ class SecureInitialPriceController extends Controller
                 ->present();
         }
 
+        if (! auth()->user()->isOwner()) {
+            return $this->buildResponse()
+                ->setMessage('only the shop owner can set the secure initial price password')
+                ->setCode(403)
+                ->present();
+        }
+
         $this->validate($request, [
             'old_password' => ['nullable', 'string'],
             'password' => ['required', 'string', 'confirmed'],
         ]);
 
         if ($request->filled('old_password')) {
-            if (! auth()->user()->secureInitialPrice) {
+            if (! InitialPriceLock::hasPassword()) {
                 return $this->buildResponse()
                     ->setMessage('secure initial price password has not been set')
                     ->setCode(403)
@@ -40,7 +45,7 @@ class SecureInitialPriceController extends Controller
                     ->present();
             }
 
-            if (! Hash::check($request->old_password, auth()->user()->secureInitialPrice->password)) {
+            if (! InitialPriceLock::matches(auth()->user(), $request->old_password)) {
                 return $this->buildResponse()
                     ->setMessage('old password is not valid')
                     ->setCode(403)
@@ -48,25 +53,21 @@ class SecureInitialPriceController extends Controller
             }
 
             InitialPriceLock::clearAttempts(auth()->user());
-            auth()->user()->secureInitialPrice->update([
-                'password' => bcrypt($request->password),
-            ]);
+            InitialPriceLock::setPassword(auth()->user(), $request->password);
 
             return $this->buildResponse()
                 ->setMessage('secure initial price password has been updated')
                 ->present();
         }
 
-        if (auth()->user()->secureInitialPrice) {
+        if (InitialPriceLock::hasPassword()) {
             return $this->buildResponse()
                 ->setMessage('secure initial price password has already been set')
                 ->setCode(403)
                 ->present();
         }
 
-        auth()->user()->secureInitialPrice()->create([
-            'password' => bcrypt($request->password),
-        ]);
+        InitialPriceLock::setPassword(auth()->user(), $request->password);
 
         return $this->buildResponse()
             ->setMessage('secure initial price password has been set')
@@ -93,13 +94,7 @@ class SecureInitialPriceController extends Controller
                 ->present();
         }
 
-        $secureInitialPrice = SecureInitialPrice::where('user_id', auth()->id())->first();
-
-        $checkMethod = $secureInitialPrice
-            ? Hash::check($request->password, $secureInitialPrice->password)
-            : Hash::check($request->password, auth()->user()->password);
-
-        if (! $checkMethod) {
+        if (! InitialPriceLock::matches(auth()->user(), $request->password)) {
             return $this->buildResponse()
                 ->setMessage('secure initial price password is not valid')
                 ->setCode(403)

@@ -77,5 +77,11 @@
     "Sales using this voucher": "Penjualan dengan voucher ini",
     "Sales with this payment method": "Penjualan dengan metode pembayaran ini",
     "Purchases with this payment method": "Pembelian dengan metode pembayaran ini",
-    "Current shop": "Toko aktif"
+    "Current shop": "Toko aktif",
+    "Hide initial price": "Sembunyikan harga modal",
+    "Initial prices and profit stay hidden until the user enters their password.": "Harga modal dan laba disembunyikan sampai pengguna memasukkan kata sandinya.",
+    "Initial price password": "Kata sandi harga modal",
+    "Login password": "Kata sandi login",
+    "Needed to set a new password.": "Diperlukan untuk mengatur kata sandi baru.",
+    "One password for this shop: anyone who knows it can see initial prices. Leave empty to keep the current one.": "Satu kata sandi untuk toko ini: siapa pun yang mengetahuinya bisa melihat harga modal. Kosongkan untuk tetap memakai yang sekarang."
 }

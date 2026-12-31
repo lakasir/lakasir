@@ -1,7 +1,7 @@
 <div>
   @if ($locked)
     <x-filament::modal id="unlock-initial-price" width="md" :heading="__('Show initial price')"
-      :description="__('Initial prices are protected. Enter your secure initial price password, or your login password if you have not set one.')">
+      :description="__('Initial prices are protected. Enter the initial price password of this shop. Until the owner sets one, admins can use their login password.')">
       <x-slot name="trigger">
         <x-filament::icon-button icon="heroicon-m-lock-closed" color="gray" :label="__('Show initial price')"
           :tooltip="__('Show initial price')" data-test="unlock-initial-price" />

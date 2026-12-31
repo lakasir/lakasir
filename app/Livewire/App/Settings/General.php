@@ -6,8 +6,10 @@ use App\Livewire\App\Screen;
 use App\Models\License;
 use App\Models\Tenants\About;
 use App\Models\Tenants\Setting;
+use App\Models\Tenants\User;
 use App\Services\License\License as LicenseGate;
 use App\Services\Tenants\AboutService;
+use App\Services\Tenants\InitialPriceLock;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Laravel\Pennant\Feature;
@@ -43,6 +45,9 @@ class General extends Screen
     /** @var array<string, mixed> */
     public array $setting = [];
 
+    /** @var array<string, string> */
+    public array $pricePassword = [];
+
     /** @var array<string, bool> */
     public array $flags = [];
 
@@ -72,6 +77,13 @@ class General extends Screen
             'default_tax' => Setting::get('default_tax'),
             'cash_drawer_enabled' => Setting::get('cash_drawer_enabled') ? '1' : '0',
             'shift_reminder_hours' => Setting::get('shift_reminder_hours'),
+            'secure_initial_price_enabled' => (bool) Setting::get('secure_initial_price_enabled', false),
+        ];
+
+        $this->pricePassword = [
+            'current' => '',
+            'password' => '',
+            'password_confirmation' => '',
         ];
 
         $this->flags = collect(self::FEATURES)->mapWithKeys(fn (string $name) => [$name => (bool) Feature::active($name)])->all();
@@ -138,6 +150,24 @@ class General extends Screen
         return $this->allows('enable cash drawer');
     }
 
+    public function canSecureInitialPrice(): bool
+    {
+        return $this->allows('enable secure initial price');
+    }
+
+    public function canSetPricePassword(): bool
+    {
+        return $this->user()->isOwner();
+    }
+
+    private function user(): User
+    {
+        /** @var User $user */
+        $user = auth()->user();
+
+        return $user;
+    }
+
     public function plan(): string
     {
         return app(LicenseGate::class)->plan();
@@ -175,25 +205,39 @@ class General extends Screen
 
     public function saveApp(): void
     {
-        $this->validate([
+        $data = $this->validate([
             'setting.currency' => ['nullable', Rule::in(['IDR', 'MXN', 'USD'])],
             'setting.minimum_stock_nofication' => ['nullable', Rule::in(['0', '5', '10', '20', '50', 0, 5, 10, 20, 50])],
             'setting.default_tax' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'setting.cash_drawer_enabled' => ['nullable', Rule::in(['0', '1', 0, 1])],
             'setting.shift_reminder_hours' => ['nullable', 'integer', 'min:0'],
+            'setting.secure_initial_price_enabled' => ['boolean'],
+            'pricePassword.current' => ['nullable', 'required_with:pricePassword.password', 'current_password'],
+            'pricePassword.password' => ['nullable', 'string', 'max:255', 'confirmed'],
         ], [], [
             'setting.currency' => __('Currency'),
             'setting.minimum_stock_nofication' => __('Minimum stock nofication'),
             'setting.default_tax' => __('Default tax'),
             'setting.cash_drawer_enabled' => __('Cash drawer'),
             'setting.shift_reminder_hours' => __('Shift reminder'),
+            'setting.secure_initial_price_enabled' => __('Hide initial price'),
+            'pricePassword.current' => __('Login password'),
+            'pricePassword.password' => __('Initial price password'),
         ]);
 
-        foreach ($this->setting as $key => $value) {
+        if (filled($data['pricePassword']['password'] ?? null) && $this->canSetPricePassword()) {
+            InitialPriceLock::setPassword($this->user(), $data['pricePassword']['password']);
+        }
+
+        foreach ($data['setting'] as $key => $value) {
             if (in_array($key, [
                 'cash_drawer_enabled',
                 'shift_reminder_hours',
             ], true) && ! $this->canManageCashDrawer()) {
+                continue;
+            }
+
+            if ($key === 'secure_initial_price_enabled' && ! $this->canSecureInitialPrice()) {
                 continue;
             }
 
