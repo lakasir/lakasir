@@ -7,9 +7,6 @@
       <x-ui.input wire:model="form.domain" :label="__('Domain')" :hint="__('Optional. The POS app signs in by domain.')" />
       @if ($this->isEditing())
         <x-ui.toggle wire:model="form.enabled" :label="__('Enabled')" />
-        @error('form.enabled')
-          <p class="text-xs text-pos-danger" role="alert">{{ $message }}</p>
-        @enderror
       @endif
 
       @if ($this->mayAssignUsers())
